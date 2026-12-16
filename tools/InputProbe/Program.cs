@@ -10,6 +10,8 @@ namespace InputProbe;
 //   selftest                   listen while injecting relative moves (8 kHz) and F9/F12 with our signature
 //   debugf12                   run "listen" under a debug loop (debugger attached) and inject F12
 //   hdr                        HDR state per display + DXGI FP16 capture vs GDI pixel values
+//   game <label>               10 s countdown (focus the game), then: relative turn right and back, absolute moves,
+//                              Space held 5 / 50 / 100 ms; F12 aborts; result in artifacts/inputprobe/game-<label>.txt
 internal static unsafe class Program
 {
     struct Ev { public long T; public int Src, A, B, C, D, E; public long X, H; }
@@ -40,7 +42,8 @@ internal static unsafe class Program
             "selftest" => SelfTest(),
             "debugf12" => DebugF12(),
             "hdr" => Hdr(),
-            _ => "usage: InputProbe listen <seconds> [prefix] [--swallow] | selftest | debugf12 | hdr",
+            "game" => Game(a.Length > 1 ? a[1] : "run"),
+            _ => "usage: InputProbe listen <seconds> [prefix] [--swallow] | selftest | debugf12 | hdr | game <label>",
         };
         Console.WriteLine(text);
         return 0;
@@ -213,6 +216,111 @@ internal static unsafe class Program
         SendKey(0x78); Thread.Sleep(100); SendKey(0x7B);
         t.Join();
         return text;
+    }
+
+    static bool aborted;
+
+    // Waits until an absolute QPC deadline; spins in the last 20 ms. F12 sets 'aborted'.
+    static void WaitUntil(long deadline)
+    {
+        while (Stopwatch.GetTimestamp() < deadline && !aborted)
+        {
+            if ((GetAsyncKeyState(0x7B) & 0x8000) != 0) aborted = true;
+            if (deadline - Stopwatch.GetTimestamp() > Stopwatch.Frequency / 50) Thread.Sleep(1);
+        }
+    }
+
+    static long After(double ms) => Stopwatch.GetTimestamp() + (long)(ms * Stopwatch.Frequency / 1000);
+
+    static string Foreground()
+    {
+        nint w = GetForegroundWindow();
+        GetWindowThreadProcessId(w, out int pid);
+        string name = "?";
+        try { name = Process.GetProcessById(pid).ProcessName; } catch (ArgumentException) { } catch (InvalidOperationException) { }
+        int* ci = stackalloc int[6]; ci[0] = 24;
+        bool ciOk = GetCursorInfo(ci);
+        int* rc = stackalloc int[4];
+        GetClipCursor(rc);
+        int vx = GetSystemMetrics(76), vy = GetSystemMetrics(77), vw = GetSystemMetrics(78), vh = GetSystemMetrics(79);
+        bool clipped = rc[0] != vx || rc[1] != vy || rc[2] != vx + vw || rc[3] != vy + vh;
+        GetCursorPos(out long p);
+        SHQueryUserNotificationState(out int quns);
+        return $"fg pid {pid} {name}, cursor showing {(ciOk ? ((ci[1] & 1) != 0).ToString() : "?")}, clip ({rc[0]},{rc[1]})-({rc[2]},{rc[3]}) clipped {clipped}, cursor ({(int)p},{(int)(p >> 32)}), quns {quns}";
+    }
+
+    static int SendRel(int n, int dx, double stepMs)
+    {
+        long t0 = Stopwatch.GetTimestamp(); int ok = 0;
+        for (int i = 0; i < n && !aborted; i++)
+        {
+            WaitUntil(t0 + (long)(i * stepMs * Stopwatch.Frequency / 1000));
+            var inp = new Input { Type = 0, Dx = dx, MouseFlags = 0x1, MouseExtra = Sig };
+            ok += (int)SendInput(1, &inp, sizeof(Input));
+        }
+        return ok;
+    }
+
+    static int SendAbs(int x0, int y0, int n, int stepPx, double stepMs)
+    {
+        int vx = GetSystemMetrics(76), vy = GetSystemMetrics(77), vw = GetSystemMetrics(78), vh = GetSystemMetrics(79);
+        long t0 = Stopwatch.GetTimestamp(); int ok = 0;
+        for (int i = 0; i < n && !aborted; i++)
+        {
+            WaitUntil(t0 + (long)(i * stepMs * Stopwatch.Frequency / 1000));
+            int x = x0 + (i < n / 2 ? i : n - i) * stepPx;
+            var inp = new Input { Type = 0, Dx = (int)((x - vx) * 65535L / (vw - 1)), Dy = (int)((y0 - vy) * 65535L / (vh - 1)), MouseFlags = 0x1 | 0x8000 | 0x4000, MouseExtra = Sig };
+            ok += (int)SendInput(1, &inp, sizeof(Input));
+        }
+        return ok;
+    }
+
+    static void Key(ushort vk, ushort scan, bool down)
+    {
+        var inp = new Input { Type = 1, Vk = vk, Scan = scan, KeyFlags = down ? 0u : 2u, KeyExtra = Sig };
+        SendInput(1, &inp, sizeof(Input));
+    }
+
+    static string Game(string label)
+    {
+        var sb = new StringBuilder();
+        void Log(string s) { Console.WriteLine(s); sb.AppendLine($"{DateTime.Now:HH:mm:ss.fff} {s}"); }
+        Log($"game probe '{label}': focus the game window now (click into it, cursor captured). Start in 10 s. F12 aborts.");
+        WaitUntil(After(10_000));
+        bool spaceDown = false;
+        try
+        {
+            Log("start: " + Foreground());
+            Console.Beep(880, 120);
+            Log($"phase 1 relative: 300 x dx +4 every 4 ms -> accepted {SendRel(300, 4, 4)} (expected: smooth turn right)");
+            WaitUntil(After(1500));
+            Log($"phase 2 relative: 300 x dx -4 every 4 ms -> accepted {SendRel(300, -4, 4)} (expected: back to the start direction)");
+            Log("after relative: " + Foreground());
+            WaitUntil(After(2000));
+            Console.Beep(660, 120);
+            GetCursorPos(out long p);
+            Log($"phase 3 absolute: 100 moves from ({(int)p},{(int)(p >> 32)}) +4 px each way every 4 ms -> accepted {SendAbs((int)p, (int)(p >> 32), 100, 4, 4)} (watch: camera jump)");
+            Log("after absolute: " + Foreground());
+            foreach (int hold in new[] { 5, 50, 100 })
+            {
+                WaitUntil(After(1500));
+                if (aborted) break;
+                long d = Stopwatch.GetTimestamp();
+                Key(0x20, 0x39, true); spaceDown = true;
+                WaitUntil(After(hold));
+                Key(0x20, 0x39, false); spaceDown = false;
+                Log($"phase Space hold {hold} ms (measured {Ms(Stopwatch.GetTimestamp() - d):F1} ms) (watch: did it jump?)");
+            }
+            Log("end: " + Foreground());
+        }
+        finally
+        {
+            if (spaceDown) Key(0x20, 0x39, false);
+        }
+        if (aborted) Log("aborted with F12");
+        string path = Path.Combine(Dir, $"game-{label}.txt");
+        File.WriteAllText(path, sb.ToString());
+        return "written " + path;
     }
 
     static string DebugF12()

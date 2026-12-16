@@ -71,3 +71,45 @@ Two InputProbe listen runs (120 s from an elevated console, 300 s non-elevated) 
 - LL hooks kept receiving keys and moves while the game had focus, windowed and fullscreen; a physical F12 was seen by the hook in both states (F9 too).
 - Minecraft fullscreen reports SHQueryUserNotificationState 2 (busy, fullscreen app), not 3 (D3D exclusive fullscreen): it is not a true exclusive-fullscreen game, so the DX9-DX11 exclusive case still needs another game.
 - A second process cannot register a hot key another process already holds: the non-elevated run got error 1409 for F9 and F10 while the elevated run was alive. The program must report a failed registration (another tool or our own second instance) instead of assuming it works.
+
+## Open-source clones: OntyTask and CrossMacro (2026-12-16)
+Shallow clones read outside the repository (ideas only, no code copied; both GPL-3.0): Agzes/OntyTask (C++/Win32, last push 2026-11-11, 10 stars) and alper-han/CrossMacro (C#/.NET + Avalonia, cross-platform, last push 2026-12-01, about 500 stars).
+
+OntyTask
+- 3D camera: every recording keeps Raw Input deltas (mouse only, RIDEV_INPUTSINK) accumulated and flushed into a path of (dx, dy, delay) on each LL-hook WM_MOUSEMOVE; playback sends them with the deprecated `mouse_event` relative call and uses `SetCursorPos` for clicks and the first position. There is no hidden/clipped-cursor detection, lLastX is treated as a delta even when MOUSE_MOVE_ABSOLUTE is set (tablets, remote desktop), and raw records are not filtered for injected input (only the hook checks LLMHF_INJECTED). Lesson: separate Desktop and Game modes, convert absolute raw records, never mix SetCursorPos into a Game-mode path.
+- Timing: absolute deadlines (start + accumulated delay x speed factor) like our engine, but waits with Sleep(10)/Sleep(1)/Sleep(0) instead of a high-resolution waitable timer; per-event delays are 16-bit (max 65535 ms).
+- Hot keys: record/play via RegisterHotKey (MOD_NOREPEAT, retried without it); the emergency stop is POLLED with GetAsyncKeyState inside the playback thread (Pause, Scroll Lock, Esc, custom), so it survives a silently removed hook; "stop on physical mouse movement" uses a playback-time LL hook that ignores injected moves.
+- Safety gaps: ReleaseAll releases its mouse buttons and only Ctrl/Shift/Alt, not other held keys (for example W); keys are sent as VK with MapVirtualKey scan codes and no signature in dwExtraInfo. It checks TokenElevation of the foreground process and warns (the same idea as our elevated-window pause).
+- File `.onty`: JSON {onty, speed, loops, continuous, events[]}; events {t, e: kd/ku, vk, ext}, {t, e: md/mu, b, x, y}, {t, e: wh, d}, {t, e: mv, rel, p: [[dx, dy, delay]...]}; coordinates are physical pixels without monitor information; the extension is registered per user under HKCU\Software\Classes.
+
+CrossMacro
+- Capture on Windows: LL hooks + Raw Input sink on a dedicated message-pump thread; in raw relative mode it DROPS records with MOUSE_MOVE_ABSOLUTE (movement from tablets or remote desktop is lost) - ours converts them into deltas.
+- One coordinate mode per macro (header IsAbsolute), no mixing inside a file. Two playback modes: Precision (all samples, may run slower than recorded) and StrictSpeed (resamples dense motion to a bounded rate, keeps the duration) - useful for dense game paths, since one SendInput per event tops out at about 4-5 kHz here (input probe above).
+- Playback: one SendInput per event; relative moves with MOUSEEVENTF_MOVE_NOCOALESCE; absolute moves with VIRTUALDESK normalised as offset x 65535 / (extent - 1); a partial acceptance count is reported as an error. Mouse events carry no dwExtraInfo marker (only its text-expansion keyboard events are marked), so its own mouse playback cannot be told apart from other tools.
+- It calls timeBeginPeriod(1) for the whole process ("15.6 ms default halves the speed"). We keep the design rule: no timeBeginPeriod; the high-resolution waitable timer + QPC spin gives the pacing without a global request.
+- Hot keys come from the same LL-hook stream (not RegisterHotKey), stored as Linux evdev codes for portability; mouse buttons may be hot keys, but a bare left or right click counts only with a modifier held. Defaults F8/F9/F10.
+- File `.macro`: text, header comments (# Name, # Created, # DurationMs, # IsAbsolute, # Format: CrossMacroFormatV4), then [Script] and [Events]; waits are separate lines "WU,<microseconds>" and "WR,<min ms>,<max ms>" (random wait as data), key lines KP/KR with evdev codes, mouse lines P/R/C; comments and text boundaries as base64 JSON headers; images embedded as header lines. The reader enforces limits (2 GiB, 10 million events, 128 Mi chars per line). Lesson: explicit format version, reader limits for untrusted files, microsecond delays, randomness stored as data. Evdev codes lose the Windows scan code and extended flag - we store VK + scan + extended.
+
+## The owner's games: input path, anti-cheat, display mode (2026-12-16)
+| Game | Input backend / mouse | Anti-cheat and rules | Display | Elevated |
+|---|---|---|---|---|
+| Minecraft Java 1.21.x | LWJGL 3.3.3, GLFW (version JSON 1.21.11 and 1.21.4 on disk) | none in vanilla; servers decide (Hypixel bans macros and autoclickers) | windowed or fullscreen; fullscreen reports QUNS 2, not exclusive (probe above) | no (javaw from the Modrinth launcher) |
+| Minecraft Java 26.1-26.2 | LWJGL 3.4.1, GLFW (26.1.2, 26.2 version JSON) | as above | as above | no |
+| Minecraft Java 26.3+ | LWJGL 3.4.3, SDL3 (26.3, 26.4-pre-3 version JSON); Raw Input setting removed in 26.3 snapshot 4, mouse "always uses relative mouse mode" in game | as above | as above | no |
+| Roblox | Hyperion (Byfron) anti-tamper; mouse lock in first person / Shift Lock and right-button camera | Community Standards + per-experience rules | borderless window | no |
+| GTA V (Legacy / Enhanced) | in-game "Mouse Input Method": Raw Input / DirectInput / Windows | BattlEye since September 2024 (GTA Online) | Enhanced is DX12 (no exclusive fullscreen); Legacy DX11 offers exclusive fullscreen | no |
+| Counter-Strike 2 | reads raw mouse input (no raw-input toggle in CS2 per community reports; not verified) | VAC; since August 2024 official servers kick players "automating multiple actions from one input" (Snap Tap, null binds), false positives reported | Fullscreen and Fullscreen Windowed; DX11 or Vulkan | no |
+
+Minecraft details
+- options.txt key `rawMouseInput` (true/false, default true per the Minecraft Wiki options.txt page). All owner profiles written by 1.21.x-26.2 have `rawMouseInput:true`; the options.txt last written by 26.4-pre-3 (data version 5023) has no such key, which matches the removal. `pauseOnLostFocus:true` everywhere: losing focus opens the pause menu.
+- Still to measure by hand (manual test M-15): relative SendInput turns the camera on 1.21.11 with Raw Input on and off and on 26.3 (SDL3); absolute moves give a random camera jump (the GLFW conclusion from the design); Space held 5 / 50 / 100 ms - which holds make a jump (the 50 ms start value). Tool: `InputProbe game <label>` (10 s countdown to focus the game, F12 aborts, Space is always released).
+
+Roblox details
+- The 20-minute idle kick: DevForum threads agree on about 20 minutes without player input; Player.Idled fires after about 2 minutes; there is no supported way to disable it; nothing official says which input resets the timer. Still open: a 25-minute test in a private place with a keep-alive preset is a manual test for a later milestone (not done in this session).
+- Cursor: DevForum reports for the Microsoft Store (UWP) client of the cursor drifting off screen in first person / Shift Lock and of "teleporting" during right-button camera (attributed to the UWP hardware cursor); a 2026 report says the right-button camera unlocks or drifts when the mouse is moved quickly, and another that LockFirstPerson locks the cursor even when the window is not focused. Troubleshooting text: try the website client and turning off the hardware cursor; never blame the macro by default.
+
+Consequences for the design
+- The anti-cheat warning list keeps CS2 ("may be kicked from official servers for input automation"), BattlEye for GTA Online and the Hypixel rule; nothing here needs a new evasion-like feature, and none is added.
+- The exclusive-fullscreen case can be tested with GTA V Legacy or CS2 in Fullscreen mode if the owner has them; Minecraft and GTA V Enhanced are not exclusive.
+
+Sources: minecraft.net article "Minecraft 26.3 Snapshot 4"; Minecraft Wiki "Options.txt"; bugs.mojang.com MC-230466; devforum.roblox.com threads "Bypass AFK 20 mins", "Player Idled Function issues", "Roblox Microsoft Application Cursor Drifts Offscreen", "Right click camera unlocks/drifts in Roblox on Windows when lifting or moving mouse quickly", "LockFirstPerson locks mouse cursor when Roblox window is not focused"; wccftech.com "GTA V PC finally gets anti-cheat" (September 2024); pcgamer.com "Valve ... bans Snap Tap keyboard automation from Counter-Strike 2" (August 2024); dexerto.com report on false input-automation kicks.

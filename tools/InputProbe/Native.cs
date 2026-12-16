@@ -101,6 +101,10 @@ internal static unsafe class N
     [DllImport("user32.dll")] internal static extern nint GetForegroundWindow();
     [DllImport("user32.dll")] internal static extern uint GetWindowThreadProcessId(nint w, out int pid);
     [DllImport("user32.dll")] internal static extern bool GetCursorPos(out long pt);
+    [DllImport("user32.dll")] internal static extern bool GetCursorInfo(int* info); // CURSORINFO: cbSize, flags, hCursor, pt (24 bytes)
+    [DllImport("user32.dll")] internal static extern bool GetClipCursor(int* rect);
+    [DllImport("user32.dll")] internal static extern short GetAsyncKeyState(int vk);
+    [DllImport("user32.dll")] internal static extern int GetSystemMetrics(int index);
     [DllImport("user32.dll")] internal static extern bool SystemParametersInfoW(uint action, uint p, void* v, uint ini);
     [DllImport("user32.dll")] internal static extern nint SetProcessDpiAwarenessContext(nint ctx);
     [DllImport("user32.dll")] internal static extern nint GetDC(nint w);
