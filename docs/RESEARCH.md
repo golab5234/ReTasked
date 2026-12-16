@@ -210,3 +210,35 @@ Open points
 - Third-party managed DLLs in the package (for example Wpf.Ui.dll) are allowed unsigned by SignPath, but Smart App Control may block them; their Authenticode status is checked in the unsigned-PE inventory, and a single-file publish is a candidate mitigation to measure in the clean-VM test, not a decision.
 
 Sources: signpath.org/terms; docs.signpath.io/artifact-configuration/reference; docs.signpath.io/trusted-build-systems/github; github.com/signpath/github-action-submit-signing-request (tags, action.yml at v3.2); learn.microsoft.com/windows/apps/publish/store-policies (7.20) and store-policies-change-history; learn.microsoft.com/windows/apps/desktop/modernize/grant-identity-to-nonpackaged-apps; devblogs.microsoft.com/insidemsix/sparse-package (2026-11-03); nsis.sourceforge.io/Docs (Chapter 5, Modern UI 2 readme, Appendix F) and the wiki page "Signing an Uninstaller"; github.com/microsoft/winget-pkgs doc/Authoring.md and doc/manifest/schema/1.28.0/installer.md; github.com/russellbanks/Komac README; shop.certum.eu; ssl.com IV product page and "eSigner Pricing for Code Signing".
+
+## Stack confirmation: UI library, OCR, UI Automation, modules (2026-12-16)
+Measured on the reference computer (Windows 11 build 26300.10251, .NET 10.0.15, SDK 10.0.404) with tools/StackProbe and tools/ModuleProbe; package facts read from the nuget.org v3 API on 2026-12-16.
+
+WPF Fluent theme
+- `Application.ThemeMode` and `System.Windows.ThemeMode` still raise diagnostic WPF0001 ("for evaluation purposes only and is subject to change or removal") as an ERROR in .NET 10 (scratch project, SDK 10.0.404). Using it would need a suppressed diagnostic. WPF UI stays the UI library.
+- WPF-UI 4.3.0 (2026-05-04) is still the newest release; licence MIT (WPF-UI and WPF-UI.Abstractions), no vulnerable or deprecated packages. Wpf.Ui.dll is NOT Authenticode-signed: it goes into the unsigned-PE inventory.
+- lepoco/wpfui issue 1727 (Wpf.Ui cannot load in a second AssemblyLoadContext since 4.2.1) is still OPEN (updated 2026-12-15).
+
+Module loading (tools/ModuleProbe: host + contracts + a UI module with XAML and WPF UI controls)
+- Non-collectible AssemblyLoadContext with AssemblyDependencyResolver; `Load` returns null for assemblies already loaded in Default (contracts, Wpf.Ui): the contract cast works, the module's XAML UserControl (InitializeComponent, ui:TextBlock, ui:Button) loads and renders; one copy of Wpf.Ui in the process (artifacts/moduleprobe/module-shared.png).
+- Same module with its own copy of Wpf.Ui in the module ALC: XamlParseException, innermost ArgumentException "property FontTypographyStyle already registered by TextBlock". This reproduces issue 1727: a module must take Wpf.Ui from Default.
+
+Windows.Media.Ocr in an unpackaged, self-contained app
+- Project: `net10.0-windows10.0.22621.0`, SupportedOSPlatformVersion 10.0.22621.0, UseWPF, win-x64, SelfContained, no WindowsPackageType, no Windows App SDK. GetCurrentPackageFullName returns 15700 (APPMODEL_ERROR_NO_PACKAGE): the process really has no package identity.
+- OCR works without a package: engine creation 4 ms, recognition of a 1000x300 test image 11 ms, MaxImageDimension 10000.
+- This computer: user profile language `pl` only; AvailableRecognizerLanguages = `pl` only; IsLanguageSupported(en-US) = False, (pl-PL) = True. So a Polish OCR pack exists and is installed with the Polish display language; English is NOT available unless its pack is added.
+- Result with the `pl` engine: the Polish pangram with all nine diacritics and the digits were read exactly; "fox jumps" lost the space; on the dark HUD-style line "Gold" became "Go" + l-with-stroke. The recognition language matters for game text: let the user choose it per action and suggest the en-US pack for English games.
+- The CsWinRT projection (Microsoft.Windows.SDK.NET.dll 25 MB, WinRT.Runtime.dll 0.5 MB) is signed by Microsoft Corporation; the .NET runtime files are signed by .NET. They are listed in the PE inventory as Microsoft-signed, not as unsigned.
+- Still open: a clean Windows 11 (en-US only, and a language without an OCR pack) with the same self-contained build.
+
+UI Automation timeouts (CUIAutomation8 / IUIAutomation2, against a hung WPF window in a child process)
+- Defaults read from a fresh object: ConnectionTimeout 2000 ms, TransactionTimeout 20000 ms (confirmed, not only documented).
+- The timeouts are shared by every CUIAutomation8 object in the process: after setting 500/1000 ms on one object, a second fresh object reports 500/1000. One process-wide UIA client, configured once.
+- Defaults against the hung window: ElementFromHandle fails with 0x800705B4 (ERROR_TIMEOUT) after 2001 ms; reading CurrentName of an element taken before the hang fails with 0x80131505 (UIA_E_TIMEOUT) after 20096 ms.
+- With 500/1000 ms: ElementFromHandle 0x800705B4 after 501 ms; CurrentName 0x80131505 after 1005 ms. Short limits work as documented and turn a 20 s stall into about 1 s.
+- Windows marked the window hung (IsHungAppWindow = True) about 5 s after it stopped pumping messages; that is a cheap pre-check before any UIA call.
+
+OpenCV and Tesseract packages
+- OpenCvSharp5 5.1.0.20261213 (Apache-2.0). OpenCvSharp5.runtime.win contains OpenCvSharpExtern.dll 79 MB and opencv_videoio_ffmpeg510_64.dll 39 MB (FFmpeg). OpenCvSharp5.runtime.win.slim contains only OpenCvSharpExtern.dll 67 MB, modules core, imgproc, imgcodecs, calib3d, features2d, flann, objdetect, photo, ml, video, barcode; videoio, highgui, dnn and contrib disabled. Both native DLLs are unsigned third-party PE files.
+- TesseractOCR 5.5.8 (2026-12-12, Apache-2.0): managed TesseractOCR.dll plus native tesseract55.dll (2.9 MB) and leptonica-1.87.0.dll (5.3 MB) per architecture; depends on Microsoft.Extensions.Logging.Abstractions and Microsoft.Extensions.ObjectPool >= 11.0.1 and System.Reflection.Emit >= 4.7.0.
+- H.NotifyIcon.Wpf: the feed lists only prerelease builds after 2.4.1 (2.5.0-beta.3, 2.5.0-dev.2); WPF-UI.Tray is at 4.3.0.
