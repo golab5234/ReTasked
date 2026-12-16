@@ -8,7 +8,7 @@
         ResizeMode="CanMinimize"
         WindowStartupLocation="CenterScreen"
         Background="{DynamicResource Brush.Surface.Base}">
-    <!-- Bar placeholder: the compact bar replaces this layout later. Record, Play and Stop are disabled until input is implemented. -->
+    <!-- Bar placeholder: the compact bar replaces this layout later. -->
     <Border x:Name="Root"
             Background="{DynamicResource Brush.Surface.Base}"
             Padding="{StaticResource Padding.Bar}"
@@ -16,32 +16,26 @@
         <StackPanel Orientation="Horizontal">
             <Button x:Name="RecordButton"
                     Style="{StaticResource BarButton}"
-                    IsEnabled="False"
-                    ToolTipService.ShowOnDisabled="True"
-                    ToolTip="{l:Tr Bar.Unavailable}"
+                    Click="OnRecord"
+                    ToolTip="{l:Tr Bar.Record}"
                     AutomationProperties.AutomationId="RecordButton"
-                    AutomationProperties.Name="{l:Tr Bar.Record}"
-                    AutomationProperties.HelpText="{l:Tr Bar.Unavailable}">
+                    AutomationProperties.Name="{l:Tr Bar.Record}">
                 <Path Style="{StaticResource Icon}" Data="{StaticResource Icon.Record}" />
             </Button>
             <Button x:Name="PlayButton"
                     Style="{StaticResource BarButton}"
-                    IsEnabled="False"
-                    ToolTipService.ShowOnDisabled="True"
-                    ToolTip="{l:Tr Bar.Unavailable}"
+                    Click="OnPlay"
+                    ToolTip="{l:Tr Bar.Play}"
                     AutomationProperties.AutomationId="PlayButton"
-                    AutomationProperties.Name="{l:Tr Bar.Play}"
-                    AutomationProperties.HelpText="{l:Tr Bar.Unavailable}">
+                    AutomationProperties.Name="{l:Tr Bar.Play}">
                 <Path Style="{StaticResource Icon}" Data="{StaticResource Icon.Play}" />
             </Button>
             <Button x:Name="StopButton"
                     Style="{StaticResource BarButton}"
-                    IsEnabled="False"
-                    ToolTipService.ShowOnDisabled="True"
-                    ToolTip="{l:Tr Bar.Unavailable}"
+                    Click="OnStop"
+                    ToolTip="{l:Tr Bar.Stop}"
                     AutomationProperties.AutomationId="StopButton"
-                    AutomationProperties.Name="{l:Tr Bar.Stop}"
-                    AutomationProperties.HelpText="{l:Tr Bar.Unavailable}">
+                    AutomationProperties.Name="{l:Tr Bar.Stop}">
                 <Path Style="{StaticResource Icon}" Data="{StaticResource Icon.Stop}" />
             </Button>
             <StackPanel Orientation="Horizontal"
@@ -53,7 +47,8 @@
                       Height="{StaticResource Icon.S}"
                       Stretch="None"
                       VerticalAlignment="Center" />
-                <TextBlock Style="{StaticResource Text.Caption}"
+                <TextBlock x:Name="StateText"
+                           Style="{StaticResource Text.Caption}"
                            Foreground="{DynamicResource Brush.State.Idle}"
                            Margin="{StaticResource Gap.Label}"
                            AutomationProperties.AutomationId="StateIndicator"

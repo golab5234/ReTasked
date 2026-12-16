@@ -47,6 +47,14 @@ public sealed class MouseButtonAction(long timeUs, MouseButton button, bool down
     public MouseTarget Target { get; } = target;
 }
 
+/// <summary>Game-mode movement: raw relative counts (mickeys) from Raw Input, replayed as relative SendInput moves, never as absolute positions.</summary>
+public sealed class MouseDeltaAction(long timeUs, int dx, int dy) : MacroAction(timeUs)
+{
+    public int Dx { get; } = dx;
+
+    public int Dy { get; } = dy;
+}
+
 public sealed class WheelAction(long timeUs, int delta, bool horizontal) : MacroAction(timeUs)
 {
     public int Delta { get; } = delta;

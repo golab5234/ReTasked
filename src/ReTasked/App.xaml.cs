@@ -1,4 +1,6 @@
 using System.Windows;
+using System.Windows.Threading;
+using ReTasked.Input;
 using ReTasked.Localization;
 using ReTasked.Platform.Input;
 using ReTasked.Smoke;
@@ -12,6 +14,8 @@ public partial class App : Application
     private TrayHost? _tray;
     private HookThread? _hooks;
     private SmokeRunner? _smoke;
+    private MacroSession? _session;
+    private DispatcherTimer? _heartbeat;
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -52,6 +56,21 @@ public partial class App : Application
                 _smoke?.Error("the low-level hooks were not installed (Win32 error " + _hooks.LastError + ")");
             }
 
+            _session = new MacroSession(_hooks);
+            if (!_session.Start())
+            {
+                _smoke?.Error("the Raw Input receiver or the hotkey window did not start");
+            }
+
+            window.Attach(_session);
+            _heartbeat = new DispatcherTimer(TimeSpan.FromSeconds(1), DispatcherPriority.Normal, (_, _) => _session.Heartbeat(), Dispatcher);
+            _heartbeat.Start();
+            if (TimingBaseline.Parse(e.Args) is { } timing)
+            {
+                TimingBaseline.Run(window, timing.Seconds, timing.State, timing.File, Shutdown);
+                return;
+            }
+
             _smoke?.Run(window, trayCreated, hooksInstalled);
         }
         catch (Exception ex) when (_smoke is not null)
@@ -62,6 +81,8 @@ public partial class App : Application
 
     protected override void OnExit(ExitEventArgs e)
     {
+        _heartbeat?.Stop();
+        _session?.Dispose();
         _hooks?.Dispose();
         _tray?.Dispose();
         base.OnExit(e);

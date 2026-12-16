@@ -21,4 +21,23 @@
   <data name="Tray.Tooltip" xml:space="preserve"><value>ReTasked - gotowy</value></data>
   <data name="Tray.Show" xml:space="preserve"><value>Pokaż ReTasked</value></data>
   <data name="Tray.Exit" xml:space="preserve"><value>Zakończ</value></data>
+  <data name="State.Recording" xml:space="preserve"><value>Nagrywanie...</value></data>
+  <data name="State.RecordingGame" xml:space="preserve"><value>Nagrywanie (tryb gry: surowy ruch myszy)...</value></data>
+  <data name="State.Recorded" xml:space="preserve"><value>Nagrano akcji: {0}</value></data>
+  <data name="State.Playing" xml:space="preserve"><value>Odtwarzanie...</value></data>
+  <data name="State.PausedPrefix" xml:space="preserve"><value>Wstrzymano:</value></data>
+  <data name="State.Done" xml:space="preserve"><value>Zakończono</value></data>
+  <data name="State.Stopped" xml:space="preserve"><value>Zatrzymano</value></data>
+  <data name="State.Blocked" xml:space="preserve"><value>Zatrzymano: Windows zablokował wejście (okno z wyższymi uprawnieniami?)</value></data>
+  <data name="State.Limit" xml:space="preserve"><value>Zatrzymano: osiągnięto limit czasu</value></data>
+  <data name="State.Failed" xml:space="preserve"><value>Błąd odtwarzania: {0}</value></data>
+  <data name="State.NothingToPlay" xml:space="preserve"><value>Nie ma czego odtworzyć: najpierw nagraj (F10)</value></data>
+  <data name="Pause.Elevated" xml:space="preserve"><value>z przodu jest okno z prawami administratora; klawisze zostały zwolnione</value></data>
+  <data name="Pause.SecureDesktop" xml:space="preserve"><value>widać bezpieczny pulpit (UAC, blokada lub ekran logowania)</value></data>
+  <data name="Pause.ScreenSaver" xml:space="preserve"><value>działa wygaszacz ekranu</value></data>
+  <data name="Pause.RemoteMinimised" xml:space="preserve"><value>okno pulpitu zdalnego jest zminimalizowane</value></data>
+  <data name="Pause.VirtualDesktop" xml:space="preserve"><value>okno docelowe jest na innym pulpicie wirtualnym</value></data>
+  <data name="Pause.StickyKeys" xml:space="preserve"><value>otwarte jest okno Klawiszy trwałych</value></data>
+  <data name="Warn.Hotkey" xml:space="preserve"><value>Nie udało się zarejestrować {0} jako skrótu systemowego (prawdopodobnie używa go {1}); hook klawiatury nadal go obsługuje.</value></data>
+  <data name="Warn.UnknownUser" xml:space="preserve"><value>inny program</value></data>
 </root>

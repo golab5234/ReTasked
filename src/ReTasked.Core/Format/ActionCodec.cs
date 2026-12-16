@@ -10,6 +10,7 @@ internal static class ActionCodec
     private static readonly HashSet<string> MoveKeys = ["type", "t", "x", "y", "mon", "nx", "ny", "space", "wnx", "wny"];
     private static readonly HashSet<string> ButtonKeys = ["type", "t", "button", "down", "x", "y", "mon", "nx", "ny", "space", "wnx", "wny"];
     private static readonly HashSet<string> WheelKeys = ["type", "t", "delta", "horizontal"];
+    private static readonly HashSet<string> DeltaKeys = ["type", "t", "dx", "dy"];
 
     public static JsonObject ToJson(MacroAction action, Func<MonitorInfo, int> monitorIndex)
     {
@@ -31,6 +32,9 @@ internal static class ActionCodec
                 break;
             case WheelAction w:
                 o = new JsonObject { ["type"] = "wheel", ["t"] = w.TimeUs, ["delta"] = w.Delta, ["horizontal"] = w.Horizontal };
+                break;
+            case MouseDeltaAction d:
+                o = new JsonObject { ["type"] = "delta", ["t"] = d.TimeUs, ["dx"] = d.Dx, ["dy"] = d.Dy };
                 break;
             default:
                 throw new ArgumentException("Unsupported action type " + action.GetType().Name, nameof(action));
@@ -68,6 +72,7 @@ internal static class ActionCodec
                 Extra = MacroJson.Unknown(o, ButtonKeys),
             },
             "wheel" => new WheelAction(t, MacroJson.ReadInt(o, "delta"), MacroJson.ReadBool(o, "horizontal")) { Extra = MacroJson.Unknown(o, WheelKeys) },
+            "delta" => new MouseDeltaAction(t, MacroJson.ReadInt(o, "dx"), MacroJson.ReadInt(o, "dy")) { Extra = MacroJson.Unknown(o, DeltaKeys) },
             _ => new UnknownAction(t, type, (JsonObject)o.DeepClone(), o["critical"] is JsonValue c && c.GetValueKind() == System.Text.Json.JsonValueKind.True),
         };
     }

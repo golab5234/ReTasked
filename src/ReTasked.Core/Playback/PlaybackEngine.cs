@@ -1,0 +1,226 @@
+using ReTasked.Core.Model;
+using ReTasked.Core.Ports;
+
+namespace ReTasked.Core.Playback;
+
+public sealed class PlaybackOptions
+{
+    public const long DefaultMaxDurationUs = 8L * 3600 * 1_000_000;
+
+    public int SpeedPermille { get; init; } = 1000;
+
+    /// <summary>Number of iterations; 0 = until stopped.</summary>
+    public int Loops { get; init; } = 1;
+
+    /// <summary>Time limit for the whole playback (default 8 h, on); 0 switches it off.</summary>
+    public long MaxDurationUs { get; init; } = DefaultMaxDurationUs;
+
+    /// <summary>Virtual keys of the program's own hotkeys: never replayed, even from an imported recording.</summary>
+    public IReadOnlySet<int> OwnHotkeyVks { get; init; } = new HashSet<int>();
+}
+
+public enum PlaybackOutcome
+{
+    Completed,
+    Stopped,
+
+    /// <summary>The sink accepted fewer events than given (UIPI or another block).</summary>
+    Blocked,
+    LimitReached,
+    Failed,
+}
+
+public sealed record PlaybackResult(PlaybackOutcome Outcome, int Iterations, int Stalls, string Reason, Exception? Error = null);
+
+/// <summary>Why playback must wait (an elevated foreground window, the secure desktop...). Null = go on.</summary>
+public interface IPauseSource
+{
+    string? PauseReason();
+}
+
+/// <summary>The playback loop. Deadlines come from <see cref="Scheduler"/>; every send goes through <see cref="HeldInputSet"/>;
+/// the finally block is the single exit path that calls <see cref="HeldInputSet.ReleaseAll"/>.</summary>
+public sealed class PlaybackEngine(
+    IClock clock,
+    IWaiter waiter,
+    IInputSink sink,
+    StopFlag stop,
+    HeldInputSet held,
+    IPhysicalKeyState physical,
+    IKeepAwake? keepAwake = null)
+{
+    /// <summary>Re-check interval of a pause, in milliseconds.</summary>
+    public const int PausePollMs = 50;
+
+    /// <summary>Extra stop layer polled between events (the stop key through GetAsyncKeyState). True = stop now.</summary>
+    public Func<bool>? StopKeyProbe { get; set; }
+
+    public IPauseSource? Pauses { get; set; }
+
+    public Action<string>? Paused { get; set; }
+
+    public Action? Resumed { get; set; }
+
+    /// <summary>Called with the send time of every action (tests and the timing histogram).</summary>
+    public Action<long>? Sent { get; set; }
+
+    public PlaybackResult Run(IReadOnlyList<MacroAction> actions, IActionTranslator translator, PlaybackOptions options)
+    {
+        var scheduler = new Scheduler(clock.Frequency, options.SpeedPermille);
+        var iterations = 0;
+        try
+        {
+            keepAwake?.Acquire();
+            if (actions.Any(a => a is UnknownAction { Critical: true }))
+            {
+                return new PlaybackResult(PlaybackOutcome.Failed, 0, 0, "The macro needs a newer version of the program.");
+            }
+
+            var duration = Math.Max(actions.Count > 0 ? actions[^1].TimeUs : 0, 1000);
+            scheduler.Start(clock.Now);
+            var start = scheduler.T0;
+            Span<InputEvent> buffer = stackalloc InputEvent[4];
+            long iterationBase = 0;
+            while (options.Loops == 0 || iterations < options.Loops)
+            {
+                for (var i = 0; i < actions.Count; i++)
+                {
+                    if (CheckStop())
+                    {
+                        return Result(PlaybackOutcome.Stopped);
+                    }
+
+                    if (!WaitWhilePaused(scheduler))
+                    {
+                        return Result(PlaybackOutcome.Stopped);
+                    }
+
+                    var due = scheduler.Due(iterationBase + actions[i].TimeUs);
+                    if (!waiter.WaitUntil(due) || CheckStop())
+                    {
+                        return Result(PlaybackOutcome.Stopped);
+                    }
+
+                    var now = clock.Now;
+                    scheduler.Observe(now, due);
+                    if (options.MaxDurationUs > 0 && ToUs(now - start) > options.MaxDurationUs)
+                    {
+                        return Result(PlaybackOutcome.LimitReached, "The time limit was reached.");
+                    }
+
+                    var n = Filter(buffer[..translator.Translate(actions[i], buffer)], options.OwnHotkeyVks);
+                    if (!held.Send(sink, buffer[..n], stop))
+                    {
+                        return Result(PlaybackOutcome.Blocked, "Windows blocked the input (a window with higher privileges?).");
+                    }
+
+                    Sent?.Invoke(now);
+                }
+
+                iterations++;
+                iterationBase += duration;
+                if (stop.FinishIterationRequested)
+                {
+                    return Result(PlaybackOutcome.Stopped);
+                }
+            }
+
+            return Result(PlaybackOutcome.Completed);
+        }
+        catch (Exception ex)
+        {
+            return new PlaybackResult(PlaybackOutcome.Failed, iterations, scheduler.Stalls, ex.Message, ex);
+        }
+        finally
+        {
+            held.ReleaseAll(sink, physical);
+            try
+            {
+                keepAwake?.Release();
+            }
+            catch (Exception)
+            {
+                // Releasing the keep-awake request must not hide the playback result.
+            }
+        }
+
+        PlaybackResult Result(PlaybackOutcome outcome, string? reason = null) =>
+            new(outcome, iterations, scheduler.Stalls, reason ?? stop.Reason);
+    }
+
+    private static int Filter(Span<InputEvent> events, IReadOnlySet<int> ownHotkeys)
+    {
+        if (ownHotkeys.Count == 0)
+        {
+            return events.Length;
+        }
+
+        var n = 0;
+        foreach (var e in events)
+        {
+            if (e.Kind == InputKind.Key && ownHotkeys.Contains(e.Vk))
+            {
+                continue;
+            }
+
+            events[n++] = e;
+        }
+
+        return n;
+    }
+
+    private long ToUs(long ticks) => (long)((Int128)ticks * 1_000_000 / clock.Frequency);
+
+    private bool CheckStop()
+    {
+        if (!stop.IsSet && StopKeyProbe?.Invoke() == true)
+        {
+            stop.Request(StopMode.Immediately, "Stop key");
+        }
+
+        return stop.IsSet;
+    }
+
+    /// <summary>Pause: release what we hold, move t0 by the pause length, never press again what was held. False = stopped while paused.</summary>
+    private bool WaitWhilePaused(Scheduler scheduler)
+    {
+        var reason = Pauses?.PauseReason();
+        if (reason is null)
+        {
+            return true;
+        }
+
+        held.ReleaseAll(sink, physical);
+        scheduler.Pause(clock.Now);
+        Paused?.Invoke(reason);
+        while (reason is not null)
+        {
+            if (!waiter.WaitUntil(clock.Now + (clock.Frequency * PausePollMs / 1000)) || CheckStop())
+            {
+                return false;
+            }
+
+            reason = Pauses?.PauseReason();
+        }
+
+        scheduler.Resume(clock.Now);
+        Resumed?.Invoke();
+        return true;
+    }
+}
+
+public enum AfterFinishAction
+{
+    None,
+    Shutdown,
+    Sleep,
+    Lock,
+    SignOut,
+}
+
+/// <summary>The after-finish action runs only with the user's consent and only after a normal finish: never after an error, a stop or a limit.</summary>
+public static class AfterFinishPolicy
+{
+    public static bool ShouldRun(AfterFinishAction action, bool consent, PlaybackOutcome outcome) =>
+        action != AfterFinishAction.None && consent && outcome == PlaybackOutcome.Completed;
+}

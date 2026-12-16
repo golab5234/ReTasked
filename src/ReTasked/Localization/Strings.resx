@@ -21,4 +21,23 @@
   <data name="Tray.Tooltip" xml:space="preserve"><value>ReTasked - ready</value></data>
   <data name="Tray.Show" xml:space="preserve"><value>Show ReTasked</value></data>
   <data name="Tray.Exit" xml:space="preserve"><value>Exit</value></data>
+  <data name="State.Recording" xml:space="preserve"><value>Recording...</value></data>
+  <data name="State.RecordingGame" xml:space="preserve"><value>Recording (Game mode: raw mouse movement)...</value></data>
+  <data name="State.Recorded" xml:space="preserve"><value>Recorded {0} actions</value></data>
+  <data name="State.Playing" xml:space="preserve"><value>Playing...</value></data>
+  <data name="State.PausedPrefix" xml:space="preserve"><value>Paused:</value></data>
+  <data name="State.Done" xml:space="preserve"><value>Finished</value></data>
+  <data name="State.Stopped" xml:space="preserve"><value>Stopped</value></data>
+  <data name="State.Blocked" xml:space="preserve"><value>Stopped: Windows blocked the input (a window with higher privileges?)</value></data>
+  <data name="State.Limit" xml:space="preserve"><value>Stopped: the time limit was reached</value></data>
+  <data name="State.Failed" xml:space="preserve"><value>Playback failed: {0}</value></data>
+  <data name="State.NothingToPlay" xml:space="preserve"><value>Nothing to play yet: record first (F10)</value></data>
+  <data name="Pause.Elevated" xml:space="preserve"><value>a window with administrator rights is in front; keys were released</value></data>
+  <data name="Pause.SecureDesktop" xml:space="preserve"><value>the secure desktop (UAC, lock or sign-in screen) is shown</value></data>
+  <data name="Pause.ScreenSaver" xml:space="preserve"><value>the screen saver is running</value></data>
+  <data name="Pause.RemoteMinimised" xml:space="preserve"><value>the remote desktop window is minimised</value></data>
+  <data name="Pause.VirtualDesktop" xml:space="preserve"><value>the target window is on another virtual desktop</value></data>
+  <data name="Pause.StickyKeys" xml:space="preserve"><value>the Sticky Keys dialog is open</value></data>
+  <data name="Warn.Hotkey" xml:space="preserve"><value>{0} could not be registered as a system hotkey (probably used by {1}); the keyboard hook still handles it.</value></data>
+  <data name="Warn.UnknownUser" xml:space="preserve"><value>another program</value></data>
 </root>

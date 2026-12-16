@@ -7,5 +7,6 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\ReTasked.Core\ReTasked.Core.csproj" />
+    <InternalsVisibleTo Include="ReTasked.Platform.Tests" />
   </ItemGroup>
 </Project>

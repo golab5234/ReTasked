@@ -242,3 +242,19 @@ OpenCV and Tesseract packages
 - OpenCvSharp5 5.1.0.20261213 (Apache-2.0). OpenCvSharp5.runtime.win contains OpenCvSharpExtern.dll 79 MB and opencv_videoio_ffmpeg510_64.dll 39 MB (FFmpeg). OpenCvSharp5.runtime.win.slim contains only OpenCvSharpExtern.dll 67 MB, modules core, imgproc, imgcodecs, calib3d, features2d, flann, objdetect, photo, ml, video, barcode; videoio, highgui, dnn and contrib disabled. Both native DLLs are unsigned third-party PE files.
 - TesseractOCR 5.5.8 (2026-12-12, Apache-2.0): managed TesseractOCR.dll plus native tesseract55.dll (2.9 MB) and leptonica-1.87.0.dll (5.3 MB) per architecture; depends on Microsoft.Extensions.Logging.Abstractions and Microsoft.Extensions.ObjectPool >= 11.0.1 and System.Reflection.Emit >= 4.7.0.
 - H.NotifyIcon.Wpf: the feed lists only prerelease builds after 2.4.1 (2.5.0-beta.3, 2.5.0-dev.2); WPF-UI.Tray is at 4.3.0.
+
+## Playback timing baseline and input backends (2026-12-16)
+Tool: `ReTasked.exe --timing 30 <state> <file>` (the real app; deadlines 1-5 ms apart as absolute QPC times, waited on exactly like playback: high-resolution waitable timer + stop event, then a QPC spin; power-throttling opt-out on, no timeBeginPeriod, 200 ms warm-up). Reference computer as above, 30 s per state, about 10,000 deadlines per run. Raw results: docs/evidence/timing-baseline-2026-12-16.json.
+
+| Window state | error p50 | p99 | p99.9 | max | > 1 ms | > 2 ms | timer overshoot p99 / max | final margin |
+|---|---|---|---|---|---|---|---|---|
+| visible | 0.2 us | 0.7 us | 252 us | 14.8 ms | 5 | 5 | 685 us / 1.68 ms | 1.04 ms |
+| minimised | 0.2 us | 0.6 us | 362 us | 14.8 ms | 6 | 5 | 688 us / 1.48 ms | 1.11 ms |
+| hidden (tray only) | 0.2 us | 0.6 us | 226 us | 15.8 ms | 6 | 5 | 723 us / 1.53 ms | 1.44 ms |
+
+Conclusions:
+- p99 is far under 1 ms in all three states: the waitable timer plus spin does not depend on the window being visible, so the Windows 11 timer-resolution drop for hidden windows does not hit this design. The adaptive margin settles at 0.7-1.4 ms (timer overshoot p99 about 0.7 ms, max about 1.5-1.7 ms), matching the start values of the design.
+- Every 30 s run has ONE stall of about 15-20 ms at the same moment, roughly 30 s after process start (the five late samples are one stall and its catch-up). It is not a garbage collection (0 collections, 0 ms GC pause during the run) and it does not appear in a 10 s run. Cause still unknown; "never > 2 ms" is therefore NOT met yet and stays an open item. The engine re-anchors only after 50 ms, so such a stall plays a few events late in a short catch-up. The fourth state (a game maximised in front) and the stall are part of the manual timing test.
+- Measured: Windows did not time out a low-level hook callback for input injected by the hook's own process (a callback that slept 1100 ms and 2500 ms delayed the event by that long and the hook stayed installed). A silent removal cannot be provoked from our own tests; the reinstall path is tested by unhooking on the hook thread while keeping the handle.
+- Measured: the low-level keyboard hook reports right Shift (scancode 0x36) with the extended flag; the recorder stores it without the flag (0x36 is not an E0 key) and the replayed key equals the recorded one.
+- Measured: SendInput of a mouse event can be preceded by a synthesized move with the same dwExtraInfo in the mouse hook; tests match events by message type, not by position in the stream.
