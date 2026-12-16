@@ -1,0 +1,7 @@
+# Counts of silenced warnings, analyzers and tests that tools/verify.ps1 tolerates. They may only go DOWN.
+# Raising a number needs the maintainer's consent. Zero is the goal and the start value.
+pragma=0
+suppress=0
+nowarn=0
+skip=0
+severity=0

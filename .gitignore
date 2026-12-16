@@ -1,0 +1,20 @@
+# local data - never commit
+samples/
+
+# secrets and keys
+.env
+.env.*
+!.env.example
+*.pfx
+*.snk
+*.p12
+id_rsa*
+
+# build
+bin/
+obj/
+dist/
+.vs/
+*.user
+logs/
+artifacts/

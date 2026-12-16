@@ -1,0 +1,41 @@
+name: envprobe
+
+# Environment probe: what can a hosted Windows runner do (input, hooks, capture, timers)?
+on:
+  push:
+    branches: [docs-envprobe]
+    paths: ['tools/EnvProbe/**', '.github/workflows/envprobe.yml']
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, windows-11-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - name: Publish (self-contained x64, emulated on ARM)
+        run: dotnet publish tools/EnvProbe/EnvProbe.csproj -c Release -r win-x64 --self-contained -o probe-bin
+      - name: Run
+        shell: pwsh
+        run: |
+          .\probe-bin\EnvProbe.exe probe-out
+          Get-Content probe-out\probe.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: probe-${{ matrix.os }}
+          path: probe-out
+          if-no-files-found: warn
