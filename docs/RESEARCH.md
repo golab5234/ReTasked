@@ -64,3 +64,10 @@ Hardware notes (desk study):
 - Hybrid laptops (Intel or AMD iGPU + NVIDIA or AMD dGPU): IDXGIOutput1::DuplicateOutput fails with DXGI_ERROR_UNSUPPORTED when the process runs on the discrete GPU and the display is driven by the integrated one (Microsoft support article 3019314, "by design"). The DXGI fallback must create its device on the adapter that owns the output (EnumAdapters1 + EnumOutputs), never on "the fast GPU"; do not export NvOptimusEnablement.
 - With Advanced Color on, DWM composes in FP16 scRGB and draws SDR content at the "SDR content brightness" level; 8-bit captures that ignore it look washed out (Microsoft HDR documentation; the same reports exist for OBS, Snipping Tool and Zoom). The inverse in the design (linear = value x 80 / SDR white nits) is the fix; it is tested on the device when HDR is on.
 - Nothing above depends on the refresh rate: all timings are QPC based, so 60 Hz monitors and monitors without HDR take the same paths.
+
+## Input probe with a game in front (2026-12-16)
+Two InputProbe listen runs (120 s from an elevated console, 300 s non-elevated) while Minecraft Java (javaw, Modrinth launcher) was played windowed and fullscreen on the reference computer, real 1000 Hz-class mouse.
+- Background Raw Input with the game in front: at most about 125-130 records per second (max 130 in one second) while the LL hook saw up to about 850 moves per second; the same cap as with a desktop app in front. Real mouse records have hDevice != 0 and never MOUSE_MOVE_NOCOALESCE.
+- LL hooks kept receiving keys and moves while the game had focus, windowed and fullscreen; a physical F12 was seen by the hook in both states (F9 too).
+- Minecraft fullscreen reports SHQueryUserNotificationState 2 (busy, fullscreen app), not 3 (D3D exclusive fullscreen): it is not a true exclusive-fullscreen game, so the DX9-DX11 exclusive case still needs another game.
+- A second process cannot register a hot key another process already holds: the non-elevated run got error 1409 for F9 and F10 while the elevated run was alive. The program must report a failed registration (another tool or our own second instance) instead of assuming it works.
