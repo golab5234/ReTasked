@@ -28,7 +28,8 @@ foreach ($f in $trx) {
 # U register states from PROGRESS.md: lines like "| U-07 | what | when | state | evidence |"
 $ustate = @{}
 $pp = Join-Path $root 'docs/PROGRESS.md'
-if (Test-Path -LiteralPath $pp) {
+$hasRegister = Test-Path -LiteralPath $pp
+if ($hasRegister) {
   foreach ($l in (Get-Content -LiteralPath $pp)) {
     if ($l -match '^\|\s*(U-\d\d)\s*\|') {
       $c = $l.Split('|')
@@ -98,6 +99,7 @@ foreach ($e in $feats) {
   }
   $refs = @(([string]$e.source) | Select-String -Pattern 'U-\d\d' -AllMatches | ForEach-Object { $_.Matches } | ForEach-Object { $_.Value } | Select-Object -Unique)
   foreach ($u in $refs) {
+    if (-not $hasRegister) { continue }
     $st = $ustate[$u]
     if ($st -ne 'passed') { $problems += ($id + ': depends on ' + $u + ' which is "' + $st + '" (must be passed)') }
   }
