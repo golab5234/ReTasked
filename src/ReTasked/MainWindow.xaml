@@ -1,10 +1,64 @@
 <Window x:Class="ReTasked.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="ReTasked"
-        Width="480"
-        Height="320">
-    <TextBlock Text="ReTasked"
-               HorizontalAlignment="Center"
-               VerticalAlignment="Center" />
+        xmlns:l="clr-namespace:ReTasked.Localization"
+        Title="{l:Tr App.Title}"
+        AutomationProperties.AutomationId="MainWindow"
+        SizeToContent="WidthAndHeight"
+        ResizeMode="CanMinimize"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource Brush.Surface.Base}">
+    <!-- Bar placeholder: the compact bar replaces this layout later. Record, Play and Stop are disabled until input is implemented. -->
+    <Border x:Name="Root"
+            Background="{DynamicResource Brush.Surface.Base}"
+            Padding="{StaticResource Padding.Bar}"
+            MinHeight="{StaticResource Bar.Height}">
+        <StackPanel Orientation="Horizontal">
+            <Button x:Name="RecordButton"
+                    Style="{StaticResource BarButton}"
+                    IsEnabled="False"
+                    ToolTipService.ShowOnDisabled="True"
+                    ToolTip="{l:Tr Bar.Unavailable}"
+                    AutomationProperties.AutomationId="RecordButton"
+                    AutomationProperties.Name="{l:Tr Bar.Record}"
+                    AutomationProperties.HelpText="{l:Tr Bar.Unavailable}">
+                <Path Style="{StaticResource Icon}" Data="{StaticResource Icon.Record}" />
+            </Button>
+            <Button x:Name="PlayButton"
+                    Style="{StaticResource BarButton}"
+                    IsEnabled="False"
+                    ToolTipService.ShowOnDisabled="True"
+                    ToolTip="{l:Tr Bar.Unavailable}"
+                    AutomationProperties.AutomationId="PlayButton"
+                    AutomationProperties.Name="{l:Tr Bar.Play}"
+                    AutomationProperties.HelpText="{l:Tr Bar.Unavailable}">
+                <Path Style="{StaticResource Icon}" Data="{StaticResource Icon.Play}" />
+            </Button>
+            <Button x:Name="StopButton"
+                    Style="{StaticResource BarButton}"
+                    IsEnabled="False"
+                    ToolTipService.ShowOnDisabled="True"
+                    ToolTip="{l:Tr Bar.Unavailable}"
+                    AutomationProperties.AutomationId="StopButton"
+                    AutomationProperties.Name="{l:Tr Bar.Stop}"
+                    AutomationProperties.HelpText="{l:Tr Bar.Unavailable}">
+                <Path Style="{StaticResource Icon}" Data="{StaticResource Icon.Stop}" />
+            </Button>
+            <StackPanel Orientation="Horizontal"
+                        Margin="{StaticResource Gap.S}">
+                <Path Data="{StaticResource Icon.Idle}"
+                      Stroke="{DynamicResource Brush.State.Idle}"
+                      StrokeThickness="{StaticResource Stroke.Width}"
+                      Width="{StaticResource Icon.S}"
+                      Height="{StaticResource Icon.S}"
+                      Stretch="None"
+                      VerticalAlignment="Center" />
+                <TextBlock Style="{StaticResource Text.Caption}"
+                           Foreground="{DynamicResource Brush.State.Idle}"
+                           Margin="{StaticResource Gap.Label}"
+                           AutomationProperties.AutomationId="StateIndicator"
+                           Text="{l:Tr State.Ready}" />
+            </StackPanel>
+        </StackPanel>
+    </Border>
 </Window>
