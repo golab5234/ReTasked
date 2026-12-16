@@ -1,8 +1,12 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/ReTasked.Core/ReTasked.Core.csproj" />
+    <Project Path="src/ReTasked.Platform/ReTasked.Platform.csproj" />
     <Project Path="src/ReTasked/ReTasked.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/ReTasked.Core.Tests/ReTasked.Core.Tests.csproj" />
     <Project Path="tests/ReTasked.Tests/ReTasked.Tests.csproj" />
+    <Project Path="tests/UiSnapshots/ReTasked.UiSnapshots.csproj" />
   </Folder>
 </Solution>
