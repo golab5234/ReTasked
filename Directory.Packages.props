@@ -6,6 +6,7 @@
   <ItemGroup>
     <PackageVersion Include="coverlet.MTP" Version="10.1.1" />
     <PackageVersion Include="Microsoft.Testing.Extensions.TrxReport" Version="2.5.3" />
+    <PackageVersion Include="WPF-UI" Version="4.3.0" />
     <PackageVersion Include="xunit.v3" Version="4.0.4" />
     <PackageVersion Include="Xunit.StaFact" Version="4.0.24" />
   </ItemGroup>
