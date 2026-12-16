@@ -1,3 +1,77 @@
 # DESIGN
 
-To be written.
+How ReTasked looks and behaves on screen. All values live in one resource dictionary, `src/ReTasked/Themes/Tokens.xaml`; XAML never uses a literal colour, size or duration outside it. Icons live in `src/ReTasked/Themes/Icons.xaml`.
+
+## Principles
+- Looks like a native Windows 11 (Fluent 2) application: Segoe UI Variable (system font, not bundled), rounded corners, the Windows accent colour.
+- Dark by default, light and high contrast in settings; switching needs no restart.
+- OLED-friendly: no large bright areas, no pure white text on pure black, nothing static and bright for hours, no endless animation.
+- State is never shown by colour alone: every state also has a shape and a text label.
+- Mica only in the editor and settings windows. The compact bar is a solid surface.
+
+## Colour tokens
+Keys are `Color.*` (Color) with a matching `Brush.*` (SolidColorBrush) of the same name.
+
+| Token | Dark (default) | Light | Use |
+|---|---|---|---|
+| Surface.Base | #141318 | #F7F6FA | window and bar background |
+| Surface.Raised | #1E1D24 | #FFFFFF | cards, panels, Advanced panel |
+| Surface.Overlay | #26252E | #EFEDF4 | menus, tooltips, flyouts |
+| Stroke.Subtle | #33313D | #DAD7E2 | separators, control borders |
+| Text.Primary | #EDEBF2 | #1B1A21 | main text and icons |
+| Text.Secondary | #A9A6B5 | #5B5866 | hints, labels, idle state |
+| Text.Disabled | #6E6B7A | #9A97A5 | disabled controls (no contrast requirement) |
+| Accent | system accent | system accent | primary buttons, focus, selection; fallback Brand |
+| Brand | #6C4CE0 | #6C4CE0 | icon and fallback accent only |
+| State.Recording | #EC5D5E | #CE2C31 | recording: red dot (pulses, can be switched off) + "REC" |
+| State.Playing | #30A46C | #18794E | playing: triangle + "Playing" |
+| State.Paused | #F5C451 | #946800 | paused: two bars + "Paused" |
+| State.Idle | = Text.Secondary | = Text.Secondary | idle: square outline + "Ready" |
+
+- High contrast: every token maps to the matching `SystemColors` key (Window, WindowText, GrayText, Highlight, HighlightText); state colours are replaced by system colours and the shape + text carries the meaning.
+- Contrast: Text.Primary, Text.Secondary and the four state colours are at least 4.5:1 on Surface.Base and Surface.Raised in both themes (WCAG AA), checked by a unit test that reads Tokens.xaml.
+
+## Spacing and size tokens (DIP, 4-point grid)
+| Token | Value |
+|---|---|
+| Space.XS / S / M / L / XL / XXL | 4 / 8 / 12 / 16 / 24 / 32 |
+| Radius.Control | 4 |
+| Radius.Overlay | 8 (windows, menus, bar) |
+| Target.Min | 24 (WCAG 2.5.8; nothing clickable is smaller) |
+| Bar.Button | 32 |
+| Bar.Height | 40 |
+| Icon.S / M / L | 16 / 20 / 24 |
+| Stroke.Width | 1 |
+
+UI size S / M / L scales the whole tree with one LayoutTransform: 0.875 / 1.0 / 1.25, set separately for the bar and the editor.
+
+## Type scale (Segoe UI Variable; size / line height in DIP)
+| Token | Size / line | Weight | Use |
+|---|---|---|---|
+| Type.Caption | 12 / 16 | Regular | tooltips, hotkey hints, status |
+| Type.Body | 14 / 20 | Regular | default text |
+| Type.BodyStrong | 14 / 20 | SemiBold | labels, buttons |
+| Type.Subtitle | 20 / 28 | SemiBold | section headers |
+| Type.Title | 28 / 36 | SemiBold | window titles (editor, settings) |
+
+## Motion tokens
+| Token | Value |
+|---|---|
+| Motion.Fast | 100 ms (hover, press) |
+| Motion.Normal | 200 ms (Advanced panel, bar slide-out; the maximum) |
+| Motion.PulsePeriod | 1200 ms (recording dot; stops with the system setting or the user's choice) |
+
+All animations are off when Windows "Animation effects" is off (`SPI_GETCLIENTAREAANIMATION`).
+
+## Compact bar
+- A small horizontal bar of icon buttons: Open, Save, Record, Play/Stop, Loop, Speed, Settings, Switch to editor, Advanced.
+- Never takes focus from a game; every bar command also has a global hotkey; a "bar keyboard mode" makes it reachable by keyboard and screen readers; "Move bar to..." is the alternative to dragging.
+- Snaps to work-area edges whatever side the taskbar is on; remembers its position per monitor layout and comes back to a visible screen when a monitor is unplugged.
+- Idle: dims after a few seconds and can hide at a screen edge, sliding out on mouse-over.
+- Excluded from screen capture, so it never appears in screenshots used for image matching.
+
+## Icons
+Own vector icons (Fluent-style outline, 1 DIP stroke on a 16/20/24 grid), legible from 16x16 to 256x256. Segoe Fluent Icons are not used (they cannot be redistributed). App icon: a play triangle inside a circular loop arrow in Brand violet.
+
+## Accessibility
+Full keyboard support in the editor and settings, `AutomationProperties.Name` and `HelpText` on every icon button, automation peers for the bar, timeline, shortcut recorder and state indicator, WCAG 2.2 AA contrast, Axe.Windows checks in UI tests.
