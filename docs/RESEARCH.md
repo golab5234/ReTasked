@@ -113,3 +113,100 @@ Consequences for the design
 - The exclusive-fullscreen case can be tested with GTA V Legacy or CS2 in Fullscreen mode if the owner has them; Minecraft and GTA V Enhanced are not exclusive.
 
 Sources: minecraft.net article "Minecraft 26.3 Snapshot 4"; Minecraft Wiki "Options.txt"; bugs.mojang.com MC-230466; devforum.roblox.com threads "Bypass AFK 20 mins", "Player Idled Function issues", "Roblox Microsoft Application Cursor Drifts Offscreen", "Right click camera unlocks/drifts in Roblox on Windows when lifting or moving mouse quickly", "LockFirstPerson locks mouse cursor when Roblox window is not focused"; wccftech.com "GTA V PC finally gets anti-cheat" (September 2024); pcgamer.com "Valve ... bans Snap Tap keyboard automation from Counter-Strike 2" (August 2024); dexerto.com report on false input-automation kicks.
+
+## Signing, Microsoft Store, winget and the NSIS installer (2026-12-16)
+All facts below were read on 2026-12-16 from the sources listed at the end of this section.
+
+SignPath Foundation conditions (signpath.org/terms)
+- Free OSS subscription: no malware or PUP; OSI licence without commercial dual licensing for all components; no proprietary code (system libraries allowed); actively maintained; "already released in the form that should be signed"; functionality described on the download page.
+- Foundation certificate: SignPath Foundation is the publisher; sign own projects and own binaries only; unsigned upstream OSS binaries may be included in signed packages, but the Foundation "reserves the right" to require fully signed packages later; SBOM may become mandatory.
+- "No hacking tools": no features that identify or exploit vulnerabilities or circumvent security measures of the execution environment. Our answer: no anti-cheat, UAC or SAC bypass, no kernel driver, no stealth or hidden injection; the elevated helper starts only after consent at every start.
+- End users: data sent to systems not chosen by the user needs a privacy policy, shown during installation, with an install option to turn it off (the update check is covered by the privacy page and the opt-out at install); no system configuration changes without proper warnings; uninstallation must exist.
+- Team: MFA for SignPath and GitHub for every member; roles Authors, Reviewers, Approvers.
+- Website: the term "Code signing policy" on the home page and the download/release pages; the sentence "Free code signing provided by SignPath.io, certificate by SignPath Foundation"; team roles; a privacy policy link.
+- Configuration: every signed binary has product name = project name and the same product version in each build, enforced by file metadata restrictions; every release needs manual approval; builds must be verifiable from source.
+- Reputation: executables need "a certain verifiable reputation"; no arbitration; the Foundation asks applicants not to argue policy.
+- Nothing in the current terms blocks a macro recorder. The plan in the design (stage 2 after real releases and independent mentions) stays.
+
+SignPath technical details (docs.signpath.io)
+- Artifact elements include `<pe-file>`, `<msi-file>`, `<cab-file>`, `<catalog-file>`, `<appx-file>` and `<msix-file>` (.msix, .msixbundle); there is no NSIS element, so the installer is a `<pe-file>`. Whether the Foundation programme signs MSIX is still not stated anywhere (ask at application time).
+- The GitHub connector checks that a GitHub workflow built the artifact, that origin metadata comes from GitHub, that the artifact was uploaded as a workflow artifact first and, for OSS projects, that every job leading to the request ran on GitHub-hosted runners (now stated in the SignPath GitHub documentation).
+- Policies: `github-build-policies` (`disallow_reruns`; `runners` with the GitHub-hosted switch - the page spells it `require_github_hosted` in the example and `required_github_hosted` in the table, so use the spelling the SignPath policy editor accepts) and `github-scm-policies` with `ruleset_constraints` (each rule must be covered by an active GitHub ruleset; `allow_bypass_actors`; `enforced_from`).
+- Draft policy matching the existing rulesets (main: deletion, non_fast_forward, required_linear_history, pull_request, no bypass actors; tags v*: deletion, non_fast_forward, update, no bypass actors). No required review count, because a one-person project cannot approve its own pull requests:
+```yaml
+github-build-policies:
+  version: '1.0'
+  disallow_reruns: true
+  runners:
+    required_github_hosted: true
+github-scm-policies:
+  version: '1.0'
+  ruleset_constraints:
+    - allow_bypass_actors: false
+      rules:
+        - type: deletion
+        - type: non_fast_forward
+        - type: required_linear_history
+        - type: pull_request
+```
+- Action `signpath/github-action-submit-signing-request`: newest tag v3.2 = commit a2c5b60d9c75f073142b653c354b632eedce097b (pin this SHA), runtime node24; inputs include api-token, organization-id, project-slug, signing-policy-slug, artifact-configuration-slug, github-artifact-id, wait-for-completion, output-artifact-directory. The documentation example uploads with `actions/upload-artifact@v7`.
+
+SignPath application pack (filed by the owner at stage 2)
+- Repository: README with description, screenshots or GIF, download section, FAQ (anti-cheat, why no drivers or stealth mode) and a "Code signing policy" heading linking to CODE_SIGNING.md; the same heading in every release note.
+- CODE_SIGNING.md (stages, roles: the owner as Author, Reviewer and Approver, manual approval of every signature, privacy link, risk of the shared certificate), PRIVACY.md, SECURITY.md, LICENSE (MIT), THIRD-PARTY-NOTICES.md, CHANGELOG.md.
+- Evidence: 3-4 public releases over about two months, issue traffic, links to independent mentions, a reproducible CI build on GitHub-hosted runners with ProductName ReTasked and the version from the tag, MFA on GitHub and SignPath.
+- Questions to ask in the application: (1) does the Foundation programme sign `<msix-file>` for an identity package with external location and for a full MSIX; (2) is an NSIS installer signed as `<pe-file>` with two signing requests per release (uninstaller, then installer) acceptable; (3) any concern about a macro recorder that injects input (answer prepared above under "No hacking tools").
+
+Microsoft Store policies (version 7.20, published 2026-09-15, effective 2026-10-22)
+- 10.2.2: no change or extension of the described functionality through "any form of dynamic inclusion of code"; the example given is downloading and running a remote script. 10.2.8: supported methods and user consent to change any Windows setting; accessibility or undocumented APIs used in unsupported ways count as unsupported. The change history shows no edits to either clause in 7.18-7.20 (10.2.8 was added in 7.17).
+- 10.2.9: a non-gaming product may be listed with a direct HTTPS link to an .exe or .msi, but the binary AND all its PE files must be signed with a certificate chaining to the Microsoft Trusted Root Program, the URL must be versioned and immutable, the install must be silent and the installer standalone. This route therefore exists only after signing and only if every PE (including third-party DLLs) is signed; it is not a reserve before SignPath. The MSIX pilot stays the reserve, because Microsoft signs Store MSIX packages.
+- Pilot design (stage 2b-a): a full-trust desktop MSIX (`runFullTrust`); macros are user data run by the described engine; no module downloads in the Store variant (modules only inside the package, otherwise 10.2.2); no own updater (Store updates); file associations and the startup task declared in the package manifest instead of HKCU keys; the default-app button opens ms-settings (a supported method with user consent, 10.2.8); no elevated helper in the pilot. Certification notes: the keyboard and mouse hooks record only while the user records, playback is visible and stops with the emergency key, no remote code, no Windows settings changed.
+- Certification questions to answer with the pilot: is a low-level keyboard/mouse hook plus SendInput accepted under 10.2.2/10.2.8; is `runFullTrust` accepted for this category; does a Store-signed package start with SAC in Enforcement without reputation.
+
+Identity package with external location ("sparse package"), per-user and without admin
+- Microsoft Learn ("Grant package identity by packaging with external location"): per-user registration with `Add-AppxPackage -Path <package> -ExternalLocation <install folder>` or the PackageManager API (`AddPackageByUriAsync` with `AddPackageOptions.ExternalLocationUri`); unregister with `RemovePackageAsync`. Machine-wide provisioning needs elevation; per-user does not. Needs Windows build 19041 or later.
+- The package must be signed with a certificate trusted on the target computer; a self-signed certificate works only after importing it into TrustedPeople. The manifest Publisher must equal the certificate Subject.
+- Consequences: unsigned builds have no identity package (importing a certificate on users' computers is a system change we never make); after signing, the Publisher is the SignPath Foundation subject and the package is a SignPath `<msix-file>` (open question above). Registration is done by the signed application on first start through PackageManager (no PowerShell, no installer plugin) and removed by the uninstaller calling the application before files are deleted. Whether an identity package is needed at all depends on the stack review (OCR, notifications).
+
+NSIS
+- 3.13 (2026-09-27) is the newest release; the 3.14 entry in the changelog is unreleased. 3.12 (2026-04-19) fixed a privilege escalation (Low IL temp directory when elevated); 3.11 retries creating a restricted $PLUGINSDIR. 3.13 itself only fixed an nsExec crash and the build target. makensis 3.13 is installed on the reference computer.
+- Goal: zero plugins. Everything the installer needs is built in: File, WriteRegStr/DeleteRegKey in HKCU, CreateShortcut, Delete/RMDir, Exec/ExecWait, MessageBox, FindWindow, and the license, components, directory and instfiles pages. Things that pull in a plugin and are therefore avoided: Modern UI Welcome and Finish pages and custom pages (nsDialogs), the language selection dialog (LangDLL), System::Call (System), nsExec, Banner, UserInfo. Replacements: the privacy page is a second license-type page with its own header; the update-check opt-out is a section on the components page; the language follows the Windows UI language without a dialog; a running copy is detected by a rename/delete attempt with a Retry message box (the updater closes the application before `/S`).
+- With zero plugins nothing is extracted to $PLUGINSDIR, so Smart App Control sees only the installer and uninstall.exe, both signed after stage 2 (the uninstaller copies itself to %TEMP% before running, which is the same signed file). A CI check fails the build if an installer script calls a plugin (`::`).
+- Smart App Control on the reference computer: the registry reports state 2 (Evaluation), but a test installer that called System::Call, carried a Zone.Identifier stream (ZoneId=3) and extracted System.dll to %TEMP%\nsiXXXX.tmp ran without any CodeIntegrity event (the log has no 3076/3077 entry at all since 2026-11-13). The reference computer cannot give SAC evidence; the clean-VM test stays required.
+- Uninstaller signing: `!uninstfinalize` (3.08+) runs a synchronous command after the uninstaller is generated, with %1 replaced by its file name. Pass 1 can therefore export the unsigned uninstaller with `!uninstfinalize 'copy /Y "%1" "<artifact folder>\uninstall.exe"'` without building and running an inner installer (the older wiki recipe); pass 2 packs the signed copy with `File` instead of `WriteUninstaller`. The wiki also notes that a dummy `!uninstfinalize` avoids bogus header fields in the uninstaller.
+
+winget
+- Manifest schema documentation in winget-pkgs goes up to 1.28.0; winget-cli v1.30.320 (2026-12-08); Komac v2.17.2 (2026-11-03) needs a classic token with `public_repo` (a fine-grained token cannot open the pull request to winget-pkgs); winget-releaser's newest release is v2 (2025-01-27).
+- `ElevationRequirement: elevationProhibited` is now documented: the installer must not run elevated and winget blocks the install when it runs elevated. It is kept: an elevated run under another administrator account would install into the wrong profile.
+- For Nullsoft installers winget supplies the silent switches itself. AppsAndFeaturesEntries are used when name, publisher or version in Apps & Features differ from the manifest; our uninstall key name is constant, so no version-carrying product code exists.
+- Draft installer manifest (the first submission is created with `komac new`, which writes the schema version it supports):
+```yaml
+PackageIdentifier: ReTasked.ReTasked
+PackageVersion: 1.0.0
+InstallerType: nullsoft
+Scope: user
+InstallModes: [interactive, silent, silentWithProgress]
+UpgradeBehavior: install
+ElevationRequirement: elevationProhibited
+FileExtensions: [rec]
+Installers:
+  - Architecture: x64
+    InstallerUrl: https://github.com/golab5234/ReTasked/releases/download/v1.0.0/ReTasked-1.0.0-setup-x64.exe
+    InstallerSha256: <from SHA256SUMS>
+AppsAndFeaturesEntries:
+  - DisplayName: ReTasked
+    Publisher: ReTasked
+    DisplayVersion: 1.0.0
+ManifestType: installer
+```
+  The locale manifest carries PackageName, Publisher, License MIT, LicenseUrl, ShortDescription, PrivacyUrl (PRIVACY.md), PublisherUrl and ReleaseNotesUrl. FileExtensions lists our own macro extension next to `rec` once its name is final.
+
+Paid reserves (prices on 2026-12-16)
+- Certum Open Source Code Signing on SimplySign: 49 EUR (activation code for an own card 25 EUR), 1 year, name in the certificate, manual signing.
+- SSL.com IV: 129 USD for 1 year; eSigner cloud signing tier 1 = 20 signings per month for 20 USD/month or 180 USD/year (30-day free start). The design figure of 249 USD for the certificate is outdated.
+- Public code-signing certificates are capped at 458 days since 2026-03-01 (SSL.com enforces it from 2026-02-27).
+
+Open points
+- Third-party managed DLLs in the package (for example Wpf.Ui.dll) are allowed unsigned by SignPath, but Smart App Control may block them; their Authenticode status is checked in the unsigned-PE inventory, and a single-file publish is a candidate mitigation to measure in the clean-VM test, not a decision.
+
+Sources: signpath.org/terms; docs.signpath.io/artifact-configuration/reference; docs.signpath.io/trusted-build-systems/github; github.com/signpath/github-action-submit-signing-request (tags, action.yml at v3.2); learn.microsoft.com/windows/apps/publish/store-policies (7.20) and store-policies-change-history; learn.microsoft.com/windows/apps/desktop/modernize/grant-identity-to-nonpackaged-apps; devblogs.microsoft.com/insidemsix/sparse-package (2026-11-03); nsis.sourceforge.io/Docs (Chapter 5, Modern UI 2 readme, Appendix F) and the wiki page "Signing an Uninstaller"; github.com/microsoft/winget-pkgs doc/Authoring.md and doc/manifest/schema/1.28.0/installer.md; github.com/russellbanks/Komac README; shop.certum.eu; ssl.com IV product page and "eSigner Pricing for Code Signing".
