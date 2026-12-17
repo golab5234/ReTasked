@@ -101,7 +101,8 @@ if (-not (Test-Path -LiteralPath $setup)) { Fail ('installer not produced: ' + $
 if (-not $TestNames) {
   $zip = Join-Path $OutDir ('ReTasked-' + $version + '-portable-x64.zip')
   if (Test-Path -LiteralPath $zip) { Remove-Item -LiteralPath $zip -Force }
-  Compress-Archive -Path (Join-Path $appFull '*') -DestinationPath $zip -CompressionLevel Optimal
+  & (Join-Path $env:SystemRoot 'System32\tar.exe') -a -c -f $zip -C $appFull .
+  if ($LASTEXITCODE -ne 0) { Fail 'portable zip failed' }
   Write-Host ('build-installer: OK ' + $zip)
 }
 Write-Host ('build-installer: OK ' + $setup + ' (' + [int]((Get-Item -LiteralPath $setup).Length / 1MB) + ' MB)')
