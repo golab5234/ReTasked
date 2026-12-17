@@ -28,6 +28,15 @@ public sealed class AppSettings
     /// <summary>Bar position (physical pixels) per monitor layout key.</summary>
     public Dictionary<string, (int X, int Y)> BarPositions { get; } = new(StringComparer.Ordinal);
 
+    /// <summary>Interface size: S, M or L.</summary>
+    public string UiSize { get; set; } = "M";
+
+    /// <summary>Theme: system, light or dark.</summary>
+    public string Theme { get; set; } = "system";
+
+    /// <summary>Language: system, pl or en.</summary>
+    public string Language { get; set; } = "system";
+
     public int Loops { get; set; } = 1;
 
     public bool LoopForever { get; set; }
@@ -40,6 +49,9 @@ public sealed class AppSettings
     public int RandomMs { get; set; } = 20;
 
     public bool RecoveredFromCorruption { get; private set; }
+
+    private static string Pick(string? value, string fallback, params string[] allowed) =>
+        value is not null && allowed.Contains(value, StringComparer.Ordinal) ? value : fallback;
 
     public static AppSettings Load(string path)
     {
@@ -59,6 +71,9 @@ public sealed class AppSettings
             s.BarDim = node["barDim"]?.GetValue<bool>() ?? true;
             s.BarHideAtEdge = node["barHideAtEdge"]?.GetValue<bool>() ?? true;
             s.BarLabels = node["barLabels"]?.GetValue<bool>() ?? false;
+            s.UiSize = Pick(node["uiSize"]?.GetValue<string>(), "M", "S", "M", "L");
+            s.Theme = Pick(node["theme"]?.GetValue<string>(), "system", "system", "light", "dark");
+            s.Language = Pick(node["language"]?.GetValue<string>(), "system", "system", "pl", "en");
             s.Loops = Math.Max(1, node["loops"]?.GetValue<int>() ?? 1);
             s.LoopForever = node["loopForever"]?.GetValue<bool>() ?? false;
             s.SpeedPermille = Math.Clamp(node["speedPermille"]?.GetValue<int>() ?? 1000, 100, 10_000);
@@ -101,6 +116,9 @@ public sealed class AppSettings
         _raw["barDim"] = BarDim;
         _raw["barHideAtEdge"] = BarHideAtEdge;
         _raw["barLabels"] = BarLabels;
+        _raw["uiSize"] = UiSize;
+        _raw["theme"] = Theme;
+        _raw["language"] = Language;
         _raw["loops"] = Loops;
         _raw["loopForever"] = LoopForever;
         _raw["speedPermille"] = SpeedPermille;

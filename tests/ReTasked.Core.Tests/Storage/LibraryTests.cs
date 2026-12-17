@@ -1,0 +1,90 @@
+using System.IO.Compression;
+using ReTasked.Core.Model;
+using ReTasked.Core.Storage;
+using Xunit;
+
+namespace ReTasked.Core.Tests.Storage;
+
+public class LibraryTests
+{
+    private static void Put(string folder, string name)
+    {
+        AtomicFile.WriteMacro(Path.Combine(folder, name + ".retask"), new Macro { Name = name });
+    }
+
+    [Fact]
+    public void M2_001_List_returns_macros_sorted_by_name_and_ignores_trash()
+    {
+        using var t = new TempFolder();
+        Put(t.Path, "b");
+        Put(t.Path, "A");
+        var lib = new MacroLibrary(t.Path);
+        lib.Delete(lib.List()[0].Path);
+        Assert.Equal(["b"], lib.List().Select(e => e.Name));
+        Assert.Single(Directory.GetFiles(Path.Combine(t.Path, ".trash")));
+    }
+
+    [Fact]
+    public void M2_002_Rename_and_duplicate_never_overwrite()
+    {
+        using var t = new TempFolder();
+        Put(t.Path, "one");
+        Put(t.Path, "two");
+        var lib = new MacroLibrary(t.Path);
+        var one = lib.List().First(e => e.Name == "one").Path;
+        var copy = lib.Duplicate(one);
+        Assert.Equal("one (2)", Path.GetFileNameWithoutExtension(copy));
+        var renamed = lib.Rename(one, "two");
+        Assert.Equal("two (2)", Path.GetFileNameWithoutExtension(renamed));
+        Assert.Equal(3, lib.List().Count);
+        Assert.Equal("two (2)", AtomicFile.ReadMacro(renamed).Name);
+    }
+
+    [Fact]
+    public void M2_003_Restore_from_trash_returns_the_macro()
+    {
+        using var t = new TempFolder();
+        Put(t.Path, "x");
+        var lib = new MacroLibrary(t.Path);
+        lib.Delete(lib.List()[0].Path);
+        Assert.Empty(lib.List());
+        Assert.Single(lib.Trashed());
+        lib.Restore(lib.Trashed()[0]);
+        Assert.Single(lib.List());
+    }
+
+    [Fact]
+    public void M2_004_Backup_zips_macros_keeps_last_n_and_restores()
+    {
+        using var t = new TempFolder();
+        var macros = t.Sub("m");
+        Directory.CreateDirectory(macros);
+        Put(macros, "a");
+        var backup = new BackupService(macros, t.Sub("b"), keep: 2);
+        var z1 = backup.Create(new DateTime(2026, 1, 1, 10, 0, 0));
+        backup.Create(new DateTime(2026, 1, 2, 10, 0, 0));
+        backup.Create(new DateTime(2026, 1, 3, 10, 0, 0));
+        Assert.Equal(2, backup.List().Count);
+        Assert.False(File.Exists(z1));
+        File.Delete(Path.Combine(macros, "a.retask"));
+        backup.Restore(backup.List()[0]);
+        Assert.True(File.Exists(Path.Combine(macros, "a.retask")));
+    }
+
+    [Fact]
+    public void M2_005_Restore_rejects_path_traversal()
+    {
+        using var t = new TempFolder();
+        var macros = t.Sub("m");
+        Directory.CreateDirectory(macros);
+        var zip = t.Sub("evil.zip");
+        using (var z = ZipFile.Open(zip, ZipArchiveMode.Create))
+        {
+            z.CreateEntry("../escape.retask");
+        }
+
+        var backup = new BackupService(macros, t.Sub("b"), keep: 2);
+        Assert.Throws<InvalidDataException>(() => backup.Restore(zip));
+        Assert.False(File.Exists(t.Sub("escape.retask")));
+    }
+}
