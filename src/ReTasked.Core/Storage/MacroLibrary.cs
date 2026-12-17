@@ -125,17 +125,19 @@ public sealed class BackupService(string macrosFolder, string backupFolder, int 
                 throw new InvalidDataException("Unsafe entry in backup: " + e.FullName);
             }
         }
-
         Directory.CreateDirectory(macrosFolder);
         foreach (var e in z.Entries.Where(e => e.Length > 0))
         {
-            var target = Path.Combine(macrosFolder, e.FullName);
+            var name = Path.GetFileName(e.FullName);
+            var target = Path.Combine(macrosFolder, name);
             if (File.Exists(target))
             {
-                target = Path.Combine(macrosFolder, Path.GetFileNameWithoutExtension(e.Name) + " (restored)" + Path.GetExtension(e.Name));
+                target = Path.Combine(macrosFolder, Path.GetFileNameWithoutExtension(name) + " (restored)" + Path.GetExtension(name));
             }
 
-            e.ExtractToFile(target, overwrite: false);
+            using var input = e.Open();
+            using var output = new FileStream(target, FileMode.CreateNew, FileAccess.Write, FileShare.None);
+            input.CopyTo(output);
         }
     }
 }
