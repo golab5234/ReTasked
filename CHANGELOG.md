@@ -4,6 +4,16 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+## [0.1.1]
+
+First published release (the 0.1.0 tag produced no download). UNSIGNED, pre-release (see CODE_SIGNING.md).
+
+### Added
+- Setting "Stop when mouse hits a corner" so a macro can click in a screen corner.
+
+### Fixed
+- The portable ZIP is built with the system tar (the release build failed without it).
+
 ## [0.1.0]
 
 First release. UNSIGNED (see CODE_SIGNING.md).
