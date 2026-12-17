@@ -44,6 +44,26 @@ public sealed class ShellTests
     }
 
     [Fact]
+    public void M2_006_Appearance_settings_round_trip_and_bad_values_fall_back()
+    {
+        var path = Path.Combine(Path.GetTempPath(), "retasked-appearance-" + Guid.NewGuid().ToString("N") + ".json");
+        try
+        {
+            var s = new AppSettings { UiSize = "L", Theme = "dark", Language = "pl" };
+            s.Save(path);
+            var again = AppSettings.Load(path);
+            Assert.Equal(("L", "dark", "pl"), (again.UiSize, again.Theme, again.Language));
+            File.WriteAllText(path, "{\"uiSize\":\"XXL\",\"theme\":5,\"language\":\"de\"}");
+            var bad = AppSettings.Load(path);
+            Assert.Equal(("M", "system", "system"), (bad.UiSize, bad.Theme, bad.Language));
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [Fact]
     public void M1_037_Corrupt_settings_are_kept_as_backup_and_defaults_used()
     {
         var dir = Path.Combine(Path.GetTempPath(), "retasked-settings-" + Guid.NewGuid().ToString("N"));
