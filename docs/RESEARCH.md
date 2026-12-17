@@ -264,3 +264,10 @@ Conclusions:
 - Consequence: a pipe that must refuse remote clients is created with CreateNamedPipeW and handed to NamedPipeServerStream through its SafePipeHandle constructor.
 - Measured on Windows 11 26300: a second server with the same name fails with ERROR_PIPE_BUSY (231); FILE_FLAG_FIRST_PIPE_INSTANCE against a name already created by another process fails with ERROR_ACCESS_DENIED (5). A client connecting with TokenImpersonationLevel.Identification gives the server a token at level 1 (SecurityIdentification) after ImpersonateNamedPipeClient.
 - UI Automation password detection: CUIAutomation8 with ConnectionTimeout 500 ms and TransactionTimeout 1000 ms (read back from IUIAutomation2); IsPassword is true for a WPF PasswordBox and false for a TextBox.
+
+## Playback stall about 30 s after start: tiered compilation (2026-12-17)
+- Symptom: the timing baseline (docs/evidence/timing-baseline-2026-12-16.json) showed one late wait of 15-20 ms about 30 s after process start. Nine runs of 90 s (3 each: window visible, minimised, hidden) all showed it at 30.86-31.18 s, always one event (the following waits were late by the remaining part of it).
+- Not the garbage collector (0 collections, 0 ms pause), not a timer overshoot (the timer fired on time), not contention. The JIT counters grew by 1-2 methods around it. The time matches the runtime's switch of hot methods from tier 0 to tier 1 (call counting, installing the new code), which suspends all threads once.
+- Experiments: `DOTNET_TieredPGO=0` shortened it to 4.3 ms; `DOTNET_TieredCompilation=0` removed it (max 0.85 ms in 50 s).
+- Fix: `TieredCompilation=false` in the app and the input helper (runtimeconfig `System.Runtime.TieredCompilation: false`). Startup cost: the smoke start-to-exit time stays 2.2-2.8 s (default 1.6-2.8 s), framework code is ReadyToRun and is used as it is. Result: nine runs of 50 s over the same states, p99 0.5 us, no wait later than 2 ms (largest 1.95 ms), see docs/evidence/timing-stall-2026-12-17.json.
+- A game in the foreground (maximised) is still a manual measurement.

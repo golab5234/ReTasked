@@ -114,8 +114,12 @@ Choose another folder now?</value></data>
   <data name="Bar.LoopOn" xml:space="preserve"><value>until stopped</value></data>
   <data name="Bar.LoopOff" xml:space="preserve"><value>off</value></data>
   <data name="Bar.Speed" xml:space="preserve"><value>Speed</value></data>
-  <data name="Bar.Settings" xml:space="preserve"><value>Settings</value></data>
-  <data name="Bar.Editor" xml:space="preserve"><value>Switch to editor</value></data>
+  <data name="Bar.Settings" xml:space="preserve"><value>Menu</value></data>
+  <data name="Bar.Editor" xml:space="preserve"><value>Action preview</value></data>
+  <data name="Bar.Editor.Label" xml:space="preserve"><value>Actions</value></data>
+  <data name="Bar.Advanced.Label" xml:space="preserve"><value>Options</value></data>
+  <data name="Bar.Settings.Label" xml:space="preserve"><value>Menu</value></data>
+  <data name="Bar.ShowLabels" xml:space="preserve"><value>Show labels under icons</value></data>
   <data name="Bar.Advanced" xml:space="preserve"><value>Advanced</value></data>
   <data name="Bar.Expanded" xml:space="preserve"><value>expanded</value></data>
   <data name="Bar.Collapsed" xml:space="preserve"><value>collapsed</value></data>
@@ -135,12 +139,12 @@ Choose another folder now?</value></data>
   <data name="Bar.ImportRec" xml:space="preserve"><value>Import a TinyTask .rec file...</value></data>
   <data name="Bar.Exit" xml:space="preserve"><value>Exit</value></data>
   <data name="Adv.Loops" xml:space="preserve"><value>Repeat</value></data>
-  <data name="Adv.LoopsHint" xml:space="preserve"><value>times (the Loop button repeats until stopped)</value></data>
+  <data name="Adv.LoopsHint" xml:space="preserve"><value>times</value></data>
   <data name="Adv.Speed" xml:space="preserve"><value>Speed</value></data>
   <data name="Adv.Random" xml:space="preserve"><value>Randomness</value></data>
-  <data name="Adv.RandomOn" xml:space="preserve"><value>Vary the timing</value></data>
+  <data name="Adv.RandomOn" xml:space="preserve"><value>Vary action time by ±</value></data>
   <data name="Adv.RandomMs" xml:space="preserve"><value>ms either way</value></data>
-  <data name="Adv.MouseMode" xml:space="preserve"><value>Mouse mode for recording</value></data>
+  <data name="Adv.MouseMode" xml:space="preserve"><value>Mouse mode</value></data>
   <data name="Adv.Mouse.Auto" xml:space="preserve"><value>Auto</value></data>
   <data name="Adv.Mouse.Desktop" xml:space="preserve"><value>Desktop (positions)</value></data>
   <data name="Adv.Mouse.Game" xml:space="preserve"><value>Game (raw movement)</value></data>
@@ -160,8 +164,8 @@ Choose another folder now?</value></data>
   <data name="Adv.Clicker.Single" xml:space="preserve"><value>Single</value></data>
   <data name="Adv.Clicker.Double" xml:space="preserve"><value>Double</value></data>
   <data name="Adv.Clicker.Triple" xml:space="preserve"><value>Triple</value></data>
-  <data name="Adv.Clicker.Every" xml:space="preserve"><value>every ms</value></data>
-  <data name="Adv.Clicker.Times" xml:space="preserve"><value>times (0 = until stopped)</value></data>
+  <data name="Adv.Clicker.Every" xml:space="preserve"><value>Interval</value></data>
+  <data name="Adv.Clicker.Times" xml:space="preserve"><value>Number of clicks</value></data>
   <data name="Adv.Clicker.Start" xml:space="preserve"><value>Start</value></data>
   <data name="Adv.Clicker.Picking" xml:space="preserve"><value>Move the cursor to the point: it is taken in 3 seconds</value></data>
   <data name="Adv.Clicker.Picked" xml:space="preserve"><value>Point taken: {0}</value></data>
@@ -179,4 +183,19 @@ Choose another folder now?</value></data>
   <data name="RecImport.Scale" xml:space="preserve"><value>Windows scaling</value></data>
   <data name="RecImport.Suggested" xml:space="preserve"><value>Suggested from the positions in the file: {0} %</value></data>
   <data name="RecImport.Import" xml:space="preserve"><value>Import</value></data>
+  <data name="Adv.Section.Playback" xml:space="preserve"><value>Playback</value></data>
+  <data name="Adv.Section.Recording" xml:space="preserve"><value>Recording</value></data>
+  <data name="Adv.Window" xml:space="preserve"><value>Window</value></data>
+  <data name="Adv.Unit.Ms" xml:space="preserve"><value>ms</value></data>
+  <data name="Adv.Clicker.TimesHint" xml:space="preserve"><value>(0 = until stopped)</value></data>
+  <data name="Adv.Tip.Loops" xml:space="preserve"><value>How many times the macro is played. The Loop button on the bar repeats it until stopped.</value></data>
+  <data name="Adv.Tip.RandomMs" xml:space="preserve"><value>Largest random shift of every action time, in milliseconds</value></data>
+  <data name="Adv.Tip.X" xml:space="preserve"><value>Horizontal position of the click, in screen pixels</value></data>
+  <data name="Adv.Tip.Y" xml:space="preserve"><value>Vertical position of the click, in screen pixels</value></data>
+  <data name="Adv.Tip.Every" xml:space="preserve"><value>Time between clicks, in milliseconds</value></data>
+  <data name="Adv.Tip.Times" xml:space="preserve"><value>How many clicks; 0 = until stopped</value></data>
+  <data name="Common.Ok" xml:space="preserve"><value>OK</value></data>
+  <data name="Common.Yes" xml:space="preserve"><value>Yes</value></data>
+  <data name="Common.No" xml:space="preserve"><value>No</value></data>
+  <data name="Adv.Clicker.Point" xml:space="preserve"><value>Point</value></data>
 </root>

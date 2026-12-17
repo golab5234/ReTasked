@@ -7,18 +7,16 @@
         Width="560" Height="520"
         WindowStartupLocation="CenterOwner"
         Background="{DynamicResource Brush.Surface.Base}">
-    <DockPanel Margin="{StaticResource Padding.Bar}">
+    <DockPanel Margin="{StaticResource Padding.Window}">
         <TextBlock x:Name="IntroText" DockPanel.Dock="Top" Style="{StaticResource Text.Body}" TextWrapping="Wrap" Text="{l:Tr Preview.Intro}" />
         <TextBlock x:Name="SummaryText" DockPanel.Dock="Top" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="{StaticResource Gap.S}" AutomationProperties.AutomationId="PreviewSummary" />
         <TextBlock x:Name="CriticalText" DockPanel.Dock="Top" Style="{StaticResource Text.Body}" TextWrapping="Wrap" Foreground="{DynamicResource Brush.State.Recording}" Visibility="Collapsed" Text="{l:Tr Preview.Critical}" />
         <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right">
-            <Button x:Name="PlayButton" Style="{StaticResource TextButton}" Click="OnPlay" Content="{l:Tr Preview.Play}" AutomationProperties.AutomationId="PreviewPlay" />
+            <Button x:Name="PlayButton" Style="{StaticResource PrimaryButton}" Click="OnPlay" Content="{l:Tr Preview.Play}" AutomationProperties.AutomationId="PreviewPlay" />
             <Button Style="{StaticResource TextButton}" Content="{l:Tr Common.Cancel}" IsCancel="True" IsDefault="True" />
         </StackPanel>
         <ListBox x:Name="Actions"
                  Margin="{StaticResource Gap.S}"
-                 Background="{DynamicResource Brush.Surface.Raised}"
-                 Foreground="{DynamicResource Brush.Text.Primary}"
                  FontFamily="{StaticResource Font.Family}"
                  FontSize="{StaticResource Type.Caption.Size}"
                  VirtualizingPanel.IsVirtualizing="True"

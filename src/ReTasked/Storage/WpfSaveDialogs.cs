@@ -1,3 +1,4 @@
+using ReTasked.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Windows;
@@ -56,6 +57,6 @@ public sealed class WpfSaveDialogs(Func<Window?> owner, string macrosFolder) : I
 
     private MessageBoxResult Ask(string text, MessageBoxButton buttons, MessageBoxImage image) =>
         owner() is { IsVisible: true } w
-            ? MessageBox.Show(w, text, Loc.Get("App.Title"), buttons, image, MessageBoxResult.Cancel)
-            : MessageBox.Show(text, Loc.Get("App.Title"), buttons, image, MessageBoxResult.Cancel);
+            ? MessageWindow.Show(w, text, Loc.Get("App.Title"), buttons, image, MessageBoxResult.Cancel)
+            : MessageWindow.Show(text, Loc.Get("App.Title"), buttons, image, MessageBoxResult.Cancel);
 }

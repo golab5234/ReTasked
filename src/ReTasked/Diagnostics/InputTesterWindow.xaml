@@ -6,15 +6,13 @@
         AutomationProperties.AutomationId="InputTesterWindow"
         Width="620" Height="480"
         Background="{DynamicResource Brush.Surface.Base}">
-    <DockPanel Margin="{StaticResource Padding.Bar}">
+    <DockPanel Margin="{StaticResource Padding.Window}">
         <DockPanel DockPanel.Dock="Top">
             <Button DockPanel.Dock="Right" Style="{StaticResource TextButton}" Click="OnClear" Content="{l:Tr Tester.Clear}" />
             <TextBlock Style="{StaticResource Text.Body}" TextWrapping="Wrap" Text="{l:Tr Tester.Intro}" />
         </DockPanel>
         <ListBox x:Name="Events"
                  Margin="{StaticResource Gap.S}"
-                 Background="{DynamicResource Brush.Surface.Raised}"
-                 Foreground="{DynamicResource Brush.Text.Primary}"
                  FontFamily="{StaticResource Font.Family}"
                  FontSize="{StaticResource Type.Caption.Size}"
                  AutomationProperties.AutomationId="InputTesterEvents" />

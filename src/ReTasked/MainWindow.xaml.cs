@@ -6,7 +6,7 @@ using System.Windows.Automation;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
-using System.Windows.Shapes;
+using ReTasked.Themes;
 using System.Windows.Threading;
 using ReTasked.Core.Bar;
 using ReTasked.Core.Model;
@@ -90,6 +90,31 @@ public partial class MainWindow : Window
     /// <summary>The element rendered into screenshots (the window content).</summary>
     public FrameworkElement SnapshotRoot => Root;
 
+    /// <summary>Only for UI snapshots: the bar in one state ("ready", "recording", "playing", "disabled") without a session.</summary>
+    public void ShowStateForSnapshot(string state)
+    {
+        switch (state)
+        {
+            case "recording":
+                ShowState(SessionMode.Recording, "State.Recording", null);
+                break;
+            case "playing":
+                ShowState(SessionMode.Playing, "State.Playing", null);
+                break;
+            case "labels":
+                ShowState(SessionMode.Idle, null, null);
+                Resources["Bar.LabelVisibility"] = Visibility.Visible;
+                break;
+            case "disabled":
+                ShowState(SessionMode.Idle, null, null);
+                Root.IsEnabled = false;
+                break;
+            default:
+                ShowState(SessionMode.Idle, null, null);
+                break;
+        }
+    }
+
     /// <summary>Paths of recent macros for the Advanced panel (newest first).</summary>
     public Func<IReadOnlyList<string>>? RecentSource { get; set; }
 
@@ -115,6 +140,8 @@ public partial class MainWindow : Window
         _settings = settings;
         DimItem.IsChecked = settings.BarDim;
         HideItem.IsChecked = settings.BarHideAtEdge;
+        LabelsItem.IsChecked = settings.BarLabels;
+        ApplyLabels(settings.BarLabels);
         _idle.Settings = _idle.Settings with { Dim = settings.BarDim, HideAtEdge = settings.BarHideAtEdge };
         _filling = true;
         LoopsBox.Text = settings.Loops.ToString(CultureInfo.CurrentCulture);
@@ -209,7 +236,7 @@ public partial class MainWindow : Window
     public void ShowAdvancedForSnapshot()
     {
         AdvancedPanel.Visibility = Visibility.Visible;
-        AdvancedRotate.Angle = 180;
+        BarProps.SetState(AdvancedButton, "On");
     }
 
     protected override void OnSourceInitialized(EventArgs e)
@@ -322,18 +349,23 @@ public partial class MainWindow : Window
             SessionMode.Recording => ("Brush.State.Recording", "Icon.Record"),
             SessionMode.Playing => ("Brush.State.Playing", "Icon.Play"),
             SessionMode.Paused => ("Brush.State.Paused", "Icon.Pause"),
-            _ => ("Brush.State.Idle", "Icon.Idle"),
+            _ => ("Brush.State.Idle", "Icon.Dot"),
         };
         StateText.SetResourceReference(TextBlock.ForegroundProperty, brush);
-        StateIcon.SetResourceReference(Shape.StrokeProperty, brush);
-        StateIcon.SetResourceReference(Path.DataProperty, icon);
+        StateIcon.SetResourceReference(IconView.ForegroundProperty, brush);
+        StateIcon.SetResourceReference(IconView.DataProperty, icon);
+        StateIcon.Filled = mode != SessionMode.Paused;
 
         // Play/Stop is one button: the stop square while a macro plays (shape and name change, not only the colour).
         var busy = mode is SessionMode.Playing or SessionMode.Paused;
-        PlayIcon.SetResourceReference(Path.DataProperty, busy ? "Icon.Stop" : "Icon.Play");
+        PlayIcon.SetResourceReference(IconView.DataProperty, busy ? "Icon.Stop" : "Icon.Play");
+        PlayLabel.Text = Loc.Get(busy ? "Bar.Stop" : "Bar.Play");
+        BarProps.SetState(PlayButton, busy ? "Playing" : string.Empty);
         AutomationProperties.SetName(PlayButton, Loc.Get(busy ? "Bar.Stop" : "Bar.Play"));
         PlayButton.ToolTip = Loc.Get(busy ? "Bar.Stop" : "Bar.Play") + " (" + ((busy ? _session?.Hotkeys.EmergencyStop : _session?.Hotkeys.Play)?.ToString() ?? "-") + ")";
-        RecordIcon.SetResourceReference(Path.DataProperty, mode == SessionMode.Recording ? "Icon.Stop" : "Icon.Record");
+        RecordIcon.SetResourceReference(IconView.DataProperty, mode == SessionMode.Recording ? "Icon.Stop" : "Icon.Record");
+        RecordLabel.Text = Loc.Get(mode == SessionMode.Recording ? "Bar.Stop" : "Bar.Record");
+        BarProps.SetState(RecordButton, mode == SessionMode.Recording ? "Recording" : string.Empty);
         SaveButton.IsEnabled = mode != SessionMode.Recording;
         OpenButton.IsEnabled = mode == SessionMode.Idle;
         _idle.Activity(Environment.TickCount64);
@@ -576,6 +608,20 @@ public partial class MainWindow : Window
         }
     }
 
+    private void OnLabelsOption(object sender, RoutedEventArgs e)
+    {
+        _settings.BarLabels = LabelsItem.IsChecked;
+        ApplyLabels(_settings.BarLabels);
+        SettingsChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>Labels under the icons: one token (Bar.LabelVisibility) read by every bar button; off by default so the bar stays compact.
+    /// The labels live inside the window, so dimming, hiding and drift (OLED protection) treat them like the icons.</summary>
+    private void ApplyLabels(bool on)
+    {
+        Application.Current.Resources["Bar.LabelVisibility"] = on ? Visibility.Visible : Visibility.Collapsed;
+    }
+
     private void OnIdleOption(object sender, RoutedEventArgs e)
     {
         _settings.BarDim = DimItem.IsChecked;
@@ -605,8 +651,9 @@ public partial class MainWindow : Window
     private void ShowLoop()
     {
         var on = _settings.LoopForever;
+        LoopBadge.Text = Loc.Get("Bar.LoopBadge");
         LoopBadge.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
-        LoopButton.SetResourceReference(ForegroundProperty, on ? "Brush.Accent" : "Brush.Text.Primary");
+        BarProps.SetState(LoopButton, on ? "On" : string.Empty);
         var tip = Loc.Get(on ? "Bar.LoopOn" : "Bar.LoopOff");
         AutomationProperties.SetItemStatus(LoopButton, tip);
         LoopButton.ToolTip = Loc.Get("Bar.Loop") + ": " + tip + (_session?.Hotkeys.KeyOf(HotkeyCommand.Loop) is { } k ? " (" + k + ")" : string.Empty);
@@ -624,7 +671,7 @@ public partial class MainWindow : Window
     private void ShowSpeed()
     {
         _filling = true;
-        SpeedButton.Content = SpeedLabel(_settings.SpeedPermille);
+        SpeedText.Text = SpeedLabel(_settings.SpeedPermille);
         SpeedBox.SelectedIndex = Array.IndexOf(SpeedSteps, _settings.SpeedPermille);
         _filling = false;
     }
@@ -666,19 +713,10 @@ public partial class MainWindow : Window
         }
 
         AutomationProperties.SetItemStatus(AdvancedButton, Loc.Get(open ? "Bar.Expanded" : "Bar.Collapsed"));
-        var angle = open ? 180 : 0;
-        if (Animate)
+        BarProps.SetState(AdvancedButton, open ? "On" : string.Empty);
+        if (Animate && open)
         {
-            var d = (Duration)FindResource("Motion.Normal");
-            AdvancedRotate.BeginAnimation(RotateTransform.AngleProperty, new DoubleAnimation(angle, d));
-            if (open)
-            {
-                AdvancedPanel.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, d));
-            }
-        }
-        else
-        {
-            AdvancedRotate.Angle = angle;
+            AdvancedPanel.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, (Duration)FindResource("Motion.Normal")));
         }
     }
 

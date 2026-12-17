@@ -67,7 +67,7 @@ UI size S / M / L scales the whole tree with one LayoutTransform: 0.875 / 1.0 / 
 All animations are off when Windows "Animation effects" is off (`SPI_GETCLIENTAREAANIMATION`).
 
 ## Compact bar
-- A small horizontal bar of icon buttons: Open, Save, Record, Play/Stop, Loop, Speed, Settings, Switch to editor, Advanced.
+- A small horizontal bar of icon buttons in three rounded capsules on a solid surface: file (Open, Save) | main actions (Record, Play/Stop, Loop, Speed) | options (Action preview, Options, Menu). Record and Play are the main actions: a resting fill, and while active a filled red (recording) or green (playing) button whose icon becomes the stop square, with the state text beside it (never colour alone). Optional labels under the icons ("Show labels under icons", off by default; they live inside the bar, so dimming, hiding and drift treat them like the icons).
 - Never takes focus from a game; every bar command also has a global hotkey; a "bar keyboard mode" makes it reachable by keyboard and screen readers; "Move bar to..." is the alternative to dragging.
 - Snaps to work-area edges whatever side the taskbar is on; remembers its position per monitor layout and comes back to a visible screen when a monitor is unplugged.
 - Idle: dims after a few seconds and can hide at a screen edge, sliding out on mouse-over.
@@ -77,7 +77,11 @@ All animations are off when Windows "Animation effects" is off (`SPI_GETCLIENTAR
 - The Advanced panel turns bar keyboard mode on while it is open, so its fields can be typed into; Esc closes it.
 
 ## Icons
-Own vector icons (Fluent-style outline, 1 DIP stroke on a 16/20/24 grid), legible from 16x16 to 256x256. Segoe Fluent Icons are not used (they cannot be redistributed). App icon: a play triangle inside a circular loop arrow in Brand violet.
+Own vector icons (Icons.xaml, one 16 x 16 grid, one 1.3-unit round stroke drawn by IconView, solid shapes for record, play, stop and the menu dots; open folder, arrow into a tray = save, two repeat arrows = loop, clock = speed, list with a pencil = action preview, gear = options, three dots = menu), legible from 16x16 to 256x256. Segoe Fluent Icons are not used (they cannot be redistributed). App icon: a play triangle inside a circular loop arrow in Brand violet.
+
+## Controls
+Every control type of the app has an implicit style in Styles.xaml built from Tokens.xaml (Button, TextBox, ComboBox and its list, CheckBox, RadioButton, ToolTip, ScrollBar, ScrollViewer, ListBox, ContextMenu, MenuItem, Separator): dark fields (Surface.Base) with a thin Stroke.Control border (at least 3:1), 6 px radius, 32 px height, an accent ring on keyboard focus, dimmed text on a flat field when disabled, hover and pressed fills derived in ThemeService. Cards (the Advanced panel) are 8 px radius on Surface.Raised with 16 px padding; sections have a header, labels left and controls right on an 8 px grid. One Primary button (accent fill, text white or black by contrast) per card or dialog, every other button is secondary. The app's own message window (MessageWindow) replaces the system MessageBox. High contrast maps every token to SystemColors; hover and selection are shown by a frame and a bar, not by a fill. Not themed by design: the system file dialogs, and the title bar (dark through DWM in the dark theme). The rest of the colours are tested (M1_041_Derived_colours_are_readable).
 
 ## Accessibility
+
 Full keyboard support in the editor and settings, `AutomationProperties.Name` and `HelpText` on every icon button, automation peers for the bar, timeline, shortcut recorder and state indicator, WCAG 2.2 AA contrast, Axe.Windows checks in UI tests.

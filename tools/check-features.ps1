@@ -1,7 +1,8 @@
 # tools/check-features.ps1 - validates docs/features.json: a feature may be passes:true only with proof.
 #   kind "auto"   : `test` names a test that has outcome Passed in a TRX file under artifacts/ (substring match on the test name)
 #   kind "manual" : `evidence` is "relative/path|sha256" and the file exists with that SHA-256
-#   every U-nn named in `source` must be state "passed" in the local register docs/PROGRESS.md (when present)
+#   every U-nn named in `source` must be state "passed" in the local register docs/PROGRESS.md (when present), and a passes:true
+#   feature must say "U-nn passed" in its evidence (checked in CI too, where the local register is absent)
 #   `accept` (a WHEN ... THEN ... sentence) must exist and be non-empty for every passes:true feature
 #   PROMISES ARE IMMUTABLE: the file is compared with origin/main (HEAD before the first push). id, source, promise and kind of an existing entry never change,
 #   entries are never removed, `test` and `accept` may be set once (empty -> text); only passes, verifiedAt and evidence change freely. New entries may be added.
@@ -99,6 +100,8 @@ foreach ($e in $feats) {
   }
   $refs = @(([string]$e.source) | Select-String -Pattern 'U-\d\d' -AllMatches | ForEach-Object { $_.Matches } | ForEach-Object { $_.Value } | Select-Object -Unique)
   foreach ($u in $refs) {
+    # Checked everywhere, also in CI without the local register: the evidence must name the item as passed ("U-06 passed").
+    if ($e.passes -eq $true -and ([string]$e.evidence).IndexOf($u + ' passed') -lt 0) { $problems += ($id + ': passes:true but the evidence does not say "' + $u + ' passed"') }
     if (-not $hasRegister) { continue }
     $st = $ustate[$u]
     if ($st -ne 'passed') { $problems += ($id + ': depends on ' + $u + ' which is "' + $st + '" (must be passed)') }

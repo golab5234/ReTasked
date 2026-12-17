@@ -20,6 +20,7 @@ public sealed class AppSettings
     public bool BarDim { get; set; } = true;
 
     public bool BarHideAtEdge { get; set; } = true;
+    public bool BarLabels { get; set; }
 
     /// <summary>Bar position (physical pixels) per monitor layout key.</summary>
     public Dictionary<string, (int X, int Y)> BarPositions { get; } = new(StringComparer.Ordinal);
@@ -53,6 +54,7 @@ public sealed class AppSettings
             s.ClicksOnly = node["clicksOnly"]?.GetValue<bool>() ?? false;
             s.BarDim = node["barDim"]?.GetValue<bool>() ?? true;
             s.BarHideAtEdge = node["barHideAtEdge"]?.GetValue<bool>() ?? true;
+            s.BarLabels = node["barLabels"]?.GetValue<bool>() ?? false;
             s.Loops = Math.Max(1, node["loops"]?.GetValue<int>() ?? 1);
             s.LoopForever = node["loopForever"]?.GetValue<bool>() ?? false;
             s.SpeedPermille = Math.Clamp(node["speedPermille"]?.GetValue<int>() ?? 1000, 100, 10_000);
@@ -93,6 +95,7 @@ public sealed class AppSettings
         _raw["clicksOnly"] = ClicksOnly;
         _raw["barDim"] = BarDim;
         _raw["barHideAtEdge"] = BarHideAtEdge;
+        _raw["barLabels"] = BarLabels;
         _raw["loops"] = Loops;
         _raw["loopForever"] = LoopForever;
         _raw["speedPermille"] = SpeedPermille;

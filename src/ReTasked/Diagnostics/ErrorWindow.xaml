@@ -7,7 +7,7 @@
         Width="640" Height="440"
         WindowStartupLocation="CenterScreen"
         Background="{DynamicResource Brush.Surface.Base}">
-    <DockPanel Margin="{StaticResource Padding.Bar}">
+    <DockPanel Margin="{StaticResource Padding.Window}">
         <TextBlock DockPanel.Dock="Top" Style="{StaticResource Text.Body}" TextWrapping="Wrap" Text="{l:Tr Error.Message}" />
         <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right">
             <Button x:Name="CopyButton" Style="{StaticResource TextButton}" Click="OnCopy" Content="{l:Tr Error.Copy}" AutomationProperties.AutomationId="CopyDiagnostics" />

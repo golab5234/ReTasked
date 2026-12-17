@@ -71,7 +71,9 @@ public static class TimingBaseline
         try
         {
             using var stop = new StopFlag();
-            using var waiter = new HighResWaiter(stop) { TimerOvershoot = o => overshoots.Add(o) };
+            long lastOvershoot = -1;
+            using var waiter = new HighResWaiter(stop) { TimerOvershoot = o => { overshoots.Add(o); lastOvershoot = o; } };
+            var started = Process.GetCurrentProcess().StartTime;
             var rng = new Random(1);
             var warmEnd = Stopwatch.GetTimestamp() + (f / 5);
             for (var w = Stopwatch.GetTimestamp(); w < warmEnd; w += f / 500)
@@ -88,12 +90,25 @@ public static class TimingBaseline
             var end = due + (seconds * f);
             while (due < end)
             {
+                lastOvershoot = -1;
                 waiter.WaitUntil(due);
                 var error = Stopwatch.GetTimestamp() - due;
                 errors.Add(error);
                 if (error > f / 500 && late.Count < 20)
                 {
-                    late.Add(new JsonObject { ["sample"] = errors.Count - 1, ["us"] = error * 1_000_000 / f });
+                    // Where the time went: the timer wake-up itself (overshoot) or the spin after it; and what the runtime did meanwhile.
+                    late.Add(new JsonObject
+                    {
+                        ["sample"] = errors.Count - 1,
+                        ["us"] = error * 1_000_000 / f,
+                        ["sinceProcessStartMs"] = (long)(DateTime.Now - started).TotalMilliseconds,
+                        ["timerOvershootUs"] = lastOvershoot < 0 ? null : lastOvershoot * 1_000_000 / f,
+                        ["gcGen0"] = GC.CollectionCount(0) - gc0,
+                        ["gcPauseMs"] = Math.Round((GC.GetTotalPauseDuration() - pause).TotalMilliseconds, 2),
+                        ["jitMethods"] = System.Runtime.JitInfo.GetCompiledMethodCount(),
+                        ["jitMs"] = Math.Round(System.Runtime.JitInfo.GetCompilationTime().TotalMilliseconds, 1),
+                        ["lockContention"] = Monitor.LockContentionCount,
+                    });
                 }
                 due += f * rng.Next(1000, 5001) / 1_000_000;
             }

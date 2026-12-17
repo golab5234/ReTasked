@@ -43,6 +43,13 @@ public static unsafe class BarNative
     public static bool ExcludeFromCapture(nint hwnd) => User32.SetWindowDisplayAffinity(hwnd, User32.WdaExcludeFromCapture);
 
     /// <summary>WM_CLOSE, as Alt+F4 sends it (UI tests: the no-activate tool window has no WindowPattern).</summary>
+    /// <summary>Asks Windows to draw the title bar of a window dark (or light): no bright caption over a dark OLED theme. Best effort, ignored where unsupported.</summary>
+    public static void SetDarkTitleBar(nint hwnd, bool dark)
+    {
+        var value = dark ? 1 : 0;
+        _ = Dwmapi.DwmSetWindowAttribute(hwnd, Dwmapi.UseImmersiveDarkMode, &value, sizeof(int));
+    }
+
     public static bool PostClose(nint hwnd) => User32.PostMessageW(hwnd, 0x0010, 0, 0);
 
     public static uint DisplayAffinity(nint hwnd) => User32.GetWindowDisplayAffinity(hwnd, out var a) ? a : 0;

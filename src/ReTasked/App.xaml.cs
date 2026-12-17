@@ -94,6 +94,14 @@ public partial class App : Application
     private void Start(string[] files, (int Seconds, string State, string File)? timing)
     {
         ThemeService.Apply(Resources, SystemParameters.HighContrast ? AppTheme.HighContrast : AppTheme.Dark);
+        // Every window gets a dark title bar in the dark theme (set when it loads; the bar has no title bar).
+        EventManager.RegisterClassHandler(typeof(Window), FrameworkElement.LoadedEvent, new RoutedEventHandler((s, _) =>
+        {
+            if (s is Window w && new System.Windows.Interop.WindowInteropHelper(w).Handle is var h && h != 0)
+            {
+                ReTasked.Platform.Shell.BarNative.SetDarkTitleBar(h, ThemeService.Current == AppTheme.Dark);
+            }
+        }));
         _settings = AppSettings.Load(_paths.Settings);
         var draft = new DraftStore(_paths.Drafts);
         _history = new RecordingHistory(_paths.History);
@@ -206,7 +214,7 @@ public partial class App : Application
 
         if (!_settings.FirstRecordingWarningShown && _smoke is null)
         {
-            var answer = MessageBox.Show(Shell!, Loc.Get("Privacy.FirstWarning"), Loc.Get("Privacy.FirstWarningTitle"), MessageBoxButton.OKCancel, MessageBoxImage.Information, MessageBoxResult.Cancel);
+            var answer = MessageWindow.Show(Shell!, Loc.Get("Privacy.FirstWarning"), Loc.Get("Privacy.FirstWarningTitle"), MessageBoxButton.OKCancel, MessageBoxImage.Information, MessageBoxResult.Cancel);
             if (answer != MessageBoxResult.OK)
             {
                 return false;
@@ -218,7 +226,7 @@ public partial class App : Application
 
         if (_session is { FocusClassifierAvailable: false } && _smoke is null)
         {
-            MessageBox.Show(Shell!, Loc.Get("Privacy.Unavailable"), Loc.Get("App.Title"), MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageWindow.Show(Shell!, Loc.Get("Privacy.Unavailable"), Loc.Get("App.Title"), MessageBoxButton.OK, MessageBoxImage.Warning);
         }
 
         return true;
@@ -362,7 +370,7 @@ public partial class App : Application
         }
 
         var owner = (Window?)_diagnostics ?? Shell;
-        if (MessageBox.Show(owner!, Loc.Get("Helper.Consent"), Loc.Get("Helper.ConsentTitle"), MessageBoxButton.OKCancel, MessageBoxImage.Warning, MessageBoxResult.Cancel) != MessageBoxResult.OK)
+        if (MessageWindow.Show(owner!, Loc.Get("Helper.Consent"), Loc.Get("Helper.ConsentTitle"), MessageBoxButton.OKCancel, MessageBoxImage.Warning, MessageBoxResult.Cancel) != MessageBoxResult.OK)
         {
             return;
         }

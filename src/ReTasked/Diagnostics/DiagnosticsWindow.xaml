@@ -6,7 +6,7 @@
         AutomationProperties.AutomationId="DiagnosticsWindow"
         Width="760" Height="600"
         Background="{DynamicResource Brush.Surface.Base}">
-    <DockPanel x:Name="Root" Background="{DynamicResource Brush.Surface.Base}" Margin="{StaticResource Padding.Bar}">
+    <DockPanel x:Name="Root" Background="{DynamicResource Brush.Surface.Base}" Margin="{StaticResource Padding.Window}">
         <WrapPanel DockPanel.Dock="Top">
             <Button Style="{StaticResource TextButton}" Click="OnRefresh" Content="{l:Tr Diag.Refresh}" AutomationProperties.AutomationId="DiagRefresh" />
             <Button x:Name="TimerButton" Style="{StaticResource TextButton}" Click="OnTimer" Content="{l:Tr Diag.Timer}" AutomationProperties.AutomationId="DiagTimer" />

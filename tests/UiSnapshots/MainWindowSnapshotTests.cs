@@ -28,28 +28,82 @@ public class MainWindowSnapshotTests
         var pixels = Pixels(bitmap);
         Assert.True(pixels.Distinct().Count() >= 3, "the PNG is blank");
         var surface = (Color)resources["Color.Surface.Base"];
-        Assert.Equal(Bgra(surface), pixels[(bitmap.PixelWidth * 2) + 2]); // a corner pixel is the window surface of this theme
+        Assert.Equal(Bgra(surface), pixels[(bitmap.PixelWidth * 4) + (bitmap.PixelWidth / 2)]); // a pixel inside the rounded bar frame, in its padding, is the surface of this theme
         window.Close();
     }
 
-    /// <summary>The bar with the Advanced panel open, at 100/150/250 % in every theme, for the ui-review skill.</summary>
+    private static readonly string[] BarStates = ["ready", "labels", "recording", "playing", "disabled", "advanced"];
+
+    /// <summary>The bar in six states (ready, labels under the icons, recording, playing, disabled, Advanced panel open) one under another, at 100/150/250 % in every theme,
+    /// in Polish (bar-dark-100.png) and English (bar-dark-100-en.png), for the ui-review skill.</summary>
     [WpfTheory]
-    [InlineData(AppTheme.Dark)]
-    [InlineData(AppTheme.Light)]
-    [InlineData(AppTheme.HighContrast)]
-    public void M1_020_Bar_renders_at_each_scale_and_theme(AppTheme theme)
+    [InlineData(AppTheme.Dark, "pl")]
+    [InlineData(AppTheme.Dark, "en")]
+    [InlineData(AppTheme.Light, "pl")]
+    [InlineData(AppTheme.Light, "en")]
+    [InlineData(AppTheme.HighContrast, "pl")]
+    public void M1_020_Bar_renders_at_each_scale_and_theme(AppTheme theme, string language)
     {
-        var window = new MainWindow(ThemeResources.Create(theme));
-        window.ShowAdvancedForSnapshot();
-        foreach (var scale in new[] { 1.0, 1.5, 2.5 })
+        var previous = Loc.Culture;
+        Loc.Culture = new System.Globalization.CultureInfo(language);
+        try
         {
-            var bitmap = Snapshot.Render(window.SnapshotRoot, scale, scale);
-            var path = Path.Combine(Repo.Artifacts("ui"), "bar-" + theme.ToString().ToLowerInvariant() + "-" + (int)(scale * 100) + ".png");
-            Snapshot.SavePng(bitmap, path);
-            Assert.True(Pixels(bitmap).Distinct().Count() >= 3, "the PNG is blank");
+            foreach (var scale in new[] { 1.0, 1.5, 2.5 })
+            {
+                var frames = new List<(string Name, BitmapSource Image)>();
+                foreach (var state in BarStates)
+                {
+                    var window = new MainWindow(ThemeResources.Create(theme));
+                    window.ShowStateForSnapshot(state == "advanced" ? "ready" : state);
+                    if (state == "advanced")
+                    {
+                        window.ShowAdvancedForSnapshot();
+                    }
+
+                    frames.Add((state, Snapshot.Render(window.SnapshotRoot, scale, scale)));
+                    window.Close();
+                }
+
+                var name = "bar-" + theme.ToString().ToLowerInvariant() + "-" + (int)(scale * 100) + (language == "pl" ? string.Empty : "-" + language);
+                var sheet = Sheet(frames, theme, scale);
+                Snapshot.SavePng(sheet, Path.Combine(Repo.Artifacts("ui"), name + ".png"));
+                Assert.True(Pixels(sheet).Distinct().Count() >= 3, "the PNG is blank");
+            }
+        }
+        finally
+        {
+            Loc.Culture = previous;
+        }
+    }
+
+    /// <summary>The states one under another with a caption each, on a neutral backdrop, so one PNG shows all of them.</summary>
+    private static BitmapSource Sheet(List<(string Name, BitmapSource Image)> frames, AppTheme theme, double scale)
+    {
+        var width = frames.Max(f => f.Image.PixelWidth) + (int)(24 * scale);
+        var captionH = (int)(20 * scale);
+        var gap = (int)(12 * scale);
+        var height = frames.Sum(f => f.Image.PixelHeight + captionH + gap) + gap;
+        var back = theme == AppTheme.Light ? Color.FromRgb(0xDD, 0xDB, 0xE3) : Color.FromRgb(0x0B, 0x0B, 0x0E);
+        var text = theme == AppTheme.Light ? Brushes.DimGray : Brushes.Gainsboro;
+        var visual = new DrawingVisual();
+        using (var dc = visual.RenderOpen())
+        {
+            dc.DrawRectangle(new SolidColorBrush(back), null, new System.Windows.Rect(0, 0, width, height));
+            var y = (double)gap;
+            foreach (var (name, image) in frames)
+            {
+                var caption = new FormattedText(name, System.Globalization.CultureInfo.InvariantCulture, System.Windows.FlowDirection.LeftToRight, new Typeface("Segoe UI"), 11 * scale, text, 1);
+                dc.DrawText(caption, new System.Windows.Point(12 * scale, y));
+                y += captionH;
+                dc.DrawImage(image, new System.Windows.Rect(12 * scale, y, image.PixelWidth, image.PixelHeight));
+                y += image.PixelHeight + gap;
+            }
         }
 
-        window.Close();
+        var bmp = new RenderTargetBitmap(width, height, 96, 96, PixelFormats.Pbgra32);
+        bmp.Render(visual);
+        bmp.Freeze();
+        return bmp;
     }
     [Fact]
     public void M1_041_No_resource_key_is_missing()
