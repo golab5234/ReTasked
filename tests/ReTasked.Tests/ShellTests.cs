@@ -1,0 +1,139 @@
+using System.Diagnostics;
+using System.IO;
+using System.Windows;
+using ReTasked.Core.Model;
+using ReTasked.Core.Storage;
+using ReTasked.Diagnostics;
+using ReTasked.Platform.Elevation;
+using ReTasked.Shell;
+using ReTasked.Storage;
+using Xunit;
+
+namespace ReTasked.Tests;
+
+public sealed class ShellTests
+{
+    [Fact]
+    public void M1_037_Second_instance_hands_its_file_to_the_first()
+    {
+        var id = "ReTasked-test-" + Guid.NewGuid().ToString("N");
+        using var first = new SingleInstance(id);
+        Assert.True(first.IsFirst);
+        string[]? got = null;
+        using var arrived = new ManualResetEventSlim();
+        first.Received += a =>
+        {
+            got = a;
+            arrived.Set();
+        };
+        first.StartListening();
+
+        using var second = new SingleInstance(id);
+        Assert.False(second.IsFirst);
+        Assert.True(second.SendToFirst([@"C:\macros\a b.retask"], TimeSpan.FromSeconds(3)));
+        Assert.True(arrived.Wait(TimeSpan.FromSeconds(3), TestContext.Current.CancellationToken));
+        Assert.Equal([@"C:\macros\a b.retask"], got!);
+    }
+
+    [Fact]
+    public void M1_037_Without_a_first_instance_the_handoff_fails_quietly()
+    {
+        using var only = new SingleInstance("ReTasked-test-" + Guid.NewGuid().ToString("N"));
+        Assert.True(only.IsFirst);
+        Assert.False(only.SendToFirst(["x"], TimeSpan.FromMilliseconds(200)));
+    }
+
+    [Fact]
+    public void M1_037_Corrupt_settings_are_kept_as_backup_and_defaults_used()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "retasked-settings-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dir);
+        try
+        {
+            var path = Path.Combine(dir, "settings.json");
+            File.WriteAllText(path, "{ not json");
+            var s = AppSettings.Load(path);
+            Assert.True(s.RecoveredFromCorruption);
+            Assert.False(s.FirstRecordingWarningShown);
+            Assert.True(File.Exists(path + ".bak"));
+
+            s.FirstRecordingWarningShown = true;
+            s.ClicksOnly = true;
+            s.Save(path);
+            var again = AppSettings.Load(path);
+            Assert.False(again.RecoveredFromCorruption);
+            Assert.True(again.FirstRecordingWarningShown);
+            Assert.True(again.ClicksOnly);
+        }
+        finally
+        {
+            Directory.Delete(dir, true);
+        }
+    }
+
+    /// <summary>The real helper executable (copied next to the tests) started unelevated with a wrong secret: the server
+    /// rejects it and the helper exits on its own.</summary>
+    [Fact]
+    public void M1_017_Real_helper_with_a_wrong_secret_is_rejected_and_exits()
+    {
+        var exe = Path.Combine(AppContext.BaseDirectory, "ReTasked.InputHelper.exe");
+        Assert.True(File.Exists(exe));
+        using var server = new HelperPipeServer(exe);
+        var wrong = new byte[32];
+        var args = new HelperArgs(server.PipeName, wrong, Environment.ProcessId, 0x5254, 0x7B, TimeSpan.FromMinutes(1));
+        var psi = new ProcessStartInfo(exe) { UseShellExecute = false, CreateNoWindow = true };
+        foreach (var a in args.ToArgs())
+        {
+            psi.ArgumentList.Add(a);
+        }
+
+        using var helper = Process.Start(psi)!;
+        try
+        {
+            Assert.Null(server.Accept(TimeSpan.FromSeconds(10)));
+            Assert.Equal("wrong secret", server.RejectReason);
+            Assert.True(helper.WaitForExit(10_000));
+            Assert.NotEqual(0, helper.ExitCode);
+        }
+        finally
+        {
+            if (!helper.HasExited)
+            {
+                helper.Kill();
+            }
+        }
+    }
+
+    /// <summary>The same helper with the right secret connects at Identification level and exits when told to stop.</summary>
+    [Fact]
+    public void M1_017_Real_helper_with_the_right_secret_connects_and_stops()
+    {
+        var exe = Path.Combine(AppContext.BaseDirectory, "ReTasked.InputHelper.exe");
+        using var server = new HelperPipeServer(exe);
+        var args = new HelperArgs(server.PipeName, Convert.FromHexString(server.SecretHex), Environment.ProcessId, 0x5254, 0x7B, TimeSpan.FromMinutes(1));
+        var psi = new ProcessStartInfo(exe) { UseShellExecute = false, CreateNoWindow = true };
+        foreach (var a in args.ToArgs())
+        {
+            psi.ArgumentList.Add(a);
+        }
+
+        using var helper = Process.Start(psi)!;
+        try
+        {
+            var connection = server.Accept(TimeSpan.FromSeconds(10));
+            Assert.True(connection is not null, server.RejectReason);
+            Assert.Equal(1, connection.ClientImpersonationLevel());
+            Assert.True(connection.Ping());
+            connection.Dispose();
+            Assert.True(helper.WaitForExit(10_000));
+            Assert.Equal(0, helper.ExitCode);
+        }
+        finally
+        {
+            if (!helper.HasExited)
+            {
+                helper.Kill();
+            }
+        }
+    }
+}

@@ -20,4 +20,18 @@ internal static unsafe partial class Advapi32
 
     [LibraryImport("advapi32.dll")]
     public static partial uint* GetSidSubAuthority(nint pSid, uint nSubAuthority);
+
+    public const int TokenImpersonationLevelClass = 9;
+
+    [LibraryImport("advapi32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static partial bool ImpersonateNamedPipeClient(Microsoft.Win32.SafeHandles.SafePipeHandle pipe);
+
+    [LibraryImport("advapi32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static partial bool RevertToSelf();
+
+    [LibraryImport("advapi32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static partial bool OpenThreadToken(nint threadHandle, uint desiredAccess, [MarshalAs(UnmanagedType.Bool)] bool openAsSelf, out nint tokenHandle);
 }

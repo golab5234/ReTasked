@@ -258,3 +258,9 @@ Conclusions:
 - Measured: Windows did not time out a low-level hook callback for input injected by the hook's own process (a callback that slept 1100 ms and 2500 ms delayed the event by that long and the hook stayed installed). A silent removal cannot be provoked from our own tests; the reinstall path is tested by unhooking on the hook thread while keeping the handle.
 - Measured: the low-level keyboard hook reports right Shift (scancode 0x36) with the extended flag; the recorder stores it without the flag (0x36 is not an E0 key) and the replayed key equals the recorded one.
 - Measured: SendInput of a mouse event can be preceded by a synthesized move with the same dwExtraInfo in the mouse hook; tests match events by message type, not by position in the stream.
+
+## Named pipe flags in .NET and the elevated input helper (2026-12-17)
+- System.IO.Pipes (dotnet/runtime, NamedPipeServerStream.Windows.cs) builds pipeMode from the transmission mode only: PIPE_REJECT_REMOTE_CLIENTS is never set. FILE_FLAG_FIRST_PIPE_INSTANCE is added only when maxNumberOfServerInstances is 1. PipeOptions.CurrentUserOnly becomes an ACL for the current user SID and is stripped from the flags.
+- Consequence: a pipe that must refuse remote clients is created with CreateNamedPipeW and handed to NamedPipeServerStream through its SafePipeHandle constructor.
+- Measured on Windows 11 26300: a second server with the same name fails with ERROR_PIPE_BUSY (231); FILE_FLAG_FIRST_PIPE_INSTANCE against a name already created by another process fails with ERROR_ACCESS_DENIED (5). A client connecting with TokenImpersonationLevel.Identification gives the server a token at level 1 (SecurityIdentification) after ImpersonateNamedPipeClient.
+- UI Automation password detection: CUIAutomation8 with ConnectionTimeout 500 ms and TransactionTimeout 1000 ms (read back from IUIAutomation2); IsPassword is true for a WPF PasswordBox and false for a TextBox.

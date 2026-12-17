@@ -38,6 +38,8 @@ public sealed class TrayHost : IDisposable
         return _icon.Add(_hicon.DangerousGetHandle(), tooltip);
     }
 
+    public void SetTooltip(string tooltip) => _icon?.SetTip(tooltip);
+
     public void Dispose()
     {
         _icon?.Dispose();

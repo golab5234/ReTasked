@@ -5,10 +5,17 @@
       "retasked.core": {
         "type": "Project"
       },
+      "retasked.inputhelper": {
+        "type": "Project",
+        "dependencies": {
+          "ReTasked.Core": "[0.1.0, )",
+          "ReTasked.Platform": "[0.1.0, )"
+        }
+      },
       "retasked.platform": {
         "type": "Project",
         "dependencies": {
-          "ReTasked.Core": "[1.0.0, )"
+          "ReTasked.Core": "[0.1.0, )"
         }
       }
     },

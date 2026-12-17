@@ -1,11 +1,16 @@
 using System.Diagnostics;
+using System.IO;
 using ReTasked.Core.Mapping;
 using ReTasked.Core.Model;
 using ReTasked.Core.Playback;
 using ReTasked.Core.Recording;
+using ReTasked.Core.Ports;
 using ReTasked.Core.Safety;
+using ReTasked.Core.Storage;
 using ReTasked.Platform.Input;
+using ReTasked.Platform.Elevation;
 using ReTasked.Platform.Monitors;
+using ReTasked.Platform.Privacy;
 using ReTasked.Platform.Safety;
 using ReTasked.Platform.Timing;
 
@@ -25,6 +30,9 @@ public enum SessionMode
 public sealed class MacroSession : IDisposable
 {
     private const long DebounceMs = 300;
+
+    /// <summary>VK_PAUSE: pause and resume keyboard recording (never recorded itself).</summary>
+    public const int PauseKeyboardVk = 0x13;
     private readonly HookThread _hooks;
     private readonly RawInputReceiver _raw = new();
     private readonly HotkeyRegistrar _hotkeys = new();
@@ -39,16 +47,24 @@ public sealed class MacroSession : IDisposable
     private readonly ExitGuard _exitGuard;
     private readonly Lock _gate = new();
     private readonly long[] _lastCommand = new long[3];
+    private readonly FocusWatcher _focus = new();
+    private readonly DraftStore? _draft;
     private HookGuard? _hookGuard;
     private Recorder? _recorder;
+    private PrivacyGate? _privacy;
+    private HelperConnection? _helper;
+    private bool _draftFailed;
+    private bool _pauseHeld;
+    private int _asking;
     private Thread? _player;
     private HotkeySettings _settings = HotkeySettings.Default;
 
-    public MacroSession(HookThread hooks)
+    public MacroSession(HookThread hooks, DraftStore? draft = null)
     {
         _hooks = hooks;
+        _draft = draft;
         _sink = new SendInputSink(_signature);
-        _filter = new HookEventFilter(_signature) { OwnHotkeyVks = _settings.Vks };
+        _filter = new HookEventFilter(_signature) { OwnHotkeyVks = OwnVks };
         _exitGuard = ExitGuard.Install(_held, _sink, _filter, _stop);
     }
 
@@ -58,6 +74,72 @@ public sealed class MacroSession : IDisposable
     public SessionMode Mode { get; private set; }
 
     public Macro? LastMacro { get; private set; }
+
+    /// <summary>False for a macro opened from a file: the first playback needs the preview and the user's consent.</summary>
+    public bool LastMacroTrusted { get; private set; } = true;
+
+    /// <summary>Recording or keyboard-privacy mode: drop keys and moves.</summary>
+    public bool ClicksOnly { get; set; }
+
+    public bool FocusClassifierAvailable => _focus.Available;
+
+    public uint SignatureNonce => _signature.Nonce;
+
+    public int StopVk => _settings.EmergencyStop?.Vk ?? 0;
+
+    public bool HelperConnected => _helper is { IsAlive: true };
+
+    /// <summary>A finished recording (on the consumer or UI thread).</summary>
+    public event Action<Macro>? RecordingFinished;
+
+    /// <summary>Play was pressed for an untrusted macro: show the preview (any thread).</summary>
+    public event Action<Macro>? PreviewRequired;
+
+    /// <summary>Every hook record and raw report as it arrives (Input Tester); never stored.</summary>
+    public event Action<HookRecord>? HookTap;
+
+    public event Action<RawMouseReport>? RawTap;
+
+    private IReadOnlySet<int> OwnVks => new HashSet<int>(_settings.Vks) { PauseKeyboardVk };
+
+    private IInputSink ActiveSink => _helper is { IsAlive: true } h ? h : _sink;
+
+    /// <summary>The macro to play next (a finished recording is trusted; an opened file is not until the preview is accepted).</summary>
+    public void SetMacro(Macro macro, bool trusted)
+    {
+        lock (_gate)
+        {
+            LastMacro = macro;
+            LastMacroTrusted = trusted;
+        }
+    }
+
+    public void TrustLastMacro() => LastMacroTrusted = true;
+
+    /// <summary>Diagnostics only: one relative mouse move with our signature; returns the SendInput call time in QPC ticks.</summary>
+    public long InjectMoveForDiagnostics(int dx, int dy)
+    {
+        var t0 = Stopwatch.GetTimestamp();
+        _sink.Send([InputEvent.MoveRelative(dx, dy)]);
+        return Stopwatch.GetTimestamp() - t0;
+    }
+
+    /// <summary>Playback goes through the elevated helper while it is connected (elevated windows then do not pause playback).</summary>
+    public void AttachHelper(HelperConnection helper)
+    {
+        ArgumentNullException.ThrowIfNull(helper);
+        helper.StopKeyPressed += () => Stop("Emergency stop key (input helper)");
+        _helper = helper;
+        _session.ElevatedAllowed = true;
+    }
+
+    public void DetachHelper()
+    {
+        var h = _helper;
+        _helper = null;
+        _session.ElevatedAllowed = false;
+        h?.Dispose();
+    }
 
     public IReadOnlyList<HotkeyRegistration> HotkeyResults => _hotkeys.Results;
 
@@ -80,14 +162,98 @@ public sealed class MacroSession : IDisposable
         _poller.Start();
         _hookGuard = new HookGuard(_hooks, _raw, _session);
         _hookGuard.Start();
+        _focus.FocusMoved = () =>
+        {
+            lock (_gate)
+            {
+                return _privacy?.FocusChanged(Stopwatch.GetTimestamp()) ?? 0;
+            }
+        };
+        _focus.Classified = (gen, c) =>
+        {
+            lock (_gate)
+            {
+                _privacy?.Classified(Stopwatch.GetTimestamp(), c, gen);
+            }
+        };
+        _focus.Start(TimeSpan.FromSeconds(2)); // unavailable = keys are not recorded (fail-closed) and the UI says so
         return rawOk && hotkeysOk;
     }
 
     /// <summary>UI thread heartbeat for the watchdog.</summary>
-    public void Heartbeat() => _poller.Heartbeat();
+    public void Heartbeat()
+    {
+        _poller.Heartbeat();
+        if (_helper is { } h && !h.Ping())
+        {
+            DetachHelper();
+            Changed?.Invoke(Mode, "Helper.Lost", null);
+        }
+
+        SaveDraft();
+    }
+
+    /// <summary>The working save: commits what the privacy gate released and writes it every 5 s while recording.</summary>
+    private void SaveDraft()
+    {
+        Macro? snapshot = null;
+        lock (_gate)
+        {
+            if (_recorder is null || _draft is null)
+            {
+                return;
+            }
+
+            _privacy?.Pump(Stopwatch.GetTimestamp());
+            if (!_draftFailed)
+            {
+                snapshot = new Macro { Name = "Recording" };
+                snapshot.Actions.AddRange(_recorder.Actions);
+            }
+        }
+
+        if (snapshot is null)
+        {
+            return;
+        }
+
+        try
+        {
+            _draft.Tick(Environment.TickCount64, () => snapshot);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            _draftFailed = true;
+            Changed?.Invoke(Mode, "Draft.Failed", null);
+        }
+    }
+
+    /// <summary>Asked (on the calling thread, outside the lock) before a new recording starts; false cancels it.
+    /// The app shows the unsaved-recording question and the first-recording warning here.</summary>
+    public Func<bool>? BeforeRecording { get; set; }
 
     public void ToggleRecord()
     {
+        if (Mode == SessionMode.Idle && BeforeRecording is { } ask)
+        {
+            if (Interlocked.Exchange(ref _asking, 1) == 1)
+            {
+                return; // a question is already open
+            }
+
+            try
+            {
+                if (!ask())
+                {
+                    return;
+                }
+            }
+            finally
+            {
+                Interlocked.Exchange(ref _asking, 0);
+            }
+        }
+
         lock (_gate)
         {
             if (Mode == SessionMode.Recording)
@@ -97,8 +263,20 @@ public sealed class MacroSession : IDisposable
             else if (Mode == SessionMode.Idle)
             {
                 var layout = Win32MonitorSource.Current();
-                _recorder = new Recorder(Stopwatch.Frequency, Stopwatch.GetTimestamp(), layout, CursorProbe.AutoMode());
-                SetMode(SessionMode.Recording, _recorder.Mode == MouseRecordMode.Game ? "State.RecordingGame" : "State.Recording");
+                var start = Stopwatch.GetTimestamp();
+                var recorder = new Recorder(Stopwatch.Frequency, start, layout, CursorProbe.AutoMode());
+                _recorder = recorder;
+                _draftFailed = false;
+                _draft?.Reset();
+                _privacy = new PrivacyGate(Stopwatch.Frequency, start)
+                {
+                    ClicksOnly = ClicksOnly,
+                    HookOut = r => recorder.AddHook(r),
+                    RawOut = recorder.AddRaw,
+                    PauseChanged = p => Changed?.Invoke(SessionMode.Recording, PauseKey(p, recorder.Mode), null),
+                };
+                SetMode(SessionMode.Recording, PauseKey(_privacy.ClicksOnly ? KeyboardPause.ClicksOnly : KeyboardPause.None, recorder.Mode));
+                _focus.Request(1); // the gate starts pending at generation 1
             }
         }
     }
@@ -115,6 +293,12 @@ public sealed class MacroSession : IDisposable
             if (LastMacro is not { Actions.Count: > 0 } macro)
             {
                 Changed?.Invoke(Mode, "State.NothingToPlay", null);
+                return;
+            }
+
+            if (!LastMacroTrusted)
+            {
+                PreviewRequired?.Invoke(macro);
                 return;
             }
 
@@ -145,7 +329,10 @@ public sealed class MacroSession : IDisposable
     {
         _stop.Request(StopMode.Immediately, "Program exit");
         _player?.Join(TimeSpan.FromSeconds(2));
-        _held.ReleaseAll(_sink, _filter);
+        _held.ReleaseAll(ActiveSink, _filter);
+        _helper?.ReleaseAll();
+        DetachHelper();
+        _focus.Dispose();
         _hookGuard?.Dispose();
         _poller.Dispose();
         _hotkeys.Dispose();
@@ -158,12 +345,17 @@ public sealed class MacroSession : IDisposable
     private void StopRecording()
     {
         var recorder = _recorder!;
-        recorder.Finish(Stopwatch.GetTimestamp());
+        var now = Stopwatch.GetTimestamp();
+        _privacy?.Finish(now);
+        recorder.Finish(now);
         var macro = new Macro { Name = "Recording" };
         macro.Actions.AddRange(recorder.Actions);
         LastMacro = macro;
+        LastMacroTrusted = true;
         _recorder = null;
+        _privacy = null;
         SetMode(SessionMode.Idle, "State.Recorded", macro.Actions.Count.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        RecordingFinished?.Invoke(macro);
     }
 
     private void RunPlayback(Macro macro, MonitorLayout layout)
@@ -174,7 +366,7 @@ public sealed class MacroSession : IDisposable
         PlaybackResult result;
         using (var waiter = new HighResWaiter(_stop))
         {
-            var engine = new PlaybackEngine(QpcClock.Instance, waiter, _sink, _stop, _held, _filter, _keepAwake)
+            var engine = new PlaybackEngine(QpcClock.Instance, waiter, ActiveSink, _stop, _held, _filter, _keepAwake)
             {
                 Pauses = _session,
                 Paused = key => SetMode(SessionMode.Paused, key),
@@ -193,7 +385,7 @@ public sealed class MacroSession : IDisposable
                     return AbsoluteMapper.ToSendInput(p.X, p.Y, vd);
                 },
                 ActionTranslator.IsGameMode(macro.Actions));
-            result = engine.Run(macro.Actions, translator, new PlaybackOptions { OwnHotkeyVks = _settings.Vks });
+            result = engine.Run(macro.Actions, translator, new PlaybackOptions { OwnHotkeyVks = OwnVks });
         }
 
         _poller.Disarm();
@@ -212,6 +404,15 @@ public sealed class MacroSession : IDisposable
         }
     }
 
+    private static string PauseKey(KeyboardPause pause, MouseRecordMode mode) => pause switch
+    {
+        KeyboardPause.PasswordField => "Privacy.PasswordField",
+        KeyboardPause.NoAnswer => "Privacy.NoAnswer",
+        KeyboardPause.UserPaused => "Privacy.UserPaused",
+        KeyboardPause.ClicksOnly => "Privacy.ClicksOnly",
+        _ => mode == MouseRecordMode.Game ? "State.RecordingGame" : "State.Recording",
+    };
+
     private void SetMode(SessionMode mode, string? key, string? arg = null)
     {
         Mode = mode;
@@ -221,9 +422,28 @@ public sealed class MacroSession : IDisposable
     /// <summary>Consumer thread of the hook ring.</summary>
     private void OnHook(HookRecord r)
     {
+        HookTap?.Invoke(r);
+        if (r.Kind == HookKind.Key && r.Vk == PauseKeyboardVk && !r.IsKeyDown)
+        {
+            _pauseHeld = false;
+        }
+
         if (r.Kind == HookKind.Key && r.IsKeyDown && !r.IsInjected)
         {
-            if (_settings.EmergencyStop is { } s && r.Vk == s.Vk)
+            if (r.Vk == PauseKeyboardVk)
+            {
+                if (_pauseHeld)
+                {
+                    return; // autorepeat
+                }
+
+                _pauseHeld = true;
+                lock (_gate)
+                {
+                    _privacy?.ToggleUserPause(Stopwatch.GetTimestamp());
+                }
+            }
+            else if (_settings.EmergencyStop is { } s && r.Vk == s.Vk)
             {
                 Stop("Emergency stop key");
             }
@@ -242,13 +462,14 @@ public sealed class MacroSession : IDisposable
         {
             lock (_gate)
             {
-                _recorder?.AddHook(r);
+                _privacy?.AddHook(r, Stopwatch.GetTimestamp());
             }
         }
     }
 
     private void OnRaw(RawMouseReport r)
     {
+        RawTap?.Invoke(r);
         if (r.ExtraInfo == _signature.Nonce)
         {
             return; // our own playback
@@ -256,7 +477,7 @@ public sealed class MacroSession : IDisposable
 
         lock (_gate)
         {
-            _recorder?.AddRaw(r.Qpc, r.X, r.Y, r.Absolute, r.VirtualDesktop);
+            _privacy?.AddRaw(r.Qpc, r.X, r.Y, r.Absolute, r.VirtualDesktop, Stopwatch.GetTimestamp());
         }
     }
 

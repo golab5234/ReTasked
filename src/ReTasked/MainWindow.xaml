@@ -38,9 +38,30 @@
                     AutomationProperties.Name="{l:Tr Bar.Stop}">
                 <Path Style="{StaticResource Icon}" Data="{StaticResource Icon.Stop}" />
             </Button>
+            <Button x:Name="SaveButton"
+                    Style="{StaticResource TextButton}"
+                    Click="OnSave"
+                    Content="{l:Tr Bar.Save}"
+                    AutomationProperties.AutomationId="SaveButton" />
+            <CheckBox x:Name="ClicksOnlyBox"
+                      Content="{l:Tr Bar.ClicksOnly}"
+                      Foreground="{DynamicResource Brush.Text.Primary}"
+                      FontFamily="{StaticResource Font.Family}"
+                      FontSize="{StaticResource Type.Body.Size}"
+                      VerticalAlignment="Center"
+                      VerticalContentAlignment="Center"
+                      Margin="{StaticResource Gap.S}"
+                      Click="OnClicksOnly"
+                      AutomationProperties.AutomationId="ClicksOnlyToggle" />
+            <Button x:Name="DiagnosticsButton"
+                    Style="{StaticResource TextButton}"
+                    Click="OnDiagnostics"
+                    Content="{l:Tr Bar.Diagnostics}"
+                    AutomationProperties.AutomationId="DiagnosticsButton" />
             <StackPanel Orientation="Horizontal"
                         Margin="{StaticResource Gap.S}">
-                <Path Data="{StaticResource Icon.Idle}"
+                <Path x:Name="StateIcon"
+                      Data="{StaticResource Icon.Idle}"
                       Stroke="{DynamicResource Brush.State.Idle}"
                       StrokeThickness="{StaticResource Stroke.Width}"
                       Width="{StaticResource Icon.S}"

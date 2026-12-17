@@ -12,6 +12,7 @@ namespace ReTasked.Smoke;
 public sealed class SmokeRunner(string folder)
 {
     public const string ScreenshotName = "main-window.png";
+    public const string DiagnosticsShotName = "diagnostics.png";
     private static readonly TimeSpan Watchdog = TimeSpan.FromSeconds(10);
 
     private readonly List<string> _errors = [];
@@ -20,8 +21,13 @@ public sealed class SmokeRunner(string folder)
     private bool _hooksInstalled;
     private bool _windowShown;
     private string? _screenshot;
+    private string? _diagnosticsShot;
+    private bool _diagnosticsRedacted;
 
     public string Folder { get; } = folder;
+
+    /// <summary>When set, the Diagnostics window is opened after the main window, captured and its report checked for personal data.</summary>
+    public Func<Diagnostics.DiagnosticsWindow>? DiagnosticsFactory { get; set; }
 
     public static string? ParseFolder(string[] args)
     {
@@ -65,6 +71,37 @@ public sealed class SmokeRunner(string folder)
                 Error("screenshot failed: " + e.Message);
             }
 
+            if (DiagnosticsFactory is { } factory)
+            {
+                var diagnostics = factory();
+                diagnostics.Show();
+                window.Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, () =>
+                {
+                    try
+                    {
+                        Snapshot.SavePng(Snapshot.Render(diagnostics.SnapshotRoot), Path.Combine(Folder, DiagnosticsShotName));
+                        _diagnosticsShot = DiagnosticsShotName;
+                        var report = diagnostics.ReportTextValue;
+                        _diagnosticsRedacted = report.Length > 0
+                            && (Environment.UserName.Length < 3 || !report.Contains(Environment.UserName, StringComparison.OrdinalIgnoreCase))
+                            && !report.Contains(Environment.MachineName, StringComparison.OrdinalIgnoreCase);
+                        if (!_diagnosticsRedacted)
+                        {
+                            Error("the diagnostic report is empty or contains the user or machine name");
+                        }
+                    }
+                    catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException or ArgumentException)
+                    {
+                        Error("diagnostics screenshot failed: " + e.Message);
+                    }
+
+                    diagnostics.Close();
+                    watchdog.Stop();
+                    Finish();
+                });
+                return;
+            }
+
             watchdog.Stop();
             Finish();
         });
@@ -86,7 +123,8 @@ public sealed class SmokeRunner(string folder)
         }
 
         _finished = true;
-        var ok = _errors.Count == 0 && _windowShown && _trayCreated && _hooksInstalled && _screenshot is not null;
+        var ok = _errors.Count == 0 && _windowShown && _trayCreated && _hooksInstalled && _screenshot is not null
+            && (DiagnosticsFactory is null || (_diagnosticsShot is not null && _diagnosticsRedacted));
         var json = new JsonObject
         {
             ["ok"] = ok,
@@ -95,6 +133,8 @@ public sealed class SmokeRunner(string folder)
             ["trayCreated"] = _trayCreated,
             ["hooksInstalled"] = _hooksInstalled,
             ["screenshot"] = _screenshot,
+            ["diagnosticsScreenshot"] = _diagnosticsShot,
+            ["diagnosticsRedacted"] = _diagnosticsRedacted,
             ["errors"] = new JsonArray([.. _errors.Select(e => (JsonNode?)JsonValue.Create(e))]),
         };
         try

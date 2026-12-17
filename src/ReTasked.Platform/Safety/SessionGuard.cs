@@ -22,9 +22,13 @@ public sealed unsafe class SessionGuard : IPauseSource
 
     public string? PauseReason() => _reason;
 
+    /// <summary>True while the elevated input helper is connected: it can send to elevated windows, so they do not pause playback.</summary>
+    public bool ElevatedAllowed { get; set; }
+
     public void Refresh()
     {
-        State = Read(TargetWindow, _ownIntegrity);
+        var state = Read(TargetWindow, _ownIntegrity);
+        State = ElevatedAllowed ? state with { ForegroundElevated = false } : state;
         _reason = State.PauseKey();
     }
 

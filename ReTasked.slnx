@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/ReTasked.Core/ReTasked.Core.csproj" />
+    <Project Path="src/ReTasked.InputHelper/ReTasked.InputHelper.csproj" />
     <Project Path="src/ReTasked.Platform/ReTasked.Platform.csproj" />
     <Project Path="src/ReTasked/ReTasked.csproj" />
   </Folder>

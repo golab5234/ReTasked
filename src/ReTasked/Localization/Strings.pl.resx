@@ -40,4 +40,70 @@
   <data name="Pause.StickyKeys" xml:space="preserve"><value>otwarte jest okno Klawiszy trwałych</value></data>
   <data name="Warn.Hotkey" xml:space="preserve"><value>Nie udało się zarejestrować {0} jako skrótu systemowego (prawdopodobnie używa go {1}); hook klawiatury nadal go obsługuje.</value></data>
   <data name="Warn.UnknownUser" xml:space="preserve"><value>inny program</value></data>
+  <data name="Bar.Save" xml:space="preserve"><value>Zapisz (Ctrl+S)</value></data>
+  <data name="Bar.ClicksOnly" xml:space="preserve"><value>Tylko kliknięcia</value></data>
+  <data name="Bar.Diagnostics" xml:space="preserve"><value>Diagnostyka</value></data>
+  <data name="Common.Close" xml:space="preserve"><value>Zamknij</value></data>
+  <data name="Common.Cancel" xml:space="preserve"><value>Anuluj</value></data>
+  <data name="Error.Title" xml:space="preserve"><value>ReTasked - coś poszło nie tak</value></data>
+  <data name="Error.Message" xml:space="preserve"><value>Coś poszło nie tak. Program działa dalej, jeśli to możliwe. Raport poniżej nie zawiera danych osobowych (ścieżki i nazwy są usunięte) i nic nie jest wysyłane automatycznie.</value></data>
+  <data name="Error.Copy" xml:space="preserve"><value>Kopiuj informacje diagnostyczne</value></data>
+  <data name="Error.Report" xml:space="preserve"><value>Zgłoś problem</value></data>
+  <data name="Privacy.PasswordField" xml:space="preserve"><value>Nagrywanie: klawiatura wstrzymana (pole hasła)</value></data>
+  <data name="Privacy.NoAnswer" xml:space="preserve"><value>Nagrywanie: klawiatura wstrzymana (nie wiadomo, czy to pole hasła)</value></data>
+  <data name="Privacy.UserPaused" xml:space="preserve"><value>Nagrywanie: klawiatura wstrzymana (klawisz Pause)</value></data>
+  <data name="Privacy.ClicksOnly" xml:space="preserve"><value>Nagrywanie tylko kliknięć</value></data>
+  <data name="Privacy.FirstWarningTitle" xml:space="preserve"><value>Przed pierwszym nagraniem</value></data>
+  <data name="Privacy.FirstWarning" xml:space="preserve"><value>Gdy nagrywanie jest włączone (F10 włącza i wyłącza), ReTasked zapisuje każdy naciśnięty klawisz. Klawisze wpisywane w polach hasła nie są nagrywane, ale gry i niektóre programy nie zgłaszają pól hasła: naciśnij Pause, aby wstrzymać klawiaturę, albo użyj &quot;Tylko kliknięcia&quot;. Nagrania zostają na tym komputerze.</value></data>
+  <data name="Privacy.Unavailable" xml:space="preserve"><value>Klawisze nie będą nagrywane: ułatwienia dostępu Windows (UI Automation) nie uruchomiły się, więc nie da się wykryć pól hasła.</value></data>
+  <data name="Draft.Failed" xml:space="preserve"><value>Nie udało się zapisać kopii roboczej nagrania; nagranie jest nadal w pamięci.</value></data>
+  <data name="Helper.Start" xml:space="preserve"><value>Uruchom pomocnika wejścia (administrator)</value></data>
+  <data name="Helper.ConsentTitle" xml:space="preserve"><value>Pomocnik wejścia</value></data>
+  <data name="Helper.Consent" xml:space="preserve"><value>Uruchomić pomocnika wejścia jako administrator? Wysyła on tylko klawisze i ruchy myszy do okien uruchomionych jako administrator (np. gry uruchomionej jako administrator), nigdy nie czyta ani nie zapisuje Twoich plików i zamyka się razem z ReTasked. Za chwilę Windows poprosi o zgodę.</value></data>
+  <data name="Helper.Connected" xml:space="preserve"><value>Pomocnik wejścia połączony (administrator)</value></data>
+  <data name="Helper.Failed" xml:space="preserve"><value>Pomocnik wejścia nie połączył się: {0}</value></data>
+  <data name="Helper.Lost" xml:space="preserve"><value>Pomocnik wejścia zakończył działanie; okna administratora znowu wstrzymują odtwarzanie.</value></data>
+  <data name="Save.Title" xml:space="preserve"><value>Zapisz nagranie</value></data>
+  <data name="Save.Filter" xml:space="preserve"><value>Makro ReTasked (*.retask)|*.retask</value></data>
+  <data name="Save.Unsaved" xml:space="preserve"><value>Ostatnie nagranie ({0}) nie jest zapisane. Zapisać je teraz?
+
+Tak = zapisz, Nie = odrzuć (kopia zostaje w historii nagrań), Anuluj = zostaw je i wróć.</value></data>
+  <data name="Save.Overwrite" xml:space="preserve"><value>{0} już istnieje. Zastąpić?</value></data>
+  <data name="Save.FailedAccess" xml:space="preserve"><value>Windows nie pozwolił zapisać pliku w tym miejscu (Kontrolowany dostęp do folderów albo brak uprawnień).
+
+Kopia awaryjna jest bezpieczna tutaj:
+{0}
+
+Aby zapisywać w Dokumentach, zezwól ReTasked w Zabezpieczenia Windows &gt; Ochrona przed wirusami i zagrożeniami &gt; Ochrona przed oprogramowaniem wymuszającym okup &gt; Zezwalaj aplikacji na dostęp przez kontrolowany dostęp do folderów, albo wybierz inny folder.
+
+Wybrać teraz inny folder?</value></data>
+  <data name="Save.FailedIo" xml:space="preserve"><value>Nie udało się zapisać pliku.
+
+Kopia awaryjna jest bezpieczna tutaj:
+{0}
+
+Wybrać teraz inny folder?</value></data>
+  <data name="Save.NoEmergency" xml:space="preserve"><value>(nie udało się zapisać także kopii awaryjnej; nagranie zostaje w pamięci)</value></data>
+  <data name="State.Saved" xml:space="preserve"><value>Zapisano {0}</value></data>
+  <data name="State.Opened" xml:space="preserve"><value>Otwarto {0}: Odtwórz najpierw pokaże podgląd</value></data>
+  <data name="State.Unsupported" xml:space="preserve"><value>Tego typu pliku nie da się jeszcze otworzyć: {0}</value></data>
+  <data name="State.OpenFailed" xml:space="preserve"><value>Nie udało się otworzyć pliku: {0}</value></data>
+  <data name="State.Recovered" xml:space="preserve"><value>Nagranie z poprzedniej sesji zostało odzyskane do historii</value></data>
+  <data name="State.SettingsReset" xml:space="preserve"><value>Plik ustawień był uszkodzony; zachowano kopię i użyto ustawień domyślnych</value></data>
+  <data name="Preview.Title" xml:space="preserve"><value>Podgląd przed pierwszym odtworzeniem</value></data>
+  <data name="Preview.Intro" xml:space="preserve"><value>To makro pochodzi z pliku. Sprawdź każdą akcję przed odtworzeniem.</value></data>
+  <data name="Preview.Summary" xml:space="preserve"><value>{0} naciśnięć klawiszy, {1} kliknięć, {2} ruchów, {3} klawiszy przełączania okien (Win, Alt+Tab, Alt+F4), {4} nieznanych akcji, długość {5} s</value></data>
+  <data name="Preview.Critical" xml:space="preserve"><value>Zawiera akcje, których ta wersja nie rozumie, więc nie można go odtworzyć.</value></data>
+  <data name="Preview.Play" xml:space="preserve"><value>Odtwórz</value></data>
+  <data name="Diag.Title" xml:space="preserve"><value>ReTasked - Diagnostyka</value></data>
+  <data name="Diag.Refresh" xml:space="preserve"><value>Odśwież</value></data>
+  <data name="Diag.Timer" xml:space="preserve"><value>Test zegara (9 s)</value></data>
+  <data name="Diag.Input" xml:space="preserve"><value>Test wejścia</value></data>
+  <data name="Diag.Tester" xml:space="preserve"><value>Tester wejścia</value></data>
+  <data name="Diag.Copy" xml:space="preserve"><value>Kopiuj raport</value></data>
+  <data name="Diag.Busy" xml:space="preserve"><value>Pomiar... okna są minimalizowane, potem ukrywane, na 3 s każde</value></data>
+  <data name="Tester.Title" xml:space="preserve"><value>ReTasked - Tester wejścia</value></data>
+  <data name="Tester.Intro" xml:space="preserve"><value>Co Windows teraz dostarcza do ReTasked (tylko wyświetlane, nigdy zapisywane).</value></data>
+  <data name="Tester.Clear" xml:space="preserve"><value>Wyczyść</value></data>
+  <data name="Tray.Recording" xml:space="preserve"><value>ReTasked - NAGRYWANIE</value></data>
 </root>

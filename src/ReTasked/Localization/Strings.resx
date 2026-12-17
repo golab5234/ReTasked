@@ -40,4 +40,70 @@
   <data name="Pause.StickyKeys" xml:space="preserve"><value>the Sticky Keys dialog is open</value></data>
   <data name="Warn.Hotkey" xml:space="preserve"><value>{0} could not be registered as a system hotkey (probably used by {1}); the keyboard hook still handles it.</value></data>
   <data name="Warn.UnknownUser" xml:space="preserve"><value>another program</value></data>
+  <data name="Bar.Save" xml:space="preserve"><value>Save (Ctrl+S)</value></data>
+  <data name="Bar.ClicksOnly" xml:space="preserve"><value>Clicks only</value></data>
+  <data name="Bar.Diagnostics" xml:space="preserve"><value>Diagnostics</value></data>
+  <data name="Common.Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Common.Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Error.Title" xml:space="preserve"><value>ReTasked - something went wrong</value></data>
+  <data name="Error.Message" xml:space="preserve"><value>Something went wrong. The program keeps running where it can. The report below contains no personal data (paths and names are removed) and nothing is sent automatically.</value></data>
+  <data name="Error.Copy" xml:space="preserve"><value>Copy diagnostic information</value></data>
+  <data name="Error.Report" xml:space="preserve"><value>Report a problem</value></data>
+  <data name="Privacy.PasswordField" xml:space="preserve"><value>Recording: keyboard paused (password field)</value></data>
+  <data name="Privacy.NoAnswer" xml:space="preserve"><value>Recording: keyboard paused (cannot tell whether this is a password field)</value></data>
+  <data name="Privacy.UserPaused" xml:space="preserve"><value>Recording: keyboard paused (Pause key)</value></data>
+  <data name="Privacy.ClicksOnly" xml:space="preserve"><value>Recording clicks only</value></data>
+  <data name="Privacy.FirstWarningTitle" xml:space="preserve"><value>Before your first recording</value></data>
+  <data name="Privacy.FirstWarning" xml:space="preserve"><value>While recording is on (F10 starts and stops it), ReTasked records every key you press. Keys typed into password fields are not recorded, but games and some programs do not report password fields: press Pause to pause the keyboard, or use &quot;Clicks only&quot;. Recordings stay on this computer.</value></data>
+  <data name="Privacy.Unavailable" xml:space="preserve"><value>Keys will not be recorded: Windows accessibility (UI Automation) did not start, so password fields cannot be detected.</value></data>
+  <data name="Draft.Failed" xml:space="preserve"><value>The working copy of the recording could not be written; the recording is still kept in memory.</value></data>
+  <data name="Helper.Start" xml:space="preserve"><value>Start input helper (administrator)</value></data>
+  <data name="Helper.ConsentTitle" xml:space="preserve"><value>Input helper</value></data>
+  <data name="Helper.Consent" xml:space="preserve"><value>Start the input helper as administrator? It only sends keys and mouse input to windows that run as administrator (for example a game started as administrator), never reads or writes your files and closes together with ReTasked. Windows will ask for permission next.</value></data>
+  <data name="Helper.Connected" xml:space="preserve"><value>Input helper connected (administrator)</value></data>
+  <data name="Helper.Failed" xml:space="preserve"><value>The input helper did not connect: {0}</value></data>
+  <data name="Helper.Lost" xml:space="preserve"><value>The input helper stopped; windows run as administrator pause playback again.</value></data>
+  <data name="Save.Title" xml:space="preserve"><value>Save the recording</value></data>
+  <data name="Save.Filter" xml:space="preserve"><value>ReTasked macro (*.retask)|*.retask</value></data>
+  <data name="Save.Unsaved" xml:space="preserve"><value>The last recording ({0}) is not saved. Save it now?
+
+Yes = save, No = discard (a copy stays in the recording history), Cancel = keep it and go back.</value></data>
+  <data name="Save.Overwrite" xml:space="preserve"><value>{0} already exists. Replace it?</value></data>
+  <data name="Save.FailedAccess" xml:space="preserve"><value>Windows refused to save the file there (Controlled Folder Access or missing permission).
+
+An emergency copy is safe here:
+{0}
+
+To save into Documents, allow ReTasked in Windows Security &gt; Virus and threat protection &gt; Ransomware protection &gt; Allow an app through Controlled folder access, or choose another folder.
+
+Choose another folder now?</value></data>
+  <data name="Save.FailedIo" xml:space="preserve"><value>The file could not be saved.
+
+An emergency copy is safe here:
+{0}
+
+Choose another folder now?</value></data>
+  <data name="Save.NoEmergency" xml:space="preserve"><value>(no emergency copy could be written either; the recording stays in memory)</value></data>
+  <data name="State.Saved" xml:space="preserve"><value>Saved {0}</value></data>
+  <data name="State.Opened" xml:space="preserve"><value>Opened {0}: Play shows the preview first</value></data>
+  <data name="State.Unsupported" xml:space="preserve"><value>This file type cannot be opened yet: {0}</value></data>
+  <data name="State.OpenFailed" xml:space="preserve"><value>The file could not be opened: {0}</value></data>
+  <data name="State.Recovered" xml:space="preserve"><value>A recording from the last session was recovered into the history</value></data>
+  <data name="State.SettingsReset" xml:space="preserve"><value>The settings file was damaged; a backup was kept and defaults are used</value></data>
+  <data name="Preview.Title" xml:space="preserve"><value>Preview before the first playback</value></data>
+  <data name="Preview.Intro" xml:space="preserve"><value>This macro came from a file. Check every action before playing it.</value></data>
+  <data name="Preview.Summary" xml:space="preserve"><value>{0} key presses, {1} clicks, {2} moves, {3} window-switching keys (Win, Alt+Tab, Alt+F4), {4} unknown actions, length {5} s</value></data>
+  <data name="Preview.Critical" xml:space="preserve"><value>It contains actions this version does not understand, so it cannot be played.</value></data>
+  <data name="Preview.Play" xml:space="preserve"><value>Play</value></data>
+  <data name="Diag.Title" xml:space="preserve"><value>ReTasked - Diagnostics</value></data>
+  <data name="Diag.Refresh" xml:space="preserve"><value>Refresh</value></data>
+  <data name="Diag.Timer" xml:space="preserve"><value>Timer test (9 s)</value></data>
+  <data name="Diag.Input" xml:space="preserve"><value>Input test</value></data>
+  <data name="Diag.Tester" xml:space="preserve"><value>Input Tester</value></data>
+  <data name="Diag.Copy" xml:space="preserve"><value>Copy report</value></data>
+  <data name="Diag.Busy" xml:space="preserve"><value>Measuring... the windows are minimised, then hidden, for 3 s each</value></data>
+  <data name="Tester.Title" xml:space="preserve"><value>ReTasked - Input Tester</value></data>
+  <data name="Tester.Intro" xml:space="preserve"><value>What Windows delivers to ReTasked right now (shown only, never saved).</value></data>
+  <data name="Tester.Clear" xml:space="preserve"><value>Clear</value></data>
+  <data name="Tray.Recording" xml:space="preserve"><value>ReTasked - RECORDING</value></data>
 </root>

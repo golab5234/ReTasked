@@ -41,6 +41,14 @@ public sealed unsafe class NotifyIcon(nint ownerHwnd, uint id, uint callbackMess
         return Add(_icon, _tip);
     }
 
+    /// <summary>Changes the tooltip (the recording indicator in the notification area).</summary>
+    public bool SetTip(string tip)
+    {
+        _tip = tip ?? string.Empty;
+        var data = Data(Shell32.NifTip | Shell32.NifShowTip);
+        return Visible && Shell32.Shell_NotifyIconW(Shell32.NimModify, in data);
+    }
+
     /// <summary>The documented way to make a notification-area menu close on an outside click.</summary>
     public void BringOwnerToForeground() => User32.SetForegroundWindow(ownerHwnd);
 

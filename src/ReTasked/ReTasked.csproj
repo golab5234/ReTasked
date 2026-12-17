@@ -16,5 +16,7 @@
   <ItemGroup>
     <ProjectReference Include="..\ReTasked.Core\ReTasked.Core.csproj" />
     <ProjectReference Include="..\ReTasked.Platform\ReTasked.Platform.csproj" />
+    <!-- The elevated input helper ships next to ReTasked.exe. -->
+    <ProjectReference Include="..\ReTasked.InputHelper\ReTasked.InputHelper.csproj" />
   </ItemGroup>
 </Project>
