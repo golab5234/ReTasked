@@ -91,13 +91,46 @@ public enum HotkeyCommand
     Record,
     Play,
     EmergencyStop,
+
+    // Bar commands: RegisterHotKey only, never safety-critical, ignored while a macro plays.
+    Open,
+    Save,
+    Loop,
+    Speed,
+    Settings,
+    Editor,
+    Advanced,
+    KeyboardMode,
+    MoveBar,
 }
 
 /// <summary>The hotkey configuration. Defaults: record F10, play F9, emergency stop F12 (never F8, never Win combinations).
 /// A disabled emergency-stop key (null) forces the corner failsafe on: at least one stop method is always active.</summary>
-public sealed record HotkeySettings(Hotkey? Record, Hotkey? Play, Hotkey? EmergencyStop, bool CornerFailsafe = true)
+/// <param name="Bar">Global hotkeys of the bar commands (every bar command has one); chords with modifiers, so the bare keys stay recordable.</param>
+public sealed record HotkeySettings(Hotkey? Record, Hotkey? Play, Hotkey? EmergencyStop, bool CornerFailsafe = true, IReadOnlyList<(HotkeyCommand Command, Hotkey Key)>? Bar = null)
 {
-    public static HotkeySettings Default { get; } = new(new Hotkey(Hotkey.VkF10), new Hotkey(Hotkey.VkF9), new Hotkey(Hotkey.VkF12));
+    private const HotkeyModifiers CtrlShift = HotkeyModifiers.Control | HotkeyModifiers.Shift;
+
+    /// <summary>Ctrl+Shift+F1..F7, F9, F10: F-keys type no characters (Ctrl+Alt letters are AltGr letters on Polish layouts), no F8.</summary>
+    public static IReadOnlyList<(HotkeyCommand Command, Hotkey Key)> DefaultBar { get; } =
+    [
+        (HotkeyCommand.Open, new Hotkey(0x70, CtrlShift)),
+        (HotkeyCommand.Save, new Hotkey(0x71, CtrlShift)),
+        (HotkeyCommand.Loop, new Hotkey(0x72, CtrlShift)),
+        (HotkeyCommand.Speed, new Hotkey(0x73, CtrlShift)),
+        (HotkeyCommand.Settings, new Hotkey(0x74, CtrlShift)),
+        (HotkeyCommand.Editor, new Hotkey(0x75, CtrlShift)),
+        (HotkeyCommand.Advanced, new Hotkey(0x76, CtrlShift)),
+        (HotkeyCommand.KeyboardMode, new Hotkey(Hotkey.VkF9, CtrlShift)),
+        (HotkeyCommand.MoveBar, new Hotkey(Hotkey.VkF10, CtrlShift)),
+    ];
+
+    public static HotkeySettings Default { get; } = new(new Hotkey(Hotkey.VkF10), new Hotkey(Hotkey.VkF9), new Hotkey(Hotkey.VkF12), Bar: DefaultBar);
+
+    public Hotkey? KeyOf(HotkeyCommand command) => Assigned().Where(a => a.Command == command).Select(a => (Hotkey?)a.Key).FirstOrDefault();
+
+    /// <summary>The bar chords, for the recording filter.</summary>
+    public IReadOnlySet<Hotkey> Chords => (Bar ?? []).Select(b => b.Key).ToHashSet();
 
     public bool EffectiveCornerFailsafe => CornerFailsafe || EmergencyStop is null;
 
@@ -117,9 +150,15 @@ public sealed record HotkeySettings(Hotkey? Record, Hotkey? Play, Hotkey? Emerge
         {
             yield return (HotkeyCommand.EmergencyStop, s);
         }
+
+        foreach (var b in Bar ?? [])
+        {
+            yield return b;
+        }
     }
 
-    public IReadOnlySet<int> Vks => Assigned().Select(a => a.Key.Vk).ToHashSet();
+    /// <summary>Virtual keys of record, play and stop: never recorded and never replayed in any combination.</summary>
+    public IReadOnlySet<int> Vks => Assigned().Where(a => a.Command <= HotkeyCommand.EmergencyStop).Select(a => a.Key.Vk).ToHashSet();
 }
 
 /// <summary>Validation of hotkeys and hints about who probably uses a shortcut.</summary>

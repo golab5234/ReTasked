@@ -13,9 +13,9 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="App.Title" xml:space="preserve"><value>ReTasked</value></data>
-  <data name="Bar.Record" xml:space="preserve"><value>Nagrywaj (F10)</value></data>
-  <data name="Bar.Play" xml:space="preserve"><value>Odtwórz (F9)</value></data>
-  <data name="Bar.Stop" xml:space="preserve"><value>Zatrzymaj (F12)</value></data>
+  <data name="Bar.Record" xml:space="preserve"><value>Nagrywaj</value></data>
+  <data name="Bar.Play" xml:space="preserve"><value>Odtwórz</value></data>
+  <data name="Bar.Stop" xml:space="preserve"><value>Zatrzymaj</value></data>
   <data name="Bar.Unavailable" xml:space="preserve"><value>Jeszcze niedostępne w tej wersji</value></data>
   <data name="State.Ready" xml:space="preserve"><value>Gotowy</value></data>
   <data name="Tray.Tooltip" xml:space="preserve"><value>ReTasked - gotowy</value></data>
@@ -40,7 +40,7 @@
   <data name="Pause.StickyKeys" xml:space="preserve"><value>otwarte jest okno Klawiszy trwałych</value></data>
   <data name="Warn.Hotkey" xml:space="preserve"><value>Nie udało się zarejestrować {0} jako skrótu systemowego (prawdopodobnie używa go {1}); hook klawiatury nadal go obsługuje.</value></data>
   <data name="Warn.UnknownUser" xml:space="preserve"><value>inny program</value></data>
-  <data name="Bar.Save" xml:space="preserve"><value>Zapisz (Ctrl+S)</value></data>
+  <data name="Bar.Save" xml:space="preserve"><value>Zapisz</value></data>
   <data name="Bar.ClicksOnly" xml:space="preserve"><value>Tylko kliknięcia</value></data>
   <data name="Bar.Diagnostics" xml:space="preserve"><value>Diagnostyka</value></data>
   <data name="Common.Close" xml:space="preserve"><value>Zamknij</value></data>
@@ -106,4 +106,77 @@ Wybrać teraz inny folder?</value></data>
   <data name="Tester.Intro" xml:space="preserve"><value>Co Windows teraz dostarcza do ReTasked (tylko wyświetlane, nigdy zapisywane).</value></data>
   <data name="Tester.Clear" xml:space="preserve"><value>Wyczyść</value></data>
   <data name="Tray.Recording" xml:space="preserve"><value>ReTasked - NAGRYWANIE</value></data>
+  <data name="Bar.Name" xml:space="preserve"><value>Pasek ReTasked</value></data>
+  <data name="Bar.Grip" xml:space="preserve"><value>Przeciągnij, aby przesunąć pasek</value></data>
+  <data name="Bar.Open" xml:space="preserve"><value>Otwórz</value></data>
+  <data name="Bar.Loop" xml:space="preserve"><value>Pętla</value></data>
+  <data name="Bar.LoopBadge" xml:space="preserve"><value>∞</value></data>
+  <data name="Bar.LoopOn" xml:space="preserve"><value>do zatrzymania</value></data>
+  <data name="Bar.LoopOff" xml:space="preserve"><value>wyłączona</value></data>
+  <data name="Bar.Speed" xml:space="preserve"><value>Prędkość</value></data>
+  <data name="Bar.Settings" xml:space="preserve"><value>Ustawienia</value></data>
+  <data name="Bar.Editor" xml:space="preserve"><value>Przełącz na edytor</value></data>
+  <data name="Bar.Advanced" xml:space="preserve"><value>Zaawansowane</value></data>
+  <data name="Bar.Expanded" xml:space="preserve"><value>rozwinięte</value></data>
+  <data name="Bar.Collapsed" xml:space="preserve"><value>zwinięte</value></data>
+  <data name="Bar.Dim" xml:space="preserve"><value>Przyciemniaj pasek w bezczynności</value></data>
+  <data name="Bar.HideAtEdge" xml:space="preserve"><value>Chowaj pasek przy krawędzi ekranu</value></data>
+  <data name="Bar.KeyboardMode" xml:space="preserve"><value>Tryb klawiatury paska</value></data>
+  <data name="Bar.KeyboardOn" xml:space="preserve"><value>Tryb klawiatury paska włączony: Tab przechodzi między przyciskami, Esc go kończy</value></data>
+  <data name="Bar.KeyboardOff" xml:space="preserve"><value>Tryb klawiatury paska wyłączony</value></data>
+  <data name="Bar.MoveTo" xml:space="preserve"><value>Przenieś pasek</value></data>
+  <data name="Bar.MoveNext" xml:space="preserve"><value>Następne miejsce</value></data>
+  <data name="Bar.Spot.TopLeft" xml:space="preserve"><value>U góry po lewej</value></data>
+  <data name="Bar.Spot.TopCenter" xml:space="preserve"><value>U góry na środku</value></data>
+  <data name="Bar.Spot.TopRight" xml:space="preserve"><value>U góry po prawej</value></data>
+  <data name="Bar.Spot.BottomLeft" xml:space="preserve"><value>Na dole po lewej</value></data>
+  <data name="Bar.Spot.BottomCenter" xml:space="preserve"><value>Na dole na środku</value></data>
+  <data name="Bar.Spot.BottomRight" xml:space="preserve"><value>Na dole po prawej</value></data>
+  <data name="Bar.ImportRec" xml:space="preserve"><value>Importuj plik .rec z TinyTask...</value></data>
+  <data name="Bar.Exit" xml:space="preserve"><value>Zakończ</value></data>
+  <data name="Adv.Loops" xml:space="preserve"><value>Powtórz</value></data>
+  <data name="Adv.LoopsHint" xml:space="preserve"><value>razy (przycisk Pętla powtarza do zatrzymania)</value></data>
+  <data name="Adv.Speed" xml:space="preserve"><value>Prędkość</value></data>
+  <data name="Adv.Random" xml:space="preserve"><value>Losowość</value></data>
+  <data name="Adv.RandomOn" xml:space="preserve"><value>Zmieniaj czas akcji</value></data>
+  <data name="Adv.RandomMs" xml:space="preserve"><value>ms w każdą stronę</value></data>
+  <data name="Adv.MouseMode" xml:space="preserve"><value>Tryb myszy przy nagrywaniu</value></data>
+  <data name="Adv.Mouse.Auto" xml:space="preserve"><value>Automatyczny</value></data>
+  <data name="Adv.Mouse.Desktop" xml:space="preserve"><value>Pulpit (pozycje)</value></data>
+  <data name="Adv.Mouse.Game" xml:space="preserve"><value>Gra (surowy ruch)</value></data>
+  <data name="Adv.Target" xml:space="preserve"><value>Okno docelowe</value></data>
+  <data name="Adv.Target.Front" xml:space="preserve"><value>Okno na wierzchu w chwili startu</value></data>
+  <data name="Adv.Recent" xml:space="preserve"><value>Ostatnie makra</value></data>
+  <data name="Adv.Clicker" xml:space="preserve"><value>Autoklikacz</value></data>
+  <data name="Adv.Clicker.Where" xml:space="preserve"><value>Gdzie klikać</value></data>
+  <data name="Adv.Clicker.AtCursor" xml:space="preserve"><value>Pod kursorem</value></data>
+  <data name="Adv.Clicker.Fixed" xml:space="preserve"><value>W stałym punkcie</value></data>
+  <data name="Adv.Clicker.Pick" xml:space="preserve"><value>Wskaż punkt (3 s)</value></data>
+  <data name="Adv.Clicker.Button" xml:space="preserve"><value>Przycisk myszy</value></data>
+  <data name="Adv.Clicker.Left" xml:space="preserve"><value>Lewy</value></data>
+  <data name="Adv.Clicker.Right" xml:space="preserve"><value>Prawy</value></data>
+  <data name="Adv.Clicker.Middle" xml:space="preserve"><value>Środkowy</value></data>
+  <data name="Adv.Clicker.Kind" xml:space="preserve"><value>Rodzaj kliknięcia</value></data>
+  <data name="Adv.Clicker.Single" xml:space="preserve"><value>Pojedyncze</value></data>
+  <data name="Adv.Clicker.Double" xml:space="preserve"><value>Podwójne</value></data>
+  <data name="Adv.Clicker.Triple" xml:space="preserve"><value>Potrójne</value></data>
+  <data name="Adv.Clicker.Every" xml:space="preserve"><value>co ms</value></data>
+  <data name="Adv.Clicker.Times" xml:space="preserve"><value>razy (0 = do zatrzymania)</value></data>
+  <data name="Adv.Clicker.Start" xml:space="preserve"><value>Start</value></data>
+  <data name="Adv.Clicker.Picking" xml:space="preserve"><value>Ustaw kursor w punkcie: zostanie pobrany za 3 sekundy</value></data>
+  <data name="Adv.Clicker.Picked" xml:space="preserve"><value>Pobrano punkt: {0}</value></data>
+  <data name="State.TargetGone" xml:space="preserve"><value>Okno docelowe już nie istnieje: wybierz inne</value></data>
+  <data name="State.BadNumber" xml:space="preserve"><value>Wpisz liczby całkowite z dozwolonego zakresu</value></data>
+  <data name="State.Imported" xml:space="preserve"><value>Zaimportowano {0}: Odtwórz najpierw pokaże podgląd</value></data>
+  <data name="Open.Filter" xml:space="preserve"><value>Makra (*.retask;*.rec)|*.retask;*.rec|Wszystkie pliki (*.*)|*.*</value></data>
+  <data name="Open.FilterRec" xml:space="preserve"><value>Nagrania TinyTask (*.rec)|*.rec</value></data>
+  <data name="Editor.Title" xml:space="preserve"><value>ReTasked - akcje makra (tylko do odczytu)</value></data>
+  <data name="RecImport.Title" xml:space="preserve"><value>Import nagrania z TinyTask</value></data>
+  <data name="RecImport.Intro" xml:space="preserve"><value>TinyTask zapisuje pozycje w logicznych pikselach ekranu, na którym nagrywał. Podaj rozdzielczość i skalowanie Windows tamtego ekranu, aby kliknięcia trafiły w te same miejsca.</value></data>
+  <data name="RecImport.Resolution" xml:space="preserve"><value>Rozdzielczość (piksele)</value></data>
+  <data name="RecImport.Width" xml:space="preserve"><value>Szerokość</value></data>
+  <data name="RecImport.Height" xml:space="preserve"><value>Wysokość</value></data>
+  <data name="RecImport.Scale" xml:space="preserve"><value>Skalowanie Windows</value></data>
+  <data name="RecImport.Suggested" xml:space="preserve"><value>Sugerowane na podstawie pozycji w pliku: {0} %</value></data>
+  <data name="RecImport.Import" xml:space="preserve"><value>Importuj</value></data>
 </root>

@@ -20,6 +20,7 @@ public sealed class SmokeRunner(string folder)
     private bool _trayCreated;
     private bool _hooksInstalled;
     private bool _windowShown;
+    private bool _barStyles;
     private string? _screenshot;
     private string? _diagnosticsShot;
     private bool _diagnosticsRedacted;
@@ -60,6 +61,14 @@ public sealed class SmokeRunner(string folder)
                 if (!_windowShown)
                 {
                     Error("the main window is not visible");
+                }
+
+                // The compact bar: never activated, no taskbar button, excluded from capture.
+                var ex = Platform.Shell.BarNative.ExStyle(window.Handle);
+                _barStyles = (ex & 0x8000000) != 0 && (ex & 0x80) != 0 && Platform.Shell.BarNative.DisplayAffinity(window.Handle) == 0x11;
+                if (!_barStyles)
+                {
+                    Error("the bar lacks WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW or WDA_EXCLUDEFROMCAPTURE");
                 }
 
                 Directory.CreateDirectory(Folder);
@@ -130,6 +139,7 @@ public sealed class SmokeRunner(string folder)
             ["ok"] = ok,
             ["version"] = typeof(SmokeRunner).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "unknown",
             ["mainWindowShown"] = _windowShown,
+            ["barNoActivateToolExcluded"] = _barStyles,
             ["trayCreated"] = _trayCreated,
             ["hooksInstalled"] = _hooksInstalled,
             ["screenshot"] = _screenshot,

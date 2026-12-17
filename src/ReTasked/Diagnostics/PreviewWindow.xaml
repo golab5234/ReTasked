@@ -8,7 +8,7 @@
         WindowStartupLocation="CenterOwner"
         Background="{DynamicResource Brush.Surface.Base}">
     <DockPanel Margin="{StaticResource Padding.Bar}">
-        <TextBlock DockPanel.Dock="Top" Style="{StaticResource Text.Body}" TextWrapping="Wrap" Text="{l:Tr Preview.Intro}" />
+        <TextBlock x:Name="IntroText" DockPanel.Dock="Top" Style="{StaticResource Text.Body}" TextWrapping="Wrap" Text="{l:Tr Preview.Intro}" />
         <TextBlock x:Name="SummaryText" DockPanel.Dock="Top" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="{StaticResource Gap.S}" AutomationProperties.AutomationId="PreviewSummary" />
         <TextBlock x:Name="CriticalText" DockPanel.Dock="Top" Style="{StaticResource Text.Body}" TextWrapping="Wrap" Foreground="{DynamicResource Brush.State.Recording}" Visibility="Collapsed" Text="{l:Tr Preview.Critical}" />
         <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right">

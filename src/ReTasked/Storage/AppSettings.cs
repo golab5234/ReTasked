@@ -16,6 +16,25 @@ public sealed class AppSettings
     /// <summary>Record clicks only: no keys, no mouse movement (privacy mode).</summary>
     public bool ClicksOnly { get; set; }
 
+    /// <summary>OLED protection of the bar (both on by default).</summary>
+    public bool BarDim { get; set; } = true;
+
+    public bool BarHideAtEdge { get; set; } = true;
+
+    /// <summary>Bar position (physical pixels) per monitor layout key.</summary>
+    public Dictionary<string, (int X, int Y)> BarPositions { get; } = new(StringComparer.Ordinal);
+
+    public int Loops { get; set; } = 1;
+
+    public bool LoopForever { get; set; }
+
+    public int SpeedPermille { get; set; } = 1000;
+
+    /// <summary>Timing randomness: off by default.</summary>
+    public bool RandomOn { get; set; }
+
+    public int RandomMs { get; set; } = 20;
+
     public bool RecoveredFromCorruption { get; private set; }
 
     public static AppSettings Load(string path)
@@ -32,6 +51,23 @@ public sealed class AppSettings
             s._raw = node;
             s.FirstRecordingWarningShown = node["firstRecordingWarningShown"]?.GetValue<bool>() ?? false;
             s.ClicksOnly = node["clicksOnly"]?.GetValue<bool>() ?? false;
+            s.BarDim = node["barDim"]?.GetValue<bool>() ?? true;
+            s.BarHideAtEdge = node["barHideAtEdge"]?.GetValue<bool>() ?? true;
+            s.Loops = Math.Max(1, node["loops"]?.GetValue<int>() ?? 1);
+            s.LoopForever = node["loopForever"]?.GetValue<bool>() ?? false;
+            s.SpeedPermille = Math.Clamp(node["speedPermille"]?.GetValue<int>() ?? 1000, 100, 10_000);
+            s.RandomOn = node["randomOn"]?.GetValue<bool>() ?? false;
+            s.RandomMs = Math.Clamp(node["randomMs"]?.GetValue<int>() ?? 20, 1, 1000);
+            if (node["barPositions"] is JsonObject positions)
+            {
+                foreach (var (key, value) in positions)
+                {
+                    if (value is JsonArray { Count: 2 } xy && xy[0] is JsonValue vx && xy[1] is JsonValue vy && vx.TryGetValue<int>(out var x) && vy.TryGetValue<int>(out var y))
+                    {
+                        s.BarPositions[key] = (x, y);
+                    }
+                }
+            }
         }
         catch (Exception e) when (e is JsonException or InvalidOperationException or FormatException or IOException or UnauthorizedAccessException)
         {
@@ -55,6 +91,20 @@ public sealed class AppSettings
         _raw["schemaVersion"] = SchemaVersion;
         _raw["firstRecordingWarningShown"] = FirstRecordingWarningShown;
         _raw["clicksOnly"] = ClicksOnly;
+        _raw["barDim"] = BarDim;
+        _raw["barHideAtEdge"] = BarHideAtEdge;
+        _raw["loops"] = Loops;
+        _raw["loopForever"] = LoopForever;
+        _raw["speedPermille"] = SpeedPermille;
+        _raw["randomOn"] = RandomOn;
+        _raw["randomMs"] = RandomMs;
+        var positions = new JsonObject();
+        foreach (var (key, (x, y)) in BarPositions)
+        {
+            positions[key] = new JsonArray(x, y);
+        }
+
+        _raw["barPositions"] = positions;
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         var tmp = path + ".tmp";
         File.WriteAllText(tmp, _raw.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));

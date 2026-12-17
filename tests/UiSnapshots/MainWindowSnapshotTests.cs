@@ -32,6 +32,25 @@ public class MainWindowSnapshotTests
         window.Close();
     }
 
+    /// <summary>The bar with the Advanced panel open, at 100/150/250 % in every theme, for the ui-review skill.</summary>
+    [WpfTheory]
+    [InlineData(AppTheme.Dark)]
+    [InlineData(AppTheme.Light)]
+    [InlineData(AppTheme.HighContrast)]
+    public void M1_020_Bar_renders_at_each_scale_and_theme(AppTheme theme)
+    {
+        var window = new MainWindow(ThemeResources.Create(theme));
+        window.ShowAdvancedForSnapshot();
+        foreach (var scale in new[] { 1.0, 1.5, 2.5 })
+        {
+            var bitmap = Snapshot.Render(window.SnapshotRoot, scale, scale);
+            var path = Path.Combine(Repo.Artifacts("ui"), "bar-" + theme.ToString().ToLowerInvariant() + "-" + (int)(scale * 100) + ".png");
+            Snapshot.SavePng(bitmap, path);
+            Assert.True(Pixels(bitmap).Distinct().Count() >= 3, "the PNG is blank");
+        }
+
+        window.Close();
+    }
     [Fact]
     public void M1_041_No_resource_key_is_missing()
     {

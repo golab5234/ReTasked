@@ -13,9 +13,9 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="App.Title" xml:space="preserve"><value>ReTasked</value></data>
-  <data name="Bar.Record" xml:space="preserve"><value>Record (F10)</value></data>
-  <data name="Bar.Play" xml:space="preserve"><value>Play (F9)</value></data>
-  <data name="Bar.Stop" xml:space="preserve"><value>Stop (F12)</value></data>
+  <data name="Bar.Record" xml:space="preserve"><value>Record</value></data>
+  <data name="Bar.Play" xml:space="preserve"><value>Play</value></data>
+  <data name="Bar.Stop" xml:space="preserve"><value>Stop</value></data>
   <data name="Bar.Unavailable" xml:space="preserve"><value>Not available in this build yet</value></data>
   <data name="State.Ready" xml:space="preserve"><value>Ready</value></data>
   <data name="Tray.Tooltip" xml:space="preserve"><value>ReTasked - ready</value></data>
@@ -40,7 +40,7 @@
   <data name="Pause.StickyKeys" xml:space="preserve"><value>the Sticky Keys dialog is open</value></data>
   <data name="Warn.Hotkey" xml:space="preserve"><value>{0} could not be registered as a system hotkey (probably used by {1}); the keyboard hook still handles it.</value></data>
   <data name="Warn.UnknownUser" xml:space="preserve"><value>another program</value></data>
-  <data name="Bar.Save" xml:space="preserve"><value>Save (Ctrl+S)</value></data>
+  <data name="Bar.Save" xml:space="preserve"><value>Save</value></data>
   <data name="Bar.ClicksOnly" xml:space="preserve"><value>Clicks only</value></data>
   <data name="Bar.Diagnostics" xml:space="preserve"><value>Diagnostics</value></data>
   <data name="Common.Close" xml:space="preserve"><value>Close</value></data>
@@ -106,4 +106,77 @@ Choose another folder now?</value></data>
   <data name="Tester.Intro" xml:space="preserve"><value>What Windows delivers to ReTasked right now (shown only, never saved).</value></data>
   <data name="Tester.Clear" xml:space="preserve"><value>Clear</value></data>
   <data name="Tray.Recording" xml:space="preserve"><value>ReTasked - RECORDING</value></data>
+  <data name="Bar.Name" xml:space="preserve"><value>ReTasked bar</value></data>
+  <data name="Bar.Grip" xml:space="preserve"><value>Drag to move the bar</value></data>
+  <data name="Bar.Open" xml:space="preserve"><value>Open</value></data>
+  <data name="Bar.Loop" xml:space="preserve"><value>Loop</value></data>
+  <data name="Bar.LoopBadge" xml:space="preserve"><value>∞</value></data>
+  <data name="Bar.LoopOn" xml:space="preserve"><value>until stopped</value></data>
+  <data name="Bar.LoopOff" xml:space="preserve"><value>off</value></data>
+  <data name="Bar.Speed" xml:space="preserve"><value>Speed</value></data>
+  <data name="Bar.Settings" xml:space="preserve"><value>Settings</value></data>
+  <data name="Bar.Editor" xml:space="preserve"><value>Switch to editor</value></data>
+  <data name="Bar.Advanced" xml:space="preserve"><value>Advanced</value></data>
+  <data name="Bar.Expanded" xml:space="preserve"><value>expanded</value></data>
+  <data name="Bar.Collapsed" xml:space="preserve"><value>collapsed</value></data>
+  <data name="Bar.Dim" xml:space="preserve"><value>Dim the bar when idle</value></data>
+  <data name="Bar.HideAtEdge" xml:space="preserve"><value>Hide the bar at the screen edge</value></data>
+  <data name="Bar.KeyboardMode" xml:space="preserve"><value>Bar keyboard mode</value></data>
+  <data name="Bar.KeyboardOn" xml:space="preserve"><value>Bar keyboard mode on: Tab moves between buttons, Esc ends it</value></data>
+  <data name="Bar.KeyboardOff" xml:space="preserve"><value>Bar keyboard mode off</value></data>
+  <data name="Bar.MoveTo" xml:space="preserve"><value>Move bar to</value></data>
+  <data name="Bar.MoveNext" xml:space="preserve"><value>Next position</value></data>
+  <data name="Bar.Spot.TopLeft" xml:space="preserve"><value>Top left</value></data>
+  <data name="Bar.Spot.TopCenter" xml:space="preserve"><value>Top centre</value></data>
+  <data name="Bar.Spot.TopRight" xml:space="preserve"><value>Top right</value></data>
+  <data name="Bar.Spot.BottomLeft" xml:space="preserve"><value>Bottom left</value></data>
+  <data name="Bar.Spot.BottomCenter" xml:space="preserve"><value>Bottom centre</value></data>
+  <data name="Bar.Spot.BottomRight" xml:space="preserve"><value>Bottom right</value></data>
+  <data name="Bar.ImportRec" xml:space="preserve"><value>Import a TinyTask .rec file...</value></data>
+  <data name="Bar.Exit" xml:space="preserve"><value>Exit</value></data>
+  <data name="Adv.Loops" xml:space="preserve"><value>Repeat</value></data>
+  <data name="Adv.LoopsHint" xml:space="preserve"><value>times (the Loop button repeats until stopped)</value></data>
+  <data name="Adv.Speed" xml:space="preserve"><value>Speed</value></data>
+  <data name="Adv.Random" xml:space="preserve"><value>Randomness</value></data>
+  <data name="Adv.RandomOn" xml:space="preserve"><value>Vary the timing</value></data>
+  <data name="Adv.RandomMs" xml:space="preserve"><value>ms either way</value></data>
+  <data name="Adv.MouseMode" xml:space="preserve"><value>Mouse mode for recording</value></data>
+  <data name="Adv.Mouse.Auto" xml:space="preserve"><value>Auto</value></data>
+  <data name="Adv.Mouse.Desktop" xml:space="preserve"><value>Desktop (positions)</value></data>
+  <data name="Adv.Mouse.Game" xml:space="preserve"><value>Game (raw movement)</value></data>
+  <data name="Adv.Target" xml:space="preserve"><value>Target window</value></data>
+  <data name="Adv.Target.Front" xml:space="preserve"><value>The window in front when playback starts</value></data>
+  <data name="Adv.Recent" xml:space="preserve"><value>Recent macros</value></data>
+  <data name="Adv.Clicker" xml:space="preserve"><value>Autoclicker</value></data>
+  <data name="Adv.Clicker.Where" xml:space="preserve"><value>Where to click</value></data>
+  <data name="Adv.Clicker.AtCursor" xml:space="preserve"><value>At the cursor</value></data>
+  <data name="Adv.Clicker.Fixed" xml:space="preserve"><value>At a fixed point</value></data>
+  <data name="Adv.Clicker.Pick" xml:space="preserve"><value>Pick a point (3 s)</value></data>
+  <data name="Adv.Clicker.Button" xml:space="preserve"><value>Mouse button</value></data>
+  <data name="Adv.Clicker.Left" xml:space="preserve"><value>Left</value></data>
+  <data name="Adv.Clicker.Right" xml:space="preserve"><value>Right</value></data>
+  <data name="Adv.Clicker.Middle" xml:space="preserve"><value>Middle</value></data>
+  <data name="Adv.Clicker.Kind" xml:space="preserve"><value>Click type</value></data>
+  <data name="Adv.Clicker.Single" xml:space="preserve"><value>Single</value></data>
+  <data name="Adv.Clicker.Double" xml:space="preserve"><value>Double</value></data>
+  <data name="Adv.Clicker.Triple" xml:space="preserve"><value>Triple</value></data>
+  <data name="Adv.Clicker.Every" xml:space="preserve"><value>every ms</value></data>
+  <data name="Adv.Clicker.Times" xml:space="preserve"><value>times (0 = until stopped)</value></data>
+  <data name="Adv.Clicker.Start" xml:space="preserve"><value>Start</value></data>
+  <data name="Adv.Clicker.Picking" xml:space="preserve"><value>Move the cursor to the point: it is taken in 3 seconds</value></data>
+  <data name="Adv.Clicker.Picked" xml:space="preserve"><value>Point taken: {0}</value></data>
+  <data name="State.TargetGone" xml:space="preserve"><value>The target window no longer exists: choose another one</value></data>
+  <data name="State.BadNumber" xml:space="preserve"><value>Enter whole numbers in the allowed range</value></data>
+  <data name="State.Imported" xml:space="preserve"><value>Imported {0}: Play shows the preview first</value></data>
+  <data name="Open.Filter" xml:space="preserve"><value>Macros (*.retask;*.rec)|*.retask;*.rec|All files (*.*)|*.*</value></data>
+  <data name="Open.FilterRec" xml:space="preserve"><value>TinyTask recordings (*.rec)|*.rec</value></data>
+  <data name="Editor.Title" xml:space="preserve"><value>ReTasked - actions of the macro (read only)</value></data>
+  <data name="RecImport.Title" xml:space="preserve"><value>Import a TinyTask recording</value></data>
+  <data name="RecImport.Intro" xml:space="preserve"><value>TinyTask saves positions in logical pixels of the screen it recorded on. Give that screen&apos;s resolution and Windows scaling so the clicks land in the same places.</value></data>
+  <data name="RecImport.Resolution" xml:space="preserve"><value>Resolution (pixels)</value></data>
+  <data name="RecImport.Width" xml:space="preserve"><value>Width</value></data>
+  <data name="RecImport.Height" xml:space="preserve"><value>Height</value></data>
+  <data name="RecImport.Scale" xml:space="preserve"><value>Windows scaling</value></data>
+  <data name="RecImport.Suggested" xml:space="preserve"><value>Suggested from the positions in the file: {0} %</value></data>
+  <data name="RecImport.Import" xml:space="preserve"><value>Import</value></data>
 </root>

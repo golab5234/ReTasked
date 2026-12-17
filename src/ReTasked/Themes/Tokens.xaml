@@ -76,6 +76,10 @@
     <sys:Double x:Key="Target.Min">24</sys:Double>
     <sys:Double x:Key="Bar.Button">32</sys:Double>
     <sys:Double x:Key="Bar.Height">40</sys:Double>
+    <!-- Idle bar: content opacity when dimmed (OLED), visible strip in DIP when hidden at an edge. -->
+    <sys:Double x:Key="Bar.DimOpacity">0.35</sys:Double>
+    <sys:Double x:Key="Bar.Peek">4</sys:Double>
+    <sys:Double x:Key="Field.Width">72</sys:Double>
     <sys:Double x:Key="Icon.S">16</sys:Double>
     <sys:Double x:Key="Icon.M">20</sys:Double>
     <sys:Double x:Key="Icon.L">24</sys:Double>

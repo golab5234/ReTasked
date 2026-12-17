@@ -15,8 +15,20 @@ public sealed class PlaybackOptions
     /// <summary>Time limit for the whole playback (default 8 h, on); 0 switches it off.</summary>
     public long MaxDurationUs { get; init; } = DefaultMaxDurationUs;
 
+    /// <summary>Randomness of the timing: every action moves by up to this many microseconds either way. 0 = off (the default).</summary>
+    public int JitterUs { get; init; }
+
+    /// <summary>Source of the timing randomness (null = a new unseeded generator when <see cref="JitterUs"/> is on).</summary>
+    public Random? JitterSource { get; init; }
+
     /// <summary>Virtual keys of the program's own hotkeys: never replayed, even from an imported recording.</summary>
     public IReadOnlySet<int> OwnHotkeyVks { get; init; } = new HashSet<int>();
+
+    public static long NextJitterUs(Random rng, int maxUs)
+    {
+        ArgumentNullException.ThrowIfNull(rng);
+        return maxUs <= 0 ? 0 : rng.NextInt64(-maxUs, maxUs + 1L);
+    }
 }
 
 public enum PlaybackOutcome
@@ -68,6 +80,7 @@ public sealed class PlaybackEngine(
     {
         var scheduler = new Scheduler(clock.Frequency, options.SpeedPermille);
         var iterations = 0;
+        var rng = options.JitterUs > 0 ? options.JitterSource ?? new Random() : null;
         try
         {
             keepAwake?.Acquire();
@@ -95,7 +108,8 @@ public sealed class PlaybackEngine(
                         return Result(PlaybackOutcome.Stopped);
                     }
 
-                    var due = scheduler.Due(iterationBase + actions[i].TimeUs);
+                    var jitter = rng is null ? 0 : (long)((Int128)PlaybackOptions.NextJitterUs(rng, options.JitterUs) * clock.Frequency / 1_000_000);
+                    var due = scheduler.Due(iterationBase + actions[i].TimeUs, jitter);
                     if (!waiter.WaitUntil(due) || CheckStop())
                     {
                         return Result(PlaybackOutcome.Stopped);

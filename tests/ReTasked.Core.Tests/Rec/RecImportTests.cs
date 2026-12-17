@@ -174,4 +174,16 @@ public class RecImportTests
 
         Assert.Equal(count, FromBytes(RecExporter.Export(m, 100)).Count);
     }
+
+    [Theory]
+    [InlineData(2560, 1440, 1000, 500, 125, 125)] // fits the current scaling: keep it
+    [InlineData(2560, 1440, 2500, 500, 125, 100)] // beyond 2048 logical px: only 100% fits
+    [InlineData(3840, 2160, 1800, 900, 175, 175)] // 2194 x 1234 logical at 175%: fits
+    [InlineData(3840, 2160, 3000, 900, 175, 125)] // beyond 2194 (175%) and 2560 (150%), inside 3072 (125%)
+    [InlineData(1920, 1080, 30000, 900, 100, 100)] // nothing fits: 100%
+    public void M1_011_Rec_import_suggests_a_scale_from_the_coordinate_range(int w, int h, int maxX, int maxY, int current, int expected)
+    {
+        var data = ToBytes([new RecRecord(0x200, 10, 10, 1), new RecRecord(0x201, (uint)maxX, (uint)maxY, 2), new RecRecord(0x100, 0x41, 0x1E, 3)]);
+        Assert.Equal(expected, RecImporter.SuggestScale(data, w, h, current));
+    }
 }

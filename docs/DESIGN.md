@@ -40,6 +40,9 @@ Keys are `Color.*` (Color) with a matching `Brush.*` (SolidColorBrush) of the sa
 | Target.Min | 24 (WCAG 2.5.8; nothing clickable is smaller) |
 | Bar.Button | 32 |
 | Bar.Height | 40 |
+| Bar.DimOpacity | 0.35 (content opacity of the idle bar) |
+| Bar.Peek | 4 (visible strip of a bar hidden at an edge) |
+| Field.Width | 72 (number fields) |
 | Icon.S / M / L | 16 / 20 / 24 |
 | Stroke.Width | 1 |
 
@@ -69,6 +72,9 @@ All animations are off when Windows "Animation effects" is off (`SPI_GETCLIENTAR
 - Snaps to work-area edges whatever side the taskbar is on; remembers its position per monitor layout and comes back to a visible screen when a monitor is unplugged.
 - Idle: dims after a few seconds and can hide at a screen edge, sliding out on mouse-over.
 - Excluded from screen capture, so it never appears in screenshots used for image matching.
+- Defaults: dims after 5 s, hides at a free outer edge after 10 s (never over the taskbar or towards a neighbouring monitor), drifts by up to 2 px once a minute while dimmed. The idle states are click-through; a 15 Hz cursor poll wakes the bar.
+- Global hotkeys of the bar commands: Ctrl+Shift+F1 Open, F2 Save, F3 Loop, F4 Speed, F5 Settings, F6 Editor, F7 Advanced, F9 bar keyboard mode, F10 move the bar to the next position. Ctrl+Shift with F-keys types no character on any layout (Ctrl+Alt letters are AltGr letters on Polish keyboards).
+- The Advanced panel turns bar keyboard mode on while it is open, so its fields can be typed into; Esc closes it.
 
 ## Icons
 Own vector icons (Fluent-style outline, 1 DIP stroke on a 16/20/24 grid), legible from 16x16 to 256x256. Segoe Fluent Icons are not used (they cannot be redistributed). App icon: a play triangle inside a circular loop arrow in Brand violet.

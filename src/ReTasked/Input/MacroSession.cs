@@ -12,6 +12,7 @@ using ReTasked.Platform.Elevation;
 using ReTasked.Platform.Monitors;
 using ReTasked.Platform.Privacy;
 using ReTasked.Platform.Safety;
+using ReTasked.Platform.Shell;
 using ReTasked.Platform.Timing;
 
 namespace ReTasked.Input;
@@ -64,7 +65,7 @@ public sealed class MacroSession : IDisposable
         _hooks = hooks;
         _draft = draft;
         _sink = new SendInputSink(_signature);
-        _filter = new HookEventFilter(_signature) { OwnHotkeyVks = OwnVks };
+        _filter = new HookEventFilter(_signature) { OwnHotkeyVks = OwnVks, OwnChords = _settings.Chords };
         _exitGuard = ExitGuard.Install(_held, _sink, _filter, _stop);
     }
 
@@ -80,6 +81,25 @@ public sealed class MacroSession : IDisposable
 
     /// <summary>Recording or keyboard-privacy mode: drop keys and moves.</summary>
     public bool ClicksOnly { get; set; }
+
+    /// <summary>Playback iterations; 0 = until stopped.</summary>
+    public int Loops { get; set; } = 1;
+
+    public int SpeedPermille { get; set; } = 1000;
+
+    /// <summary>Timing randomness in microseconds either way; 0 = off (the default).</summary>
+    public int JitterUs { get; set; }
+
+    /// <summary>Mouse mode of the next recording: null = Auto (Game when the cursor is hidden or confined).</summary>
+    public MouseRecordMode? RecordMouseMode { get; set; }
+
+    /// <summary>A window brought to the front when playback starts; 0 = the window in front at Play.</summary>
+    public nint TargetWindow { get; set; }
+
+    public HotkeySettings Hotkeys => _settings;
+
+    /// <summary>A bar command from its global hotkey (registrar thread); never raised while a macro plays.</summary>
+    public event Action<HotkeyCommand>? BarCommand;
 
     public bool FocusClassifierAvailable => _focus.Available;
 
@@ -264,7 +284,7 @@ public sealed class MacroSession : IDisposable
             {
                 var layout = Win32MonitorSource.Current();
                 var start = Stopwatch.GetTimestamp();
-                var recorder = new Recorder(Stopwatch.Frequency, start, layout, CursorProbe.AutoMode());
+                var recorder = new Recorder(Stopwatch.Frequency, start, layout, RecordMouseMode ?? CursorProbe.AutoMode());
                 _recorder = recorder;
                 _draftFailed = false;
                 _draft?.Reset();
@@ -281,7 +301,12 @@ public sealed class MacroSession : IDisposable
         }
     }
 
-    public void Play()
+    public void Play() => Play(null, null);
+
+    /// <summary>Plays a generated macro (the autoclicker) through the same engine and stop layers; the last recording is kept.</summary>
+    public void PlayGenerated(Macro macro, int loops) => Play(macro, loops);
+
+    private void Play(Macro? generated, int? loops)
     {
         lock (_gate)
         {
@@ -290,24 +315,31 @@ public sealed class MacroSession : IDisposable
                 return;
             }
 
-            if (LastMacro is not { Actions.Count: > 0 } macro)
+            if ((generated ?? LastMacro) is not { Actions.Count: > 0 } macro)
             {
                 Changed?.Invoke(Mode, "State.NothingToPlay", null);
                 return;
             }
 
-            if (!LastMacroTrusted)
+            if (generated is null && !LastMacroTrusted)
             {
                 PreviewRequired?.Invoke(macro);
                 return;
             }
 
             _stop.Reset();
+            if (TargetWindow != 0 && !WindowList.BringToFront(TargetWindow))
+            {
+                Changed?.Invoke(Mode, "State.TargetGone", null);
+                return;
+            }
+
             _session.TargetWindow = KeyState.ForegroundWindow();
             var layout = Win32MonitorSource.Current();
             _poller.Monitors = layout.Monitors.Select(m => m.Bounds).ToList();
             SetMode(SessionMode.Playing, "State.Playing");
-            _player = new Thread(() => RunPlayback(macro, layout)) { IsBackground = true, Name = "ReTasked playback", Priority = ThreadPriority.Highest };
+            var options = new PlaybackOptions { OwnHotkeyVks = OwnVks, Loops = loops ?? Loops, SpeedPermille = SpeedPermille, JitterUs = JitterUs };
+            _player = new Thread(() => RunPlayback(macro, layout, options)) { IsBackground = true, Name = "ReTasked playback", Priority = ThreadPriority.Highest };
             _player.Start();
         }
     }
@@ -358,7 +390,7 @@ public sealed class MacroSession : IDisposable
         RecordingFinished?.Invoke(macro);
     }
 
-    private void RunPlayback(Macro macro, MonitorLayout layout)
+    private void RunPlayback(Macro macro, MonitorLayout layout, PlaybackOptions options)
     {
         var warnings = PowerThrottling.Check();
         PowerThrottling.OptOut();
@@ -385,7 +417,7 @@ public sealed class MacroSession : IDisposable
                     return AbsoluteMapper.ToSendInput(p.X, p.Y, vd);
                 },
                 ActionTranslator.IsGameMode(macro.Actions));
-            result = engine.Run(macro.Actions, translator, new PlaybackOptions { OwnHotkeyVks = OwnVks });
+            result = engine.Run(macro.Actions, translator, options);
         }
 
         _poller.Disarm();
@@ -447,11 +479,11 @@ public sealed class MacroSession : IDisposable
             {
                 Stop("Emergency stop key");
             }
-            else if (_settings.Record is { } rec && r.Vk == rec.Vk)
+            else if (_settings.Record is { } rec && r.Vk == rec.Vk && _filter.PhysicalModifiers() == rec.Modifiers)
             {
                 Command(HotkeyCommand.Record);
             }
-            else if (_settings.Play is { } play && r.Vk == play.Vk)
+            else if (_settings.Play is { } play && r.Vk == play.Vk && _filter.PhysicalModifiers() == play.Modifiers)
             {
                 Command(HotkeyCommand.Play);
             }
@@ -484,6 +516,16 @@ public sealed class MacroSession : IDisposable
     /// <summary>The hook and RegisterHotKey both report a press; the second report within 300 ms is the same press.</summary>
     private void Command(HotkeyCommand command)
     {
+        if (command > HotkeyCommand.EmergencyStop)
+        {
+            if (Mode is not (SessionMode.Playing or SessionMode.Paused))
+            {
+                BarCommand?.Invoke(command);
+            }
+
+            return;
+        }
+
         var now = Environment.TickCount64;
         var i = (int)command;
         if (now - Interlocked.Read(ref _lastCommand[i]) < DebounceMs)

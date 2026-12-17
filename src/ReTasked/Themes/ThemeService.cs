@@ -7,6 +7,9 @@ public enum AppTheme
 {
     Dark,
     Light,
+
+    /// <summary>Windows high contrast: every colour comes from the system palette (SystemColors).</summary>
+    HighContrast,
 }
 
 /// <summary>Switches the theme without a restart: copies Dark.* or Light.* from Tokens.xaml into the active Color.* and Brush.* keys
@@ -24,6 +27,27 @@ public static class ThemeService
     public static void Apply(ResourceDictionary resources, AppTheme theme)
     {
         ArgumentNullException.ThrowIfNull(resources);
+        if (theme == AppTheme.HighContrast)
+        {
+            // State colours collapse to the text colour: the state is still told apart by its icon and text (never colour alone).
+            var text = SystemColors.WindowTextColor;
+            Set(resources, "Surface.Base", SystemColors.WindowColor);
+            Set(resources, "Surface.Raised", SystemColors.WindowColor);
+            Set(resources, "Surface.Overlay", SystemColors.HighlightColor);
+            Set(resources, "Stroke.Subtle", text);
+            Set(resources, "Text.Primary", text);
+            Set(resources, "Text.Secondary", text);
+            Set(resources, "Text.Disabled", SystemColors.GrayTextColor);
+            foreach (var state in new[] { "State.Recording", "State.Playing", "State.Paused", "State.Idle" })
+            {
+                Set(resources, state, text);
+            }
+
+            Set(resources, "Accent", SystemColors.HighlightColor);
+            Current = theme;
+            return;
+        }
+
         var prefix = theme == AppTheme.Dark ? "Dark." : "Light.";
         foreach (var key in ThemedKeys)
         {

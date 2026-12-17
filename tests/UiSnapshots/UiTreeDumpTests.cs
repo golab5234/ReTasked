@@ -21,21 +21,22 @@ public class UiTreeDumpTests
         try
         {
             using var automation = new UIA3Automation();
-            var window = app.GetMainWindow(automation, TimeSpan.FromSeconds(15));
+            var window = FindBar(app, automation);
             Assert.NotNull(window);
 
             var dump = new StringBuilder();
             Dump(window, 0, dump);
             File.WriteAllText(Path.Combine(Repo.Artifacts("ui"), "main-window-tree.txt"), dump.ToString());
 
-            foreach (var id in new[] { "RecordButton", "PlayButton", "StopButton", "StateIndicator" })
+            foreach (var id in new[] { "OpenButton", "SaveButton", "RecordButton", "PlayButton", "LoopButton", "SpeedButton", "SettingsButton", "EditorButton", "AdvancedButton", "StateIndicator" })
             {
                 var element = window.FindFirstDescendant(cf => cf.ByAutomationId(id));
                 Assert.True(element is not null, id + " not found");
                 Assert.False(string.IsNullOrWhiteSpace(element.Name), id + " has no accessible name");
             }
 
-            app.Close();
+            // The no-activate tool window has no WindowPattern and no MainWindowHandle: close it like Alt+F4 does.
+            ReTasked.Platform.Shell.BarNative.PostClose(window.Properties.NativeWindowHandle.Value);
             Assert.True(WaitForExit(app), "the app did not exit after its window was closed");
         }
         finally
@@ -47,6 +48,23 @@ public class UiTreeDumpTests
         }
     }
 
+    /// <summary>The bar is a tool window (no taskbar button), which Process.MainWindowHandle does not report: found by process and id.</summary>
+    private static Window? FindBar(Application app, UIA3Automation automation)
+    {
+        var sw = Stopwatch.StartNew();
+        while (sw.Elapsed < TimeSpan.FromSeconds(15))
+        {
+            var found = automation.GetDesktop().FindFirstChild(cf => cf.ByProcessId(app.ProcessId).And(cf.ByAutomationId("MainWindow")));
+            if (found is not null)
+            {
+                return found.AsWindow();
+            }
+
+            Thread.Sleep(200);
+        }
+
+        return null;
+    }
     private static bool WaitForExit(Application app)
     {
         var sw = Stopwatch.StartNew();

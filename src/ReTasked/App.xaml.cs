@@ -30,6 +30,7 @@ public partial class App : Application
     private AppPaths _paths = AppPaths.Current();
     private AppSettings _settings = new();
     private RecordingKeeper? _keeper;
+    private RecordingHistory? _history;
     private DiagnosticsWindow? _diagnostics;
     private bool _helperStarting;
 
@@ -92,16 +93,18 @@ public partial class App : Application
 
     private void Start(string[] files, (int Seconds, string State, string File)? timing)
     {
-        ThemeService.Apply(Resources, AppTheme.Dark);
+        ThemeService.Apply(Resources, SystemParameters.HighContrast ? AppTheme.HighContrast : AppTheme.Dark);
         _settings = AppSettings.Load(_paths.Settings);
         var draft = new DraftStore(_paths.Drafts);
-        _keeper = new RecordingKeeper(new WpfSaveDialogs(() => MainWindow, _paths.MacrosRoot), new MacroSaver(_paths.Emergency), new RecordingHistory(_paths.History), draft, () => DateTime.Now);
+        _history = new RecordingHistory(_paths.History);
+        _keeper = new RecordingKeeper(new WpfSaveDialogs(() => MainWindow, _paths.MacrosRoot), new MacroSaver(_paths.Emergency), _history, draft, () => DateTime.Now);
 
         var window = new MainWindow();
         MainWindow = window;
         window.Closing += OnMainClosing;
         window.Closed += (_, _) => Shutdown();
         window.ClicksOnly = _settings.ClicksOnly;
+        window.Bind(_settings);
         window.Show();
 
         _tray = new TrayHost();
@@ -182,6 +185,13 @@ public partial class App : Application
             SaveSettings();
         };
         window.DiagnosticsRequested += (_, _) => ShowDiagnostics();
+        window.OpenRequested += (_, _) => AskOpen(Loc.Get("Open.Filter"));
+        window.ImportRecRequested += (_, _) => AskOpen(Loc.Get("Open.FilterRec"));
+        window.RecentRequested += (_, path) => OpenFile(path);
+        window.RecentSource = () => _history?.List() ?? [];
+        window.EditorRequested += (_, _) => ShowEditor();
+        window.ExitRequested += (_, _) => window.Close();
+        window.SettingsChanged += (_, _) => SaveSettings();
         window.StateShown += (mode, text) => _tray?.SetTooltip(mode == SessionMode.Recording ? Loc.Get("Tray.Recording") : "ReTasked - " + text);
     }
 
@@ -241,6 +251,12 @@ public partial class App : Application
         }
 
         var name = Path.GetFileName(path);
+        if (string.Equals(Path.GetExtension(path), ".rec", StringComparison.OrdinalIgnoreCase))
+        {
+            ImportRec(path);
+            return;
+        }
+
         if (!string.Equals(Path.GetExtension(path), MacroFormat.FileExtension, StringComparison.OrdinalIgnoreCase))
         {
             window.ShowMessage("State.Unsupported", name);
@@ -263,6 +279,65 @@ public partial class App : Application
         {
             window.ShowMessage("State.OpenFailed", name);
         }
+    }
+
+    private void AskOpen(string filter)
+    {
+        var dialog = new Microsoft.Win32.OpenFileDialog { Filter = filter, InitialDirectory = _paths.MacrosRoot };
+        if (dialog.ShowDialog() == true)
+        {
+            OpenFile(dialog.FileName);
+        }
+    }
+
+    /// <summary>A .rec file: the dialog asks for the recording screen; the result is untrusted (preview before the first Play).</summary>
+    private void ImportRec(string path)
+    {
+        if (Shell is not { } window || _session is null || _keeper is null)
+        {
+            return;
+        }
+
+        var name = Path.GetFileName(path);
+        byte[] data;
+        try
+        {
+            if (new FileInfo(path).Length > Core.Rec.RecImporter.MaxBytes)
+            {
+                window.ShowMessage("State.OpenFailed", name);
+                return;
+            }
+
+            data = File.ReadAllBytes(path);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            window.ShowMessage("State.OpenFailed", name);
+            return;
+        }
+
+        var primary = Platform.Monitors.Win32MonitorSource.Current().Primary;
+        var dialog = new RecImportWindow(name, data, primary.Bounds.Width, primary.Bounds.Height, primary.Dpi * 100 / 96);
+        if (dialog.ShowDialog() != true || dialog.Result is not { } result || !_keeper.ConfirmReplace())
+        {
+            return;
+        }
+
+        result.Macro.Name = Path.GetFileNameWithoutExtension(path);
+        _keeper.RecordingFinished(result.Macro); // not a .retask yet: unsaved, kept in the history
+        _session.SetMacro(result.Macro, trusted: false);
+        window.ShowMessage("State.Imported", name);
+    }
+
+    private void ShowEditor()
+    {
+        if (_session?.LastMacro is not { } macro)
+        {
+            Shell?.ShowMessage("State.NothingToPlay");
+            return;
+        }
+
+        new PreviewWindow(macro, viewOnly: true).Show();
     }
 
     private void ShowDiagnostics()

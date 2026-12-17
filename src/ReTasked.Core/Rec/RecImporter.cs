@@ -79,6 +79,36 @@ public static class RecImporter
         return new RecImportResult(macro, count, orphan);
     }
 
+    /// <summary>Logical (TinyTask) size of a screen with the given physical size and scaling.</summary>
+    public static int LogicalSize(int physical, int scalePercent) => RecCoordinates.ToLogical(physical, scalePercent);
+
+    /// <summary>Windows scaling steps offered by the import dialog.</summary>
+    public static IReadOnlyList<int> ScaleSteps { get; } = [100, 125, 150, 175, 200, 225, 250, 300, 350, 400, 450, 500];
+
+    /// <summary>The scaling to suggest for a recording screen of the given physical size: the current one when every mouse coordinate
+    /// fits its logical screen, otherwise the largest step that fits (coordinates beyond the logical screen mean a smaller scale).</summary>
+    public static int SuggestScale(ReadOnlySpan<byte> data, int physicalWidth, int physicalHeight, int currentScale)
+    {
+        int maxX = 0, maxY = 0;
+        for (var i = 0; i + RecordSize <= data.Length; i += RecordSize)
+        {
+            var msg = BinaryPrimitives.ReadUInt32LittleEndian(data[i..]);
+            if (msg is >= WmMouseMove and <= WmMButtonUp)
+            {
+                maxX = Math.Max(maxX, (int)Math.Clamp(BinaryPrimitives.ReadUInt32LittleEndian(data[(i + 4)..]), 0u, short.MaxValue));
+                maxY = Math.Max(maxY, (int)Math.Clamp(BinaryPrimitives.ReadUInt32LittleEndian(data[(i + 8)..]), 0u, short.MaxValue));
+            }
+        }
+
+        bool Fits(int s) => maxX < RecCoordinates.ToLogical(physicalWidth, s) && maxY < RecCoordinates.ToLogical(physicalHeight, s);
+        if (ScaleSteps.Contains(currentScale) && Fits(currentScale))
+        {
+            return currentScale;
+        }
+
+        return ScaleSteps.Where(Fits).DefaultIfEmpty(100).Max();
+    }
+
     private static MacroAction ToAction(int index, uint msg, uint pL, uint pH, long timeUs, MonitorInfo monitor, int scale)
     {
         switch (msg)

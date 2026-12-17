@@ -1,3 +1,5 @@
+using ReTasked.Core.Safety;
+
 namespace ReTasked.Core.Recording;
 
 public enum FilterVerdict
@@ -25,6 +27,10 @@ public sealed class HookEventFilter(InputSignature signature) : Ports.IPhysicalK
 
     /// <summary>Virtual keys of the program's hotkeys; their presses and releases never reach a recording.</summary>
     public IReadOnlySet<int> OwnHotkeyVks { get; set; } = new HashSet<int>();
+
+    /// <summary>Hotkeys with modifiers (the bar commands): the key press of the chord and its release never reach a recording;
+    /// the bare key and other modifier combinations are recorded.</summary>
+    public IReadOnlySet<Hotkey> OwnChords { get; set; } = new HashSet<Hotkey>();
 
     /// <summary>Raised for real (not injected) mouse movement.</summary>
     public event Action? UserMovedMouse;
@@ -75,7 +81,7 @@ public sealed class HookEventFilter(InputSignature signature) : Ports.IPhysicalK
             return FilterVerdict.FakeAltGrCtrl;
         }
 
-        if (OwnHotkeyVks.Contains(vk) || (!down && _swallowed[vk]))
+        if (OwnHotkeyVks.Contains(vk) || (down && OwnChords.Count > 0 && OwnChords.Contains(new Hotkey(vk, PhysicalModifiers()))) || (!down && _swallowed[vk]))
         {
             _swallowed[vk] = down;
             return FilterVerdict.OwnHotkey;
@@ -88,5 +94,26 @@ public sealed class HookEventFilter(InputSignature signature) : Ports.IPhysicalK
 
         _down[vk] = down;
         return FilterVerdict.Record;
+    }
+    /// <summary>Ctrl, Shift and Alt as the real keyboard holds them now (from the hook stream).</summary>
+    public HotkeyModifiers PhysicalModifiers()
+    {
+        var m = HotkeyModifiers.None;
+        if (IsPhysicallyDown(0xA2) || IsPhysicallyDown(0xA3))
+        {
+            m |= HotkeyModifiers.Control;
+        }
+
+        if (IsPhysicallyDown(0xA0) || IsPhysicallyDown(0xA1))
+        {
+            m |= HotkeyModifiers.Shift;
+        }
+
+        if (IsPhysicallyDown(0xA4) || IsPhysicallyDown(0xA5))
+        {
+            m |= HotkeyModifiers.Alt;
+        }
+
+        return m;
     }
 }
