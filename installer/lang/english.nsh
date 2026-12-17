@@ -5,7 +5,6 @@ LangString PrivacyHeader ${LANG_ENGLISH} "Privacy: what the program does and doe
 LangString SecMain ${LANG_ENGLISH} "ReTasked (required)"
 LangString SecShortcut ${LANG_ENGLISH} "Start Menu shortcut"
 LangString SecAssoc ${LANG_ENGLISH} "Open .retask macros with ReTasked and list it under Open with for .rec (current user only)"
-LangString SecUpdates ${LANG_ENGLISH} "Check GitHub for a new version at most once a day (the only internet connection; off = never)"
 LangString SecUnMain ${LANG_ENGLISH} "ReTasked program files and registry entries (required)"
-LangString SecUnData ${LANG_ENGLISH} "Also delete my settings, drafts and logs (your saved macros are never deleted)"
+LangString SecUnData ${LANG_ENGLISH} "Also delete my settings and logs (recordings, drafts and saved macros are never deleted)"
 LangString CloseRunning ${LANG_ENGLISH} "ReTasked is running. Close it (also from the tray icon) and click Retry."

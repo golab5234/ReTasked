@@ -134,7 +134,20 @@ public sealed class MacroSession : IDisposable
         }
     }
 
-    public void TrustLastMacro() => LastMacroTrusted = true;
+    /// <summary>The user accepted the preview of <paramref name="macro"/>: trusted only while it is still the macro to play (a second opened file replaces it and stays untrusted).</summary>
+    public bool TrustMacro(Macro macro)
+    {
+        lock (_gate)
+        {
+            if (!ReferenceEquals(LastMacro, macro))
+            {
+                return false;
+            }
+
+            LastMacroTrusted = true;
+            return true;
+        }
+    }
 
     /// <summary>Diagnostics only: one relative mouse move with our signature; returns the SendInput call time in QPC ticks.</summary>
     public long InjectMoveForDiagnostics(int dx, int dy)
@@ -179,6 +192,7 @@ public sealed class MacroSession : IDisposable
         _poller.Session = _session;
         _poller.StopVk = _settings.EmergencyStop?.Vk ?? 0;
         _poller.CornerEnabled = _settings.EffectiveCornerFailsafe;
+        _poller.WatchUi = true; // a UI thread that stops answering for 5 s stops the playback (the UI heartbeat is sent every second)
         _poller.Start();
         _hookGuard = new HookGuard(_hooks, _raw, _session);
         _hookGuard.Start();

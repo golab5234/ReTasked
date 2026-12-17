@@ -30,6 +30,24 @@ public class MacroReaderHostileTests
         Assert.Contains("entry name", e.Message, StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData("9223372036854775000")]
+    [InlineData("31622400000001")]
+    public void M1_014_Rejects_an_action_time_longer_than_366_days(string t)
+    {
+        var action = "{\"type\":\"key\",\"t\":" + t + ",\"vk\":65,\"sc\":30,\"ext\":false,\"down\":true}";
+        var e = Rejects(Zip((MacroFormat.MacroEntry, Utf8(MacroJson(actions: action)))));
+        Assert.Contains("366 days", e.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void M1_014_Rejects_action_times_that_go_backwards()
+    {
+        var a = "{\"type\":\"key\",\"t\":2000,\"vk\":65,\"sc\":30,\"ext\":false,\"down\":true},{\"type\":\"key\",\"t\":1000,\"vk\":65,\"sc\":30,\"ext\":false,\"down\":false}";
+        var e = Rejects(Zip((MacroFormat.MacroEntry, Utf8(MacroJson(actions: a)))));
+        Assert.Contains("decrease", e.Message, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void M1_014_Rejects_duplicate_entries()
     {

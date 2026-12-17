@@ -1,6 +1,7 @@
 # tools/installer-test.ps1 - runs the TEST build of the installer (tools/build-installer.ps1 -TestNames) silently and checks, then uninstalls and checks again:
 #   - nothing is written to HKLM or to Program Files / Program Files (x86) / ProgramData (names before and after must be equal)
-#   - after install: program files, per-user shortcut, uninstall entry, ProgID, extension, .rec OpenWithProgids value, UpdateCheck choice (1)
+#   - after install: program files, per-user shortcut, uninstall entry, ProgID, extension, .rec OpenWithProgids value
+#   - an upgrade over the same folder (what a second run of the installer does) removes a stale file of the old version and keeps the program working
 #   - after the default silent uninstall: all of that is gone, the user's settings folder is still there (the data option is off by default)
 # The test build uses its own names (ReTasked-Test, .retasktest, ReTasked.MacroTest) so a real installation is never touched.
 # Exit 0 = pass. Windows PowerShell 5.1 and Constrained Language Mode safe.
@@ -66,7 +67,6 @@ if (Test-Path -LiteralPath $unKey) {
 Check (Test-Path -LiteralPath $progKey) 'ProgID key'
 Check (Test-Path -LiteralPath $extKey) 'extension key'
 Check (Has-Value $recKey 'ReTasked.MacroTest') '.rec OpenWithProgids value'
-Check ((Get-ItemProperty -LiteralPath $appKey -Name 'UpdateCheck' -ErrorAction SilentlyContinue).UpdateCheck -eq 1) 'UpdateCheck choice defaults to 1'
 $during = Machine-State
 Check (($before -join '|') -eq ($during -join '|')) 'HKLM, Program Files or ProgramData changed during install'
 

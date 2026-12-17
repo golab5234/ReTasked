@@ -236,8 +236,10 @@ public partial class App : Application
     {
         if (new PreviewWindow(macro) { Owner = Shell }.ShowDialog() == true && _session is { } s)
         {
-            s.TrustLastMacro();
-            s.Play();
+            if (s.TrustMacro(macro))
+            {
+                s.Play();
+            }
         }
     }
 

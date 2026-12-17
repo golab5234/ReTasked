@@ -2,11 +2,13 @@ using System.Collections.Concurrent;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Windows;
+using System.Windows.Interop;
 using System.Windows.Threading;
 using ReTasked.Core.Model;
 using ReTasked.Core.Recording;
 using ReTasked.Input;
 using ReTasked.Platform.Input;
+using ReTasked.Platform.Shell;
 
 namespace ReTasked.Diagnostics;
 
@@ -25,6 +27,8 @@ public partial class InputTesterWindow : Window
     {
         ArgumentNullException.ThrowIfNull(session);
         InitializeComponent();
+        // It lists key names live (also what is typed into other windows): never part of a screen share or a recording.
+        SourceInitialized += (_, _) => BarNative.ExcludeFromCapture(new WindowInteropHelper(this).Handle);
         _session = session;
         _signature = new InputSignature(session.SignatureNonce);
         Events.ItemsSource = _lines;

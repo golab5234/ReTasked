@@ -122,7 +122,13 @@ public static partial class MacroReader
         var monitors = MacroJson.ArrayOrEmpty(root, "monitors").Select(n => ReadMonitor(MacroJson.AsObject(n, "monitor"))).ToList();
         foreach (var a in MacroJson.ReadArray(root, "actions"))
         {
-            macro.Actions.Add(ActionCodec.FromJson(MacroJson.AsObject(a, "action"), monitors));
+            var action = ActionCodec.FromJson(MacroJson.AsObject(a, "action"), monitors);
+            if (macro.Actions.Count > 0 && action.TimeUs < macro.Actions[^1].TimeUs)
+            {
+                throw new MacroFormatException("macro.json: action times must not decrease.");
+            }
+
+            macro.Actions.Add(action);
         }
 
         foreach (var (k, v) in root)

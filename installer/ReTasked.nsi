@@ -115,7 +115,7 @@ Page instfiles
 ; --- install -----------------------------------------------------------------------------------------------------------------------
 Function .onVerifyInstDir
   ; The folder is owned by the program: only a folder named ReTasked (or empty) is accepted, never e.g. Documents or a drive root.
-  StrCpy $0 "$INSTDIR" "" -8
+  StrCpy $0 "$INSTDIR" "" -9
   ${If} $0 != "\ReTasked"
     ${AndIf} ${FileExists} "$INSTDIR\*.*"
     Abort
@@ -186,21 +186,6 @@ Section "$(SecAssoc)" SecAssoc
   WriteRegStr HKCU "Software\Classes\.rec\OpenWithProgids" "${PROGID}" ""
 SectionEnd
 
-Section "$(SecUpdates)" SecUpdates
-  ; Marker only; the final hidden section writes the choice either way.
-SectionEnd
-
-Section "-Finish"
-  ; The update-check choice (PRIVACY): 1 = check GitHub Releases at most once a day, 0 = never. The program reads it at first run.
-  SectionGetFlags ${SecUpdates} $0
-  IntOp $0 $0 & ${SF_SELECTED}
-  ${If} $0 = 0
-    WriteRegDWORD HKCU "${APPKEY}" "UpdateCheck" 0
-  ${Else}
-    WriteRegDWORD HKCU "${APPKEY}" "UpdateCheck" 1
-  ${EndIf}
-SectionEnd
-
 
 ; --- uninstall ---------------------------------------------------------------------------------------------------------------------
 ; Removes only what the installer created: the listed files, our registry keys and our shortcut. Never another app's .rec default,
@@ -241,6 +226,10 @@ Section "un.$(SecUnMain)" UnMain
 SectionEnd
 
 Section /o "un.$(SecUnData)" UnData
-  RMDir /r "${DATADIR}"
+  ; Settings and logs only. Recordings (history, drafts, emergency copies) and saved macros are never deleted.
+  Delete "${DATADIR}\settings.json"
+  Delete "${DATADIR}\logs\*.*"
+  RMDir "${DATADIR}\logs"
+  RMDir "${DATADIR}"
 SectionEnd
 !endif

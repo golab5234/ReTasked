@@ -51,6 +51,9 @@ internal static class ActionCodec
         return o;
     }
 
+    /// <summary>Longest accepted action time (366 days in microseconds): a hostile "t" near the long range would wrap the playback deadline.</summary>
+    public const long MaxTimeUs = 366L * 24 * 3600 * 1_000_000;
+
     public static MacroAction FromJson(JsonObject o, IReadOnlyList<MonitorInfo> monitors)
     {
         var type = MacroJson.ReadString(o, "type");
@@ -58,6 +61,11 @@ internal static class ActionCodec
         if (t < 0)
         {
             throw new MacroFormatException("macro.json: an action time \"t\" is negative.");
+        }
+
+        if (t > MaxTimeUs)
+        {
+            throw new MacroFormatException("macro.json: an action time \"t\" is longer than 366 days.");
         }
 
         return type switch

@@ -9,11 +9,11 @@ ReTasked is a local program. It has no accounts, no telemetry and no advertising
 
 ## What it sends
 - Version 0.1.0 makes no internet connection.
-- A later version may check GitHub Releases for a new version at most once a day. That will be the only connection the program ever makes, it sends no personal data, and it can be switched off. The installer asks about it (the option "Check GitHub for a new version") and stores your choice in `HKEY_CURRENT_USER\Software\ReTasked` as `UpdateCheck` (1 or 0); the program asks again at its first run.
+- A later version may check GitHub Releases for a new version at most once a day. That will be the only connection the program ever makes, it will send no personal data, and it will be switchable off; this page and the installer will say so before the feature exists.
 - "Report a problem" opens the GitHub issue form in your browser, only when you click it. The report text is copied by you; it is redacted (no key history, no file names from your folders).
 
 ## What the installer changes
-Current user only, no administrator rights: program files in `%LOCALAPPDATA%\Programs\ReTasked`, a Start Menu shortcut, and registry entries under `HKEY_CURRENT_USER` (the uninstall entry, the `.retask` file type, and ReTasked listed under "Open with" for `.rec`). It never changes your default program for any file type. The uninstaller removes exactly these. Settings and saved macros stay unless you tick the option to delete the settings (your saved macros are never deleted).
+Current user only, no administrator rights: program files in `%LOCALAPPDATA%\Programs\ReTasked`, a Start Menu shortcut, and registry entries under `HKEY_CURRENT_USER` (the uninstall entry, the `.retask` file type, and ReTasked listed under "Open with" for `.rec`). It never changes your default program for any file type. The uninstaller removes exactly these. Settings, recordings and saved macros stay unless you tick the option to delete the settings and logs; recordings (history, drafts, emergency copies) and saved macros are never deleted.
 
 ## The elevated input helper
 For windows that run as administrator the program can start a small helper with administrator rights. It asks for your consent at every start, only sends input and keeps the emergency stop, never reads or writes your files, and exits with the program or after an idle limit.

@@ -5,7 +5,6 @@ LangString PrivacyHeader ${LANG_POLISH} "Prywatność: co program robi, a czego 
 LangString SecMain ${LANG_POLISH} "ReTasked (wymagane)"
 LangString SecShortcut ${LANG_POLISH} "Skrót w menu Start"
 LangString SecAssoc ${LANG_POLISH} "Otwieraj makra .retask w ReTasked i pokaż go w „Otwórz za pomocą” dla .rec (tylko bieżący użytkownik)"
-LangString SecUpdates ${LANG_POLISH} "Sprawdzaj w GitHub nowe wersje najwyżej raz dziennie (jedyne połączenie z internetem; wyłączone = nigdy)"
 LangString SecUnMain ${LANG_POLISH} "Pliki programu i wpisy w rejestrze (wymagane)"
-LangString SecUnData ${LANG_POLISH} "Usuń też moje ustawienia, szkice i logi (zapisane makra nigdy nie są usuwane)"
+LangString SecUnData ${LANG_POLISH} "Usuń też moje ustawienia i logi (nagrania, szkice i zapisane makra nigdy nie są usuwane)"
 LangString CloseRunning ${LANG_POLISH} "ReTasked działa. Zamknij go (też z ikony w zasobniku) i kliknij Ponów."

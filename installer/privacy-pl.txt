@@ -14,6 +14,6 @@ Czego program nie robi:
 Co zmienia instalator (tylko bieżący użytkownik, bez praw administratora):
 - Pliki programu w %LOCALAPPDATA%\Programs\ReTasked i skrót w menu Start.
 - Wpisy w rejestrze wyłącznie w HKEY_CURRENT_USER: wpis odinstalowania, typ plików .retask oraz wpis, który pokazuje ReTasked w "Otwórz za pomocą" dla plików .rec. Instalator nigdy nie zmienia domyślnego programu żadnego typu plików.
-- Dezinstalator usuwa dokładnie te wpisy. Twoje ustawienia i zapisane makra zostają, chyba że zaznaczysz usunięcie ustawień.
+- Dezinstalator usuwa dokładnie te wpisy. Twoje ustawienia, nagrania i zapisane makra zostają, chyba że zaznaczysz usunięcie ustawień i logów (nagrania i zapisane makra nigdy nie są usuwane).
 
 Pełny tekst: PRIVACY.md w repozytorium projektu.

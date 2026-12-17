@@ -18,6 +18,8 @@
     <PublishSingleFile>true</PublishSingleFile>
     <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <!-- The helper runs elevated: environment variables of the user (DOTNET_STARTUP_HOOKS) must not load code into it. -->
+    <StartupHookSupport>false</StartupHookSupport>
     <DebugType>none</DebugType>
     <CopyOutputSymbolsToPublishDirectory>false</CopyOutputSymbolsToPublishDirectory>
     <ApplicationManifest>app.manifest</ApplicationManifest>
