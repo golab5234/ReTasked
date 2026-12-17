@@ -82,6 +82,21 @@ public sealed class MacroSession : IDisposable
     /// <summary>Recording or keyboard-privacy mode: drop keys and moves.</summary>
     public bool ClicksOnly { get; set; }
 
+    private bool _cornerStop = true;
+
+    /// <summary>User option: stop on mouse in a corner. Forced on when the emergency-stop key is disabled.</summary>
+    public bool CornerStop
+    {
+        get => _cornerStop;
+        set
+        {
+            _cornerStop = value;
+            ApplyCorner();
+        }
+    }
+
+    private void ApplyCorner() => _poller.CornerEnabled = (_cornerStop && _settings.CornerFailsafe) || _settings.EmergencyStop is null;
+
     /// <summary>Playback iterations; 0 = until stopped.</summary>
     public int Loops { get; set; } = 1;
 
@@ -191,7 +206,7 @@ public sealed class MacroSession : IDisposable
 
         _poller.Session = _session;
         _poller.StopVk = _settings.EmergencyStop?.Vk ?? 0;
-        _poller.CornerEnabled = _settings.EffectiveCornerFailsafe;
+        ApplyCorner();
         _poller.WatchUi = true; // a UI thread that stops answering for 5 s stops the playback (the UI heartbeat is sent every second)
         _poller.Start();
         _hookGuard = new HookGuard(_hooks, _raw, _session);

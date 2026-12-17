@@ -112,6 +112,7 @@ public partial class App : Application
         window.Closing += OnMainClosing;
         window.Closed += (_, _) => Shutdown();
         window.ClicksOnly = _settings.ClicksOnly;
+        window.CornerStop = _settings.CornerStop;
         window.Bind(_settings);
         window.Show();
 
@@ -190,6 +191,13 @@ public partial class App : Application
         {
             session.ClicksOnly = on;
             _settings.ClicksOnly = on;
+            SaveSettings();
+        };
+        session.CornerStop = _settings.CornerStop;
+        window.CornerStopChanged += (_, on) =>
+        {
+            session.CornerStop = on;
+            _settings.CornerStop = on;
             SaveSettings();
         };
         window.DiagnosticsRequested += (_, _) => ShowDiagnostics();

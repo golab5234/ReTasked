@@ -81,6 +81,8 @@ public partial class MainWindow : Window
 
     public event EventHandler<bool>? ClicksOnlyChanged;
 
+    public event EventHandler<bool>? CornerStopChanged;
+
     /// <summary>A bar option or the bar position changed: the app saves the settings.</summary>
     public event EventHandler? SettingsChanged;
 
@@ -126,6 +128,12 @@ public partial class MainWindow : Window
     public bool KeyboardMode => _keyboardMode;
 
     public BarVisual Visual => _visual;
+
+    public bool CornerStop
+    {
+        get => CornerStopItem.IsChecked;
+        set => CornerStopItem.IsChecked = value;
+    }
 
     public bool ClicksOnly
     {
@@ -595,6 +603,8 @@ public partial class MainWindow : Window
     private void OnImportRec(object sender, RoutedEventArgs e) => ImportRecRequested?.Invoke(this, EventArgs.Empty);
 
     private void OnExit(object sender, RoutedEventArgs e) => ExitRequested?.Invoke(this, EventArgs.Empty);
+
+    private void OnCornerStop(object sender, RoutedEventArgs e) => CornerStopChanged?.Invoke(this, CornerStop);
 
     private void OnClicksOnly(object sender, RoutedEventArgs e) => ClicksOnlyChanged?.Invoke(this, ClicksOnly);
 

@@ -113,6 +113,7 @@
                                     <MenuItem x:Name="HideItem" Header="{l:Tr Bar.HideAtEdge}" IsCheckable="True" Click="OnIdleOption" />
                                     <MenuItem x:Name="LabelsItem" Header="{l:Tr Bar.ShowLabels}" IsCheckable="True" Click="OnLabelsOption" />
                                     <MenuItem x:Name="ClicksOnlyItem" Header="{l:Tr Bar.ClicksOnly}" IsCheckable="True" Click="OnClicksOnly" AutomationProperties.AutomationId="ClicksOnlyToggle" />
+                                    <MenuItem x:Name="CornerStopItem" Header="{l:Tr Bar.CornerStop}" IsCheckable="True" Click="OnCornerStop" AutomationProperties.AutomationId="CornerStopToggle" />
                                     <MenuItem x:Name="KeyboardItem" IsCheckable="True" Click="OnKeyboardModeItem" />
                                     <MenuItem x:Name="MoveItem" Header="{l:Tr Bar.MoveTo}">
                                         <MenuItem Header="{l:Tr Bar.Spot.TopLeft}" Tag="TopLeft" Click="OnMoveTo" />

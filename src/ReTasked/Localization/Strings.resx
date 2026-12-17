@@ -42,6 +42,7 @@
   <data name="Warn.UnknownUser" xml:space="preserve"><value>another program</value></data>
   <data name="Bar.Save" xml:space="preserve"><value>Save</value></data>
   <data name="Bar.ClicksOnly" xml:space="preserve"><value>Clicks only</value></data>
+  <data name="Bar.CornerStop" xml:space="preserve"><value>Stop when mouse hits a corner</value></data>
   <data name="Bar.Diagnostics" xml:space="preserve"><value>Diagnostics</value></data>
   <data name="Common.Close" xml:space="preserve"><value>Close</value></data>
   <data name="Common.Cancel" xml:space="preserve"><value>Cancel</value></data>

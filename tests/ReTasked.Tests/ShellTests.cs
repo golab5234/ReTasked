@@ -59,11 +59,14 @@ public sealed class ShellTests
 
             s.FirstRecordingWarningShown = true;
             s.ClicksOnly = true;
+            Assert.True(s.CornerStop);
+            s.CornerStop = false;
             s.Save(path);
             var again = AppSettings.Load(path);
             Assert.False(again.RecoveredFromCorruption);
             Assert.True(again.FirstRecordingWarningShown);
             Assert.True(again.ClicksOnly);
+            Assert.False(again.CornerStop);
         }
         finally
         {

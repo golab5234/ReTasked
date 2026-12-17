@@ -16,6 +16,9 @@ public sealed class AppSettings
     /// <summary>Record clicks only: no keys, no mouse movement (privacy mode).</summary>
     public bool ClicksOnly { get; set; }
 
+    /// <summary>Stop playback when the cursor reaches a screen corner (failsafe). Off lets macros click in corners.</summary>
+    public bool CornerStop { get; set; } = true;
+
     /// <summary>OLED protection of the bar (both on by default).</summary>
     public bool BarDim { get; set; } = true;
 
@@ -52,6 +55,7 @@ public sealed class AppSettings
             s._raw = node;
             s.FirstRecordingWarningShown = node["firstRecordingWarningShown"]?.GetValue<bool>() ?? false;
             s.ClicksOnly = node["clicksOnly"]?.GetValue<bool>() ?? false;
+            s.CornerStop = node["cornerStop"]?.GetValue<bool>() ?? true;
             s.BarDim = node["barDim"]?.GetValue<bool>() ?? true;
             s.BarHideAtEdge = node["barHideAtEdge"]?.GetValue<bool>() ?? true;
             s.BarLabels = node["barLabels"]?.GetValue<bool>() ?? false;
@@ -93,6 +97,7 @@ public sealed class AppSettings
         _raw["schemaVersion"] = SchemaVersion;
         _raw["firstRecordingWarningShown"] = FirstRecordingWarningShown;
         _raw["clicksOnly"] = ClicksOnly;
+        _raw["cornerStop"] = CornerStop;
         _raw["barDim"] = BarDim;
         _raw["barHideAtEdge"] = BarHideAtEdge;
         _raw["barLabels"] = BarLabels;
