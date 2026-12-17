@@ -1,0 +1,23 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Own vector icons (MIT, this project), 16 x 16 grid, drawn by IconView with ONE stroke width (1.3 units) and round caps.
+         Solid icons (Record, Play, Stop, Dot, Menu) are set Filled="True". Meaning: Open = open folder, Save = arrow into a tray,
+         Loop = two repeat arrows, Speed = clock, Actions = list with a pencil, Gear = Advanced, Menu = three dots. -->
+    <Geometry x:Key="Icon.Record">M 8,2.5 A 5.5,5.5 0 1 1 7.99,2.5 Z</Geometry>
+    <Geometry x:Key="Icon.Play">M 5,3 L 13,8 L 5,13 Z</Geometry>
+    <Geometry x:Key="Icon.Stop">M 4.5,4.5 L 11.5,4.5 L 11.5,11.5 L 4.5,11.5 Z</Geometry>
+    <Geometry x:Key="Icon.Pause">M 5.5,3.5 L 5.5,12.5 M 10.5,3.5 L 10.5,12.5</Geometry>
+    <Geometry x:Key="Icon.Dot">M 8,5 A 3,3 0 1 1 7.99,5 Z</Geometry>
+    <Geometry x:Key="Icon.Open">M 1.8,12.5 L 1.8,3.8 L 6,3.8 L 7.4,5.4 L 12.8,5.4 L 12.8,7 M 1.8,12.5 L 3.6,7 L 14.4,7 L 12.6,12.5 Z</Geometry>
+    <Geometry x:Key="Icon.Save">M 8,2.5 L 8,9.5 M 4.8,6.6 L 8,9.8 L 11.2,6.6 M 2.8,11.5 L 2.8,13 L 13.2,13 L 13.2,11.5</Geometry>
+    <Geometry x:Key="Icon.Loop">M 2.8,8 L 2.8,7 A 2.5,2.5 0 0 1 5.3,4.5 L 12.8,4.5 M 10.8,2.5 L 12.8,4.5 L 10.8,6.5 M 13.2,8 L 13.2,9 A 2.5,2.5 0 0 1 10.7,11.5 L 3.2,11.5 M 5.2,9.5 L 3.2,11.5 L 5.2,13.5</Geometry>
+    <Geometry x:Key="Icon.Speed">M 8,2.3 A 5.7,5.7 0 1 1 7.99,2.3 Z M 8,5 L 8,8 L 10.2,9.4</Geometry>
+    <Geometry x:Key="Icon.Actions">M 2.5,4 L 8,4 M 2.5,8 L 6,8 M 2.5,12 L 5.5,12 M 12.2,3.2 L 14.3,5.3 L 8.8,10.8 L 6.4,11.6 L 7.2,9.2 Z M 11,4.4 L 13.1,6.5</Geometry>
+    <Geometry x:Key="Icon.Gear">M 13.22,6.6 L 15.01,6.89 L 15.01,9.11 L 13.22,9.4 A 5.4,5.4 0 0 1 12.68,10.7 L 13.74,12.17 L 12.17,13.74 L 10.7,12.68 A 5.4,5.4 0 0 1 9.4,13.22 L 9.11,15.01 L 6.89,15.01 L 6.6,13.22 A 5.4,5.4 0 0 1 5.3,12.68 L 3.83,13.74 L 2.26,12.17 L 3.32,10.7 A 5.4,5.4 0 0 1 2.78,9.4 L 0.99,9.11 L 0.99,6.89 L 2.78,6.6 A 5.4,5.4 0 0 1 3.32,5.3 L 2.26,3.83 L 3.83,2.26 L 5.3,3.32 A 5.4,5.4 0 0 1 6.6,2.78 L 6.89,0.99 L 9.11,0.99 L 9.4,2.78 A 5.4,5.4 0 0 1 10.7,3.32 L 12.17,2.26 L 13.74,3.83 L 12.68,5.3 A 5.4,5.4 0 0 1 13.22,6.6 Z M 8,5.6 A 2.4,2.4 0 1 1 7.99,5.6 Z</Geometry>
+    <Geometry x:Key="Icon.Menu">M 3.5,6.6 A 1.4,1.4 0 1 1 3.49,6.6 Z M 8,6.6 A 1.4,1.4 0 1 1 7.99,6.6 Z M 12.5,6.6 A 1.4,1.4 0 1 1 12.49,6.6 Z</Geometry>
+    <Geometry x:Key="Icon.Chevron">M 4,6 L 8,10 L 12,6</Geometry>
+    <Geometry x:Key="Icon.Grip">M 6,4 L 6,4.5 M 10,4 L 10,4.5 M 6,8 L 6,8.5 M 10,8 L 10,8.5 M 6,12 L 6,12.5 M 10,12 L 10,12.5</Geometry>
+    <!-- App icon: a play triangle inside a circular loop arrow -->
+    <Geometry x:Key="Icon.App.Loop">M 13.2,5 A 6,6 0 1 0 14,8 M 13.2,5 L 13.6,2.2 M 13.2,5 L 10.5,4.4</Geometry>
+    <Geometry x:Key="Icon.App.Play">M 6.5,5.2 L 10.8,8 L 6.5,10.8 Z</Geometry>
+</ResourceDictionary>

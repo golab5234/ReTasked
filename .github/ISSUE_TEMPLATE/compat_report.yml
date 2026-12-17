@@ -1,0 +1,41 @@
+name: Compatibility report
+description: Tell us whether ReTasked works in a game or program
+labels: [compatibility]
+body:
+  - type: input
+    id: app
+    attributes:
+      label: Game or program (and its version)
+    validations:
+      required: true
+  - type: dropdown
+    id: result
+    attributes:
+      label: Result
+      options:
+        - Works fully
+        - Works partly (describe below)
+        - Does not work
+        - The game or anti-cheat reacted (kick, ban, warning)
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Mode used
+      options:
+        - Normal
+        - Game mode (raw mouse movement)
+        - Elevated helper
+    validations:
+      required: true
+  - type: input
+    id: setup
+    attributes:
+      label: Windows version, display scaling, fullscreen mode
+      placeholder: "Windows 11 25H2, 150%, borderless window"
+  - type: textarea
+    id: notes
+    attributes:
+      label: Details
+      description: Input Tester result from Diagnostics helps. Only offline or single-player cases where the game's rules allow macros, please.

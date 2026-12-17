@@ -1,0 +1,19 @@
+<Window x:Class="ReTasked.Diagnostics.ErrorWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="clr-namespace:ReTasked.Localization"
+        Title="{l:Tr Error.Title}"
+        AutomationProperties.AutomationId="ErrorWindow"
+        Width="640" Height="440"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource Brush.Surface.Base}">
+    <DockPanel Margin="{StaticResource Padding.Window}">
+        <TextBlock DockPanel.Dock="Top" Style="{StaticResource Text.Body}" TextWrapping="Wrap" Text="{l:Tr Error.Message}" />
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button x:Name="CopyButton" Style="{StaticResource TextButton}" Click="OnCopy" Content="{l:Tr Error.Copy}" AutomationProperties.AutomationId="CopyDiagnostics" />
+            <Button Style="{StaticResource TextButton}" Click="OnReport" Content="{l:Tr Error.Report}" AutomationProperties.AutomationId="ReportProblem" />
+            <Button Style="{StaticResource TextButton}" Click="OnClose" Content="{l:Tr Common.Close}" IsCancel="True" />
+        </StackPanel>
+        <TextBox x:Name="ReportText" Style="{StaticResource ReportBox}" Margin="{StaticResource Gap.S}" AutomationProperties.AutomationId="ErrorReport" />
+    </DockPanel>
+</Window>

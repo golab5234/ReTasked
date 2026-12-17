@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <ApplicationIcon>..\..\assets\app.ico</ApplicationIcon>
+    <Product>ReTasked</Product>
+    <Company>ReTasked contributors</Company>
+    <Copyright>MIT License, Copyright (c) 2026 ReTasked contributors</Copyright>
+    <!-- ProductVersion must be identical in every build of a version (SignPath, updater): no +commit suffix. -->
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <Description>ReTasked elevated input helper</Description>
+    <TargetFramework>net10.0-windows10.0.22621.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.22621.0</SupportedOSPlatformVersion>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <!-- Tiered compilation swaps hot methods to tier 1 about 30 s after start; that suspends every thread for 18-19 ms, a late event in the middle of a playback. Off = full-opt code from the first call (ReadyToRun framework code stays as it is). -->
+    <TieredCompilation>false</TieredCompilation>
+    <!-- The helper runs elevated, so a release ships it as ONE file (no DLLs next to it for the loader to pick up from a folder the user can write to): dotnet publish gives a single compressed self-contained exe (about 42 MB). -->
+    <PublishSingleFile>true</PublishSingleFile>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <!-- The helper runs elevated: environment variables of the user (DOTNET_STARTUP_HOOKS) must not load code into it. -->
+    <StartupHookSupport>false</StartupHookSupport>
+    <DebugType>none</DebugType>
+    <CopyOutputSymbolsToPublishDirectory>false</CopyOutputSymbolsToPublishDirectory>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <RootNamespace>ReTasked.InputHelper</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Pinned here: the SDK would otherwise add this package implicitly with the version of whichever SDK band builds it, and the lock file then differs between machines. -->
+    <PackageReference Include="Microsoft.NET.ILLink.Tasks" PrivateAssets="all" />
+    <ProjectReference Include="..\ReTasked.Core\ReTasked.Core.csproj" />
+    <ProjectReference Include="..\ReTasked.Platform\ReTasked.Platform.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,130 @@
+using ReTasked.Core.Model;
+
+namespace ReTasked.Core.Storage;
+
+public enum UnsavedAnswer
+{
+    Save,
+    Discard,
+
+    /// <summary>Cancel button, Esc, the close box or Alt+F4: nothing changes.</summary>
+    Cancel,
+}
+
+public enum SaveFailedAnswer
+{
+    /// <summary>Pick another folder and try again.</summary>
+    OtherFolder,
+
+    /// <summary>Close the message; the emergency copy and the recording in memory stay.</summary>
+    Close,
+}
+
+/// <summary>The dialogs the save flow needs; the app shows real windows, tests answer with scripts.</summary>
+public interface ISaveDialogs
+{
+    UnsavedAnswer AskUnsaved(string macroName);
+
+    /// <returns>The chosen path, or null when the dialog was cancelled or closed.</returns>
+    string? AskSavePath(string suggestedName);
+
+    /// <summary>An existing file would be replaced: true = replace.</summary>
+    bool ConfirmOverwrite(string path);
+
+    SaveFailedAnswer SaveFailed(SaveResult result);
+}
+
+/// <summary>Keeps the last recording safe: it is in memory and in the history the moment recording ends, and no Cancel path
+/// of any dialog drops it. Only an explicit Discard (still in the history) or a successful save clears the unsaved flag.</summary>
+public sealed class RecordingKeeper(ISaveDialogs dialogs, MacroSaver saver, RecordingHistory history, DraftStore draft, Func<DateTime> now)
+{
+    public Macro? Current { get; private set; }
+
+    public bool Unsaved { get; private set; }
+
+    public string? SavedPath { get; private set; }
+
+    public string? HistoryPath { get; private set; }
+
+    /// <summary>History write problem (the recording is still in memory and in the draft).</summary>
+    public string? HistoryError { get; private set; }
+
+    /// <summary>Recording ended: the macro goes to the history first, then the working draft is removed.</summary>
+    public void RecordingFinished(Macro macro)
+    {
+        ArgumentNullException.ThrowIfNull(macro);
+        Current = macro;
+        Unsaved = true;
+        SavedPath = null;
+        try
+        {
+            HistoryPath = history.Add(macro, now());
+            HistoryError = null;
+            draft.Clear();
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            HistoryError = e.GetType().Name; // the draft stays as the copy on disk
+        }
+    }
+
+    /// <summary>A macro opened from a file: nothing unsaved.</summary>
+    public void Opened(Macro macro, string path)
+    {
+        Current = macro;
+        Unsaved = false;
+        SavedPath = path;
+    }
+
+    /// <summary>Before a new recording or exit replaces the current one. False = the user cancelled: keep everything as it is.</summary>
+    public bool ConfirmReplace()
+    {
+        if (!Unsaved || Current is null)
+        {
+            return true;
+        }
+
+        return dialogs.AskUnsaved(Current.Name) switch
+        {
+            UnsavedAnswer.Save => SaveAs(),
+            UnsavedAnswer.Discard => true,
+            _ => false,
+        };
+    }
+
+    /// <summary>Save with a path dialog. False when cancelled or failed; the recording stays in memory either way.</summary>
+    public bool SaveAs()
+    {
+        if (Current is null)
+        {
+            return false;
+        }
+
+        while (true)
+        {
+            var path = dialogs.AskSavePath(AtomicFile.SafeName(Current.Name));
+            if (path is null)
+            {
+                return false;
+            }
+
+            if (File.Exists(path) && !string.Equals(path, SavedPath, StringComparison.OrdinalIgnoreCase) && !dialogs.ConfirmOverwrite(path))
+            {
+                continue;
+            }
+
+            var result = saver.Save(Current, path, now());
+            if (result.Ok)
+            {
+                Unsaved = false;
+                SavedPath = path;
+                return true;
+            }
+
+            if (dialogs.SaveFailed(result) == SaveFailedAnswer.Close)
+            {
+                return false;
+            }
+        }
+    }
+}

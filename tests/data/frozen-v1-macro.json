@@ -1,0 +1,19 @@
+{
+  "format": "retasked-macro",
+  "formatVersion": 1,
+  "minReaderVersion": 1,
+  "name": "frozen v1",
+  "capabilities": [],
+  "monitors": [
+    {"id":"\\\\.\\DISPLAY2","x":-3840,"y":-200,"w":3840,"h":2160,"dpi":144,"primary":false},
+    {"id":"\\\\.\\DISPLAY1","x":0,"y":0,"w":2560,"h":1440,"dpi":96,"primary":true}
+  ],
+  "streams": [],
+  "images": [],
+  "actions": [
+    {"type":"key","t":0,"vk":65,"sc":30,"ext":false,"down":true},
+    {"type":"key","t":15625,"vk":65,"sc":30,"ext":false,"down":false},
+    {"type":"move","t":20000,"x":-1920,"y":300,"mon":0,"nx":0.5001302083333333,"ny":0.23171296296296295},
+    {"type":"button","t":30000,"button":"left","down":true,"x":100,"y":200,"mon":1,"nx":0.0392578125,"ny":0.1392361111111111,"space":"client","wnx":0.25,"wny":0.75}
+  ]
+}

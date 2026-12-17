@@ -1,0 +1,121 @@
+using System.IO;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+
+namespace ReTasked.Storage;
+
+/// <summary>settings.json with a schema version. A corrupt file is kept as settings.json.bak and safe defaults are used
+/// (<see cref="RecoveredFromCorruption"/> tells the UI to say so); unknown keys are kept on save.</summary>
+public sealed class AppSettings
+{
+    public const int SchemaVersion = 1;
+    private JsonObject _raw = [];
+
+    public bool FirstRecordingWarningShown { get; set; }
+
+    /// <summary>Record clicks only: no keys, no mouse movement (privacy mode).</summary>
+    public bool ClicksOnly { get; set; }
+
+    /// <summary>Stop playback when the cursor reaches a screen corner (failsafe). Off lets macros click in corners.</summary>
+    public bool CornerStop { get; set; } = true;
+
+    /// <summary>OLED protection of the bar (both on by default).</summary>
+    public bool BarDim { get; set; } = true;
+
+    public bool BarHideAtEdge { get; set; } = true;
+    public bool BarLabels { get; set; }
+
+    /// <summary>Bar position (physical pixels) per monitor layout key.</summary>
+    public Dictionary<string, (int X, int Y)> BarPositions { get; } = new(StringComparer.Ordinal);
+
+    public int Loops { get; set; } = 1;
+
+    public bool LoopForever { get; set; }
+
+    public int SpeedPermille { get; set; } = 1000;
+
+    /// <summary>Timing randomness: off by default.</summary>
+    public bool RandomOn { get; set; }
+
+    public int RandomMs { get; set; } = 20;
+
+    public bool RecoveredFromCorruption { get; private set; }
+
+    public static AppSettings Load(string path)
+    {
+        var s = new AppSettings();
+        if (!File.Exists(path))
+        {
+            return s;
+        }
+
+        try
+        {
+            var node = JsonNode.Parse(File.ReadAllText(path)) as JsonObject ?? throw new JsonException("not an object");
+            s._raw = node;
+            s.FirstRecordingWarningShown = node["firstRecordingWarningShown"]?.GetValue<bool>() ?? false;
+            s.ClicksOnly = node["clicksOnly"]?.GetValue<bool>() ?? false;
+            s.CornerStop = node["cornerStop"]?.GetValue<bool>() ?? true;
+            s.BarDim = node["barDim"]?.GetValue<bool>() ?? true;
+            s.BarHideAtEdge = node["barHideAtEdge"]?.GetValue<bool>() ?? true;
+            s.BarLabels = node["barLabels"]?.GetValue<bool>() ?? false;
+            s.Loops = Math.Max(1, node["loops"]?.GetValue<int>() ?? 1);
+            s.LoopForever = node["loopForever"]?.GetValue<bool>() ?? false;
+            s.SpeedPermille = Math.Clamp(node["speedPermille"]?.GetValue<int>() ?? 1000, 100, 10_000);
+            s.RandomOn = node["randomOn"]?.GetValue<bool>() ?? false;
+            s.RandomMs = Math.Clamp(node["randomMs"]?.GetValue<int>() ?? 20, 1, 1000);
+            if (node["barPositions"] is JsonObject positions)
+            {
+                foreach (var (key, value) in positions)
+                {
+                    if (value is JsonArray { Count: 2 } xy && xy[0] is JsonValue vx && xy[1] is JsonValue vy && vx.TryGetValue<int>(out var x) && vy.TryGetValue<int>(out var y))
+                    {
+                        s.BarPositions[key] = (x, y);
+                    }
+                }
+            }
+        }
+        catch (Exception e) when (e is JsonException or InvalidOperationException or FormatException or IOException or UnauthorizedAccessException)
+        {
+            try
+            {
+                File.Copy(path, path + ".bak", overwrite: true);
+            }
+            catch (Exception copy) when (copy is IOException or UnauthorizedAccessException)
+            {
+                // the defaults are used either way
+            }
+
+            s = new AppSettings { RecoveredFromCorruption = true };
+        }
+
+        return s;
+    }
+
+    public void Save(string path)
+    {
+        _raw["schemaVersion"] = SchemaVersion;
+        _raw["firstRecordingWarningShown"] = FirstRecordingWarningShown;
+        _raw["clicksOnly"] = ClicksOnly;
+        _raw["cornerStop"] = CornerStop;
+        _raw["barDim"] = BarDim;
+        _raw["barHideAtEdge"] = BarHideAtEdge;
+        _raw["barLabels"] = BarLabels;
+        _raw["loops"] = Loops;
+        _raw["loopForever"] = LoopForever;
+        _raw["speedPermille"] = SpeedPermille;
+        _raw["randomOn"] = RandomOn;
+        _raw["randomMs"] = RandomMs;
+        var positions = new JsonObject();
+        foreach (var (key, (x, y)) in BarPositions)
+        {
+            positions[key] = new JsonArray(x, y);
+        }
+
+        _raw["barPositions"] = positions;
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        var tmp = path + ".tmp";
+        File.WriteAllText(tmp, _raw.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
+        File.Move(tmp, path, overwrite: true);
+    }
+}

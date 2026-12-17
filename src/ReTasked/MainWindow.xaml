@@ -1,10 +1,259 @@
 <Window x:Class="ReTasked.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="ReTasked"
-        Width="480"
-        Height="320">
-    <TextBlock Text="ReTasked"
-               HorizontalAlignment="Center"
-               VerticalAlignment="Center" />
+        xmlns:l="clr-namespace:ReTasked.Localization"
+        xmlns:t="clr-namespace:ReTasked.Themes"
+        Title="{l:Tr App.Title}"
+        AutomationProperties.AutomationId="MainWindow"
+        AutomationProperties.Name="{l:Tr Bar.Name}"
+        SizeToContent="WidthAndHeight"
+        ResizeMode="NoResize"
+        WindowStyle="None"
+        ShowActivated="False"
+        ShowInTaskbar="False"
+        Topmost="True"
+        Background="{DynamicResource Brush.Surface.Base}">
+    <!-- The compact bar: a solid surface (no Mica, no transparency), never activated, excluded from capture (code-behind). -->
+    <Border x:Name="Root"
+            Background="{DynamicResource Brush.Surface.Base}"
+            BorderBrush="{DynamicResource Brush.Stroke.Subtle}"
+            BorderThickness="{StaticResource Stroke.Thickness}"
+            CornerRadius="{DynamicResource Bar.Radius}"
+            Padding="{DynamicResource Bar.Padding}"
+            MinHeight="{StaticResource Bar.Height}">
+        <StackPanel x:Name="BarContent">
+            <StackPanel x:Name="BarRow" Orientation="Horizontal">
+                <Border x:Name="Grip"
+                        Background="Transparent"
+                        Width="{StaticResource Target.Min}"
+                        Cursor="SizeAll"
+                        MouseLeftButtonDown="OnGripDown"
+                        ToolTip="{l:Tr Bar.Grip}"
+                        AutomationProperties.AutomationId="BarGrip"
+                        AutomationProperties.Name="{l:Tr Bar.Grip}">
+                    <t:IconView Style="{StaticResource BarIcon}" Data="{StaticResource Icon.Grip}" Foreground="{DynamicResource Brush.Text.Secondary}" />
+                </Border>
+
+                <Border Style="{StaticResource BarGroup}">
+                    <StackPanel Orientation="Horizontal">
+                        <Button x:Name="OpenButton" Style="{StaticResource BarButton}" Click="OnOpen" AutomationProperties.AutomationId="OpenButton">
+                            <StackPanel>
+                                <t:IconView Style="{StaticResource BarIcon}" Data="{StaticResource Icon.Open}" />
+                                <TextBlock Style="{StaticResource BarLabel}" Text="{l:Tr Bar.Open}" />
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="SaveButton" Style="{StaticResource BarButton}" Click="OnSave" AutomationProperties.AutomationId="SaveButton">
+                            <StackPanel>
+                                <t:IconView Style="{StaticResource BarIcon}" Data="{StaticResource Icon.Save}" />
+                                <TextBlock Style="{StaticResource BarLabel}" Text="{l:Tr Bar.Save}" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Border>
+                <Rectangle Style="{StaticResource BarSeparator}" />
+
+                <Border Style="{StaticResource BarGroup}">
+                    <StackPanel Orientation="Horizontal">
+                        <Button x:Name="RecordButton" Style="{StaticResource BarPrimaryButton}" Click="OnRecord" AutomationProperties.AutomationId="RecordButton">
+                            <StackPanel>
+                                <t:IconView x:Name="RecordIcon" Style="{StaticResource BarIcon}" Data="{StaticResource Icon.Record}" Filled="True" />
+                                <TextBlock x:Name="RecordLabel" Style="{StaticResource BarLabel}" Text="{l:Tr Bar.Record}" />
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="PlayButton" Style="{StaticResource BarPrimaryButton}" Click="OnPlayStop" AutomationProperties.AutomationId="PlayButton">
+                            <StackPanel>
+                                <t:IconView x:Name="PlayIcon" Style="{StaticResource BarIcon}" Data="{StaticResource Icon.Play}" Filled="True" />
+                                <TextBlock x:Name="PlayLabel" Style="{StaticResource BarLabel}" Text="{l:Tr Bar.Play}" />
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="LoopButton" Style="{StaticResource BarButton}" Click="OnLoop" AutomationProperties.AutomationId="LoopButton">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                    <t:IconView Style="{StaticResource BarIcon}" Data="{StaticResource Icon.Loop}" />
+                                    <TextBlock x:Name="LoopBadge" Style="{StaticResource BarValue}" Visibility="Collapsed" />
+                                </StackPanel>
+                                <TextBlock Style="{StaticResource BarLabel}" Text="{l:Tr Bar.Loop}" />
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="SpeedButton" Style="{StaticResource BarButton}" Click="OnSpeed" AutomationProperties.AutomationId="SpeedButton">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                    <t:IconView Style="{StaticResource BarIcon}" Data="{StaticResource Icon.Speed}" />
+                                    <TextBlock x:Name="SpeedText" Style="{StaticResource BarValue}" Text="1x" />
+                                </StackPanel>
+                                <TextBlock Style="{StaticResource BarLabel}" Text="{l:Tr Bar.Speed}" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Border>
+                <Rectangle Style="{StaticResource BarSeparator}" />
+
+                <Border Style="{StaticResource BarGroup}">
+                    <StackPanel Orientation="Horizontal">
+                        <Button x:Name="EditorButton" Style="{StaticResource BarButton}" Click="OnEditor" AutomationProperties.AutomationId="EditorButton">
+                            <StackPanel>
+                                <t:IconView Style="{StaticResource BarIcon}" Data="{StaticResource Icon.Actions}" />
+                                <TextBlock Style="{StaticResource BarLabel}" Text="{l:Tr Bar.Editor.Label}" />
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="AdvancedButton" Style="{StaticResource BarButton}" Click="OnAdvanced" AutomationProperties.AutomationId="AdvancedButton">
+                            <StackPanel>
+                                <t:IconView Style="{StaticResource BarIcon}" Data="{StaticResource Icon.Gear}" />
+                                <TextBlock Style="{StaticResource BarLabel}" Text="{l:Tr Bar.Advanced.Label}" />
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="SettingsButton" Style="{StaticResource BarButton}" Click="OnSettings" AutomationProperties.AutomationId="SettingsButton">
+                            <StackPanel>
+                                <t:IconView Style="{StaticResource BarIcon}" Data="{StaticResource Icon.Menu}" Filled="True" />
+                                <TextBlock Style="{StaticResource BarLabel}" Text="{l:Tr Bar.Settings.Label}" />
+                            </StackPanel>
+                            <Button.ContextMenu>
+                                <ContextMenu x:Name="SettingsMenu" Closed="OnMenuClosed">
+                                    <MenuItem x:Name="DimItem" Header="{l:Tr Bar.Dim}" IsCheckable="True" Click="OnIdleOption" />
+                                    <MenuItem x:Name="HideItem" Header="{l:Tr Bar.HideAtEdge}" IsCheckable="True" Click="OnIdleOption" />
+                                    <MenuItem x:Name="LabelsItem" Header="{l:Tr Bar.ShowLabels}" IsCheckable="True" Click="OnLabelsOption" />
+                                    <MenuItem x:Name="ClicksOnlyItem" Header="{l:Tr Bar.ClicksOnly}" IsCheckable="True" Click="OnClicksOnly" AutomationProperties.AutomationId="ClicksOnlyToggle" />
+                                    <MenuItem x:Name="CornerStopItem" Header="{l:Tr Bar.CornerStop}" IsCheckable="True" Click="OnCornerStop" AutomationProperties.AutomationId="CornerStopToggle" />
+                                    <MenuItem x:Name="KeyboardItem" IsCheckable="True" Click="OnKeyboardModeItem" />
+                                    <MenuItem x:Name="MoveItem" Header="{l:Tr Bar.MoveTo}">
+                                        <MenuItem Header="{l:Tr Bar.Spot.TopLeft}" Tag="TopLeft" Click="OnMoveTo" />
+                                        <MenuItem Header="{l:Tr Bar.Spot.TopCenter}" Tag="TopCenter" Click="OnMoveTo" />
+                                        <MenuItem Header="{l:Tr Bar.Spot.TopRight}" Tag="TopRight" Click="OnMoveTo" />
+                                        <MenuItem Header="{l:Tr Bar.Spot.BottomLeft}" Tag="BottomLeft" Click="OnMoveTo" />
+                                        <MenuItem Header="{l:Tr Bar.Spot.BottomCenter}" Tag="BottomCenter" Click="OnMoveTo" />
+                                        <MenuItem Header="{l:Tr Bar.Spot.BottomRight}" Tag="BottomRight" Click="OnMoveTo" />
+                                    </MenuItem>
+                                    <Separator />
+                                    <MenuItem Header="{l:Tr Bar.ImportRec}" Click="OnImportRec" />
+                                    <MenuItem Header="{l:Tr Bar.Diagnostics}" Click="OnDiagnostics" AutomationProperties.AutomationId="DiagnosticsButton" />
+                                    <MenuItem Header="{l:Tr Bar.Exit}" Click="OnExit" />
+                                </ContextMenu>
+                            </Button.ContextMenu>
+                        </Button>
+                    </StackPanel>
+                </Border>
+
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="10,0,6,0">
+                    <t:IconView x:Name="StateIcon"
+                                Style="{StaticResource BarIcon}"
+                                Data="{StaticResource Icon.Dot}"
+                                Filled="True"
+                                Foreground="{DynamicResource Brush.State.Idle}" />
+                    <TextBlock x:Name="StateText"
+                               Style="{StaticResource Text.Caption}"
+                               Foreground="{DynamicResource Brush.State.Idle}"
+                               Margin="{StaticResource Gap.Label}"
+                               MaxWidth="320"
+                               TextTrimming="CharacterEllipsis"
+                               AutomationProperties.AutomationId="StateIndicator"
+                               AutomationProperties.LiveSetting="Polite"
+                               Text="{l:Tr State.Ready}" />
+                </StackPanel>
+            </StackPanel>
+            <!-- Advanced panel: a card (Style Card) in two columns, label left and control right, sections with headers, every field 32 px high on an 8 px grid.
+                 It opens with keyboard mode on, so its fields can be typed into. Its width follows the bar row. -->
+            <Border x:Name="AdvancedPanel" Style="{StaticResource Card}" Visibility="Collapsed" Margin="0,8,0,0"
+                    MinWidth="{StaticResource Adv.MinWidth}" Width="{Binding ActualWidth, ElementName=BarRow}" AutomationProperties.AutomationId="AdvancedPanel">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="{StaticResource Adv.LabelWidth}" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" Grid.ColumnSpan="2" Style="{StaticResource Text.Section}" Margin="0,0,0,2" Text="{l:Tr Adv.Section.Playback}" />
+                    <TextBlock Grid.Row="1" Style="{StaticResource Text.Label}" Text="{l:Tr Adv.Loops}" />
+                    <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal">
+                        <TextBox x:Name="LoopsBox" Style="{StaticResource NumberBox}" Text="1" LostFocus="OnAdvancedChanged" ToolTip="{l:Tr Adv.Tip.Loops}"
+                                 AutomationProperties.Name="{l:Tr Adv.Loops}" AutomationProperties.AutomationId="LoopsBox" />
+                        <TextBlock Style="{StaticResource Text.Caption}" Text="{l:Tr Adv.LoopsHint}" />
+                    </StackPanel>
+                    <TextBlock Grid.Row="2" Style="{StaticResource Text.Label}" Text="{l:Tr Adv.Speed}" />
+                    <ComboBox x:Name="SpeedBox" Grid.Row="2" Grid.Column="1" HorizontalAlignment="Left" SelectionChanged="OnSpeedSelected"
+                              AutomationProperties.Name="{l:Tr Adv.Speed}" AutomationProperties.AutomationId="SpeedBox" />
+                    <TextBlock Grid.Row="3" Style="{StaticResource Text.Label}" Text="{l:Tr Adv.Recent}" />
+                    <ComboBox x:Name="RecentBox" Grid.Row="3" Grid.Column="1" MinWidth="240" HorizontalAlignment="Left" DropDownOpened="OnRecentOpened" SelectionChanged="OnRecentSelected"
+                              AutomationProperties.Name="{l:Tr Adv.Recent}" AutomationProperties.AutomationId="RecentBox" />
+
+                    <TextBlock Grid.Row="4" Grid.ColumnSpan="2" Style="{StaticResource Text.Section}" Text="{l:Tr Adv.Random}" />
+                    <StackPanel Grid.Row="5" Grid.Column="1" Orientation="Horizontal">
+                        <CheckBox x:Name="RandomBox" Content="{l:Tr Adv.RandomOn}" Click="OnAdvancedChanged" AutomationProperties.AutomationId="RandomBox" />
+                        <TextBox x:Name="RandomMsBox" Style="{StaticResource NumberBox}" Text="20" LostFocus="OnAdvancedChanged" ToolTip="{l:Tr Adv.Tip.RandomMs}"
+                                 AutomationProperties.Name="{l:Tr Adv.RandomMs}" />
+                        <TextBlock Style="{StaticResource Text.Caption}" Text="{l:Tr Adv.Unit.Ms}" />
+                    </StackPanel>
+
+                    <TextBlock Grid.Row="6" Grid.ColumnSpan="2" Style="{StaticResource Text.Section}" Text="{l:Tr Adv.Section.Recording}" />
+                    <TextBlock Grid.Row="7" Style="{StaticResource Text.Label}" Text="{l:Tr Adv.MouseMode}" />
+                    <ComboBox x:Name="MouseModeBox" Grid.Row="7" Grid.Column="1" HorizontalAlignment="Left" MinWidth="200" SelectionChanged="OnAdvancedChanged"
+                              AutomationProperties.Name="{l:Tr Adv.MouseMode}" AutomationProperties.AutomationId="MouseModeBox">
+                        <ComboBoxItem Content="{l:Tr Adv.Mouse.Auto}" />
+                        <ComboBoxItem Content="{l:Tr Adv.Mouse.Desktop}" />
+                        <ComboBoxItem Content="{l:Tr Adv.Mouse.Game}" />
+                    </ComboBox>
+
+                    <TextBlock Grid.Row="8" Grid.ColumnSpan="2" Style="{StaticResource Text.Section}" Text="{l:Tr Adv.Target}" />
+                    <TextBlock Grid.Row="9" Style="{StaticResource Text.Label}" Text="{l:Tr Adv.Window}" />
+                    <ComboBox x:Name="TargetBox" Grid.Row="9" Grid.Column="1" MinWidth="240" MaxWidth="360" HorizontalAlignment="Left" DropDownOpened="OnTargetsOpened" SelectionChanged="OnAdvancedChanged"
+                              AutomationProperties.Name="{l:Tr Adv.Target}" AutomationProperties.AutomationId="TargetBox" />
+
+                    <TextBlock Grid.Row="10" Grid.ColumnSpan="2" Style="{StaticResource Text.Section}" Text="{l:Tr Adv.Clicker}" />
+                    <TextBlock Grid.Row="11" Style="{StaticResource Text.Label}" Text="{l:Tr Adv.Clicker.Where}" />
+                    <ComboBox x:Name="ClickWhereBox" Grid.Row="11" Grid.Column="1" SelectedIndex="0" MinWidth="170" HorizontalAlignment="Left" AutomationProperties.Name="{l:Tr Adv.Clicker.Where}">
+                        <ComboBoxItem Content="{l:Tr Adv.Clicker.AtCursor}" />
+                        <ComboBoxItem Content="{l:Tr Adv.Clicker.Fixed}" />
+                    </ComboBox>
+                    <TextBlock Grid.Row="12" Style="{StaticResource Text.Label}" Text="{l:Tr Adv.Clicker.Point}" />
+                    <WrapPanel Grid.Row="12" Grid.Column="1">
+                        <TextBlock Style="{StaticResource Text.Caption}" Margin="0,0,6,0" Text="X" />
+                        <TextBox x:Name="ClickXBox" Style="{StaticResource NumberBox}" Text="0" ToolTip="{l:Tr Adv.Tip.X}" AutomationProperties.Name="X" />
+                        <TextBlock Style="{StaticResource Text.Caption}" Margin="0,0,6,0" Text="Y" />
+                        <TextBox x:Name="ClickYBox" Style="{StaticResource NumberBox}" Text="0" ToolTip="{l:Tr Adv.Tip.Y}" AutomationProperties.Name="Y" />
+                        <Button x:Name="PickButton" Click="OnPickPoint" Content="{l:Tr Adv.Clicker.Pick}" />
+                    </WrapPanel>
+                    <TextBlock Grid.Row="13" Style="{StaticResource Text.Label}" Text="{l:Tr Adv.Clicker.Button}" />
+                    <WrapPanel Grid.Row="13" Grid.Column="1">
+                        <ComboBox x:Name="ClickButtonBox" SelectedIndex="0" AutomationProperties.Name="{l:Tr Adv.Clicker.Button}">
+                            <ComboBoxItem Content="{l:Tr Adv.Clicker.Left}" />
+                            <ComboBoxItem Content="{l:Tr Adv.Clicker.Right}" />
+                            <ComboBoxItem Content="{l:Tr Adv.Clicker.Middle}" />
+                        </ComboBox>
+                        <ComboBox x:Name="ClickCountBox" SelectedIndex="0" AutomationProperties.Name="{l:Tr Adv.Clicker.Kind}">
+                            <ComboBoxItem Content="{l:Tr Adv.Clicker.Single}" />
+                            <ComboBoxItem Content="{l:Tr Adv.Clicker.Double}" />
+                            <ComboBoxItem Content="{l:Tr Adv.Clicker.Triple}" />
+                        </ComboBox>
+                    </WrapPanel>                    <TextBlock Grid.Row="14" Style="{StaticResource Text.Label}" Text="{l:Tr Adv.Clicker.Every}" />
+                    <StackPanel Grid.Row="14" Grid.Column="1" Orientation="Horizontal">
+                        <TextBox x:Name="ClickIntervalBox" Style="{StaticResource NumberBox}" Text="1000" ToolTip="{l:Tr Adv.Tip.Every}" AutomationProperties.Name="{l:Tr Adv.Clicker.Every}" />
+                        <TextBlock Style="{StaticResource Text.Caption}" Text="{l:Tr Adv.Unit.Ms}" />
+                    </StackPanel>
+                    <TextBlock Grid.Row="15" Style="{StaticResource Text.Label}" Text="{l:Tr Adv.Clicker.Times}" />
+                    <StackPanel Grid.Row="15" Grid.Column="1" Orientation="Horizontal">
+                        <TextBox x:Name="ClickTimesBox" Style="{StaticResource NumberBox}" Text="10" ToolTip="{l:Tr Adv.Tip.Times}" AutomationProperties.Name="{l:Tr Adv.Clicker.Times}" />
+                        <TextBlock Style="{StaticResource Text.Caption}" Text="{l:Tr Adv.Clicker.TimesHint}" />
+                    </StackPanel>
+                    <Button Grid.Row="16" Grid.Column="1" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left" Margin="0,12,0,0" Click="OnStartClicker"
+                            Content="{l:Tr Adv.Clicker.Start}" AutomationProperties.AutomationId="ClickerStart" />
+                </Grid>
+            </Border>        </StackPanel>
+    </Border>
 </Window>

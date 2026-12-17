@@ -1,0 +1,136 @@
+{ "date": "2026-12-16", "runs": [{
+  "state": "visible",
+  "seconds": 30,
+  "samples": 10029,
+  "errorUs": {
+    "p50": 0.2,
+    "p99": 0.7,
+    "p999": 251.7,
+    "max": 14814.6,
+    "over1ms": 5,
+    "over2ms": 5
+  },
+  "timerOvershootUs": {
+    "p50": 287.7,
+    "p99": 685.3,
+    "p999": 1079.5,
+    "max": 1676.6,
+    "over1ms": 17,
+    "over2ms": 0
+  },
+  "finalMarginUs": 1038,
+  "over2msSamples": [
+    {
+      "sample": 9898,
+      "us": 14814
+    },
+    {
+      "sample": 9899,
+      "us": 13305
+    },
+    {
+      "sample": 9900,
+      "us": 10583
+    },
+    {
+      "sample": 9901,
+      "us": 6032
+    },
+    {
+      "sample": 9902,
+      "us": 2575
+    }
+  ],
+  "throttlingWarnings": [],
+  "os": "Microsoft Windows NT 10.0.26300.0"
+},{
+  "state": "minimised",
+  "seconds": 30,
+  "samples": 10029,
+  "errorUs": {
+    "p50": 0.2,
+    "p99": 0.6,
+    "p999": 362.4,
+    "max": 14768.5,
+    "over1ms": 6,
+    "over2ms": 5
+  },
+  "timerOvershootUs": {
+    "p50": 282.9,
+    "p99": 688.4,
+    "p999": 1084.7,
+    "max": 1475.6,
+    "over1ms": 17,
+    "over2ms": 0
+  },
+  "finalMarginUs": 1108,
+  "over2msSamples": [
+    {
+      "sample": 9898,
+      "us": 14768
+    },
+    {
+      "sample": 9899,
+      "us": 13252
+    },
+    {
+      "sample": 9900,
+      "us": 10529
+    },
+    {
+      "sample": 9901,
+      "us": 5979
+    },
+    {
+      "sample": 9902,
+      "us": 2522
+    }
+  ],
+  "throttlingWarnings": [],
+  "os": "Microsoft Windows NT 10.0.26300.0"
+},{
+  "state": "hidden",
+  "seconds": 30,
+  "samples": 10029,
+  "errorUs": {
+    "p50": 0.2,
+    "p99": 0.6,
+    "p999": 225.5,
+    "max": 15848.3,
+    "over1ms": 6,
+    "over2ms": 5
+  },
+  "timerOvershootUs": {
+    "p50": 288.7,
+    "p99": 722.7,
+    "p999": 1069.3,
+    "max": 1534.4,
+    "over1ms": 19,
+    "over2ms": 0
+  },
+  "finalMarginUs": 1441,
+  "over2msSamples": [
+    {
+      "sample": 9898,
+      "us": 15848
+    },
+    {
+      "sample": 9899,
+      "us": 14431
+    },
+    {
+      "sample": 9900,
+      "us": 11708
+    },
+    {
+      "sample": 9901,
+      "us": 7158
+    },
+    {
+      "sample": 9902,
+      "us": 3701
+    }
+  ],
+  "throttlingWarnings": [],
+  "os": "Microsoft Windows NT 10.0.26300.0"
+}] }

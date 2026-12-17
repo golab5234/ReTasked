@@ -1,0 +1,10 @@
+; English installer strings (ASCII).
+LangString NextButton ${LANG_ENGLISH} "I Agree"
+LangString LicenseHeader ${LANG_ENGLISH} "ReTasked is free software under the MIT licence. Read it and click I Agree to continue."
+LangString PrivacyHeader ${LANG_ENGLISH} "Privacy: what the program does and does not do. Read it and click I Agree to continue."
+LangString SecMain ${LANG_ENGLISH} "ReTasked (required)"
+LangString SecShortcut ${LANG_ENGLISH} "Start Menu shortcut"
+LangString SecAssoc ${LANG_ENGLISH} "Open .retask macros with ReTasked and list it under Open with for .rec (current user only)"
+LangString SecUnMain ${LANG_ENGLISH} "ReTasked program files and registry entries (required)"
+LangString SecUnData ${LANG_ENGLISH} "Also delete my settings and logs (recordings, drafts and saved macros are never deleted)"
+LangString CloseRunning ${LANG_ENGLISH} "ReTasked is running. Close it (also from the tray icon) and click Retry."

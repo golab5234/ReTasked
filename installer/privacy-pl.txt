@@ -1,0 +1,19 @@
+﻿ReTasked - prywatność
+
+Co robi program:
+- Nagrywa Twoją klawiaturę i mysz TYLKO gdy naciśniesz Nagraj, a odtwarza po naciśnięciu Odtwórz. Nagrania zostają na tym komputerze, w plikach, które sam zapisujesz. Nic nie jest wysyłane.
+- Klawisze wpisywane w polach haseł nie są nagrywane. Jeśli program nie potrafi rozpoznać, czy pole jest polem hasła, nie nagrywa klawiszy w ogóle.
+- Ta wersja NIE łączy się z internetem. Strona zgłoszenia błędu otwiera się tylko po kliknięciu przycisku, w Twojej przeglądarce.
+- Kolejna wersja może sprawdzać w GitHub Releases, czy jest nowa wersja, najwyżej raz dziennie. To będzie jedyne połączenie programu; nie wysyła żadnych danych osobowych. Opcja na następnej stronie ("Sprawdzaj w GitHub nowe wersje") zapamiętuje Twój wybór; bez zaznaczenia program nigdy nie sprawdzi.
+
+Czego program nie robi:
+- Brak telemetrii, analityki, kont i reklam.
+- Brak trybu ukrytego: gdy program nagrywa lub odtwarza, pokazuje to.
+- Brak sterownika jądra. Opcjonalny pomocnik z uprawnieniami administratora startuje dopiero po Twojej zgodzie, za każdym razem.
+
+Co zmienia instalator (tylko bieżący użytkownik, bez praw administratora):
+- Pliki programu w %LOCALAPPDATA%\Programs\ReTasked i skrót w menu Start.
+- Wpisy w rejestrze wyłącznie w HKEY_CURRENT_USER: wpis odinstalowania, typ plików .retask oraz wpis, który pokazuje ReTasked w "Otwórz za pomocą" dla plików .rec. Instalator nigdy nie zmienia domyślnego programu żadnego typu plików.
+- Dezinstalator usuwa dokładnie te wpisy. Twoje ustawienia, nagrania i zapisane makra zostają, chyba że zaznaczysz usunięcie ustawień i logów (nagrania i zapisane makra nigdy nie są usuwane).
+
+Pełny tekst: PRIVACY.md w repozytorium projektu.

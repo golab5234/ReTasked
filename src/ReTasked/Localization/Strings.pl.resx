@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="App.Title" xml:space="preserve"><value>ReTasked</value></data>
+  <data name="Bar.Record" xml:space="preserve"><value>Nagrywaj</value></data>
+  <data name="Bar.Play" xml:space="preserve"><value>Odtwórz</value></data>
+  <data name="Bar.Stop" xml:space="preserve"><value>Zatrzymaj</value></data>
+  <data name="Bar.Unavailable" xml:space="preserve"><value>Jeszcze niedostępne w tej wersji</value></data>
+  <data name="State.Ready" xml:space="preserve"><value>Gotowy</value></data>
+  <data name="Tray.Tooltip" xml:space="preserve"><value>ReTasked - gotowy</value></data>
+  <data name="Tray.Show" xml:space="preserve"><value>Pokaż ReTasked</value></data>
+  <data name="Tray.Exit" xml:space="preserve"><value>Zakończ</value></data>
+  <data name="State.Recording" xml:space="preserve"><value>Nagrywanie...</value></data>
+  <data name="State.RecordingGame" xml:space="preserve"><value>Nagrywanie (tryb gry: surowy ruch myszy)...</value></data>
+  <data name="State.Recorded" xml:space="preserve"><value>Nagrano akcji: {0}</value></data>
+  <data name="State.Playing" xml:space="preserve"><value>Odtwarzanie...</value></data>
+  <data name="State.PausedPrefix" xml:space="preserve"><value>Wstrzymano:</value></data>
+  <data name="State.Done" xml:space="preserve"><value>Zakończono</value></data>
+  <data name="State.Stopped" xml:space="preserve"><value>Zatrzymano</value></data>
+  <data name="State.Blocked" xml:space="preserve"><value>Zatrzymano: Windows zablokował wejście (okno z wyższymi uprawnieniami?)</value></data>
+  <data name="State.Limit" xml:space="preserve"><value>Zatrzymano: osiągnięto limit czasu</value></data>
+  <data name="State.Failed" xml:space="preserve"><value>Błąd odtwarzania: {0}</value></data>
+  <data name="State.NothingToPlay" xml:space="preserve"><value>Nie ma czego odtworzyć: najpierw nagraj (F10)</value></data>
+  <data name="Pause.Elevated" xml:space="preserve"><value>z przodu jest okno z prawami administratora; klawisze zostały zwolnione</value></data>
+  <data name="Pause.SecureDesktop" xml:space="preserve"><value>widać bezpieczny pulpit (UAC, blokada lub ekran logowania)</value></data>
+  <data name="Pause.ScreenSaver" xml:space="preserve"><value>działa wygaszacz ekranu</value></data>
+  <data name="Pause.RemoteMinimised" xml:space="preserve"><value>okno pulpitu zdalnego jest zminimalizowane</value></data>
+  <data name="Pause.VirtualDesktop" xml:space="preserve"><value>okno docelowe jest na innym pulpicie wirtualnym</value></data>
+  <data name="Pause.StickyKeys" xml:space="preserve"><value>otwarte jest okno Klawiszy trwałych</value></data>
+  <data name="Warn.Hotkey" xml:space="preserve"><value>Nie udało się zarejestrować {0} jako skrótu systemowego (prawdopodobnie używa go {1}); hook klawiatury nadal go obsługuje.</value></data>
+  <data name="Warn.UnknownUser" xml:space="preserve"><value>inny program</value></data>
+  <data name="Bar.Save" xml:space="preserve"><value>Zapisz</value></data>
+  <data name="Bar.ClicksOnly" xml:space="preserve"><value>Tylko kliknięcia</value></data>
+  <data name="Bar.CornerStop" xml:space="preserve"><value>Zatrzymaj, gdy mysz w rogu ekranu</value></data>
+  <data name="Bar.Diagnostics" xml:space="preserve"><value>Diagnostyka</value></data>
+  <data name="Common.Close" xml:space="preserve"><value>Zamknij</value></data>
+  <data name="Common.Cancel" xml:space="preserve"><value>Anuluj</value></data>
+  <data name="Error.Title" xml:space="preserve"><value>ReTasked - coś poszło nie tak</value></data>
+  <data name="Error.Message" xml:space="preserve"><value>Coś poszło nie tak. Program działa dalej, jeśli to możliwe. Raport poniżej nie zawiera danych osobowych (ścieżki i nazwy są usunięte) i nic nie jest wysyłane automatycznie.</value></data>
+  <data name="Error.Copy" xml:space="preserve"><value>Kopiuj informacje diagnostyczne</value></data>
+  <data name="Error.Report" xml:space="preserve"><value>Zgłoś problem</value></data>
+  <data name="Privacy.PasswordField" xml:space="preserve"><value>Nagrywanie: klawiatura wstrzymana (pole hasła)</value></data>
+  <data name="Privacy.NoAnswer" xml:space="preserve"><value>Nagrywanie: klawiatura wstrzymana (nie wiadomo, czy to pole hasła)</value></data>
+  <data name="Privacy.UserPaused" xml:space="preserve"><value>Nagrywanie: klawiatura wstrzymana (klawisz Pause)</value></data>
+  <data name="Privacy.ClicksOnly" xml:space="preserve"><value>Nagrywanie tylko kliknięć</value></data>
+  <data name="Privacy.FirstWarningTitle" xml:space="preserve"><value>Przed pierwszym nagraniem</value></data>
+  <data name="Privacy.FirstWarning" xml:space="preserve"><value>Gdy nagrywanie jest włączone (F10 włącza i wyłącza), ReTasked zapisuje każdy naciśnięty klawisz. Klawisze wpisywane w polach hasła nie są nagrywane, ale gry i niektóre programy nie zgłaszają pól hasła: naciśnij Pause, aby wstrzymać klawiaturę, albo użyj &quot;Tylko kliknięcia&quot;. Nagrania zostają na tym komputerze.</value></data>
+  <data name="Privacy.Unavailable" xml:space="preserve"><value>Klawisze nie będą nagrywane: ułatwienia dostępu Windows (UI Automation) nie uruchomiły się, więc nie da się wykryć pól hasła.</value></data>
+  <data name="Draft.Failed" xml:space="preserve"><value>Nie udało się zapisać kopii roboczej nagrania; nagranie jest nadal w pamięci.</value></data>
+  <data name="Helper.Start" xml:space="preserve"><value>Uruchom pomocnika wejścia (administrator)</value></data>
+  <data name="Helper.ConsentTitle" xml:space="preserve"><value>Pomocnik wejścia</value></data>
+  <data name="Helper.Consent" xml:space="preserve"><value>Uruchomić pomocnika wejścia jako administrator? Wysyła on tylko klawisze i ruchy myszy do okien uruchomionych jako administrator (np. gry uruchomionej jako administrator), nigdy nie czyta ani nie zapisuje Twoich plików i zamyka się razem z ReTasked. Za chwilę Windows poprosi o zgodę.</value></data>
+  <data name="Helper.Connected" xml:space="preserve"><value>Pomocnik wejścia połączony (administrator)</value></data>
+  <data name="Helper.Failed" xml:space="preserve"><value>Pomocnik wejścia nie połączył się: {0}</value></data>
+  <data name="Helper.Lost" xml:space="preserve"><value>Pomocnik wejścia zakończył działanie; okna administratora znowu wstrzymują odtwarzanie.</value></data>
+  <data name="Save.Title" xml:space="preserve"><value>Zapisz nagranie</value></data>
+  <data name="Save.Filter" xml:space="preserve"><value>Makro ReTasked (*.retask)|*.retask</value></data>
+  <data name="Save.Unsaved" xml:space="preserve"><value>Ostatnie nagranie ({0}) nie jest zapisane. Zapisać je teraz?
+
+Tak = zapisz, Nie = odrzuć (kopia zostaje w historii nagrań), Anuluj = zostaw je i wróć.</value></data>
+  <data name="Save.Overwrite" xml:space="preserve"><value>{0} już istnieje. Zastąpić?</value></data>
+  <data name="Save.FailedAccess" xml:space="preserve"><value>Windows nie pozwolił zapisać pliku w tym miejscu (Kontrolowany dostęp do folderów albo brak uprawnień).
+
+Kopia awaryjna jest bezpieczna tutaj:
+{0}
+
+Aby zapisywać w Dokumentach, zezwól ReTasked w Zabezpieczenia Windows &gt; Ochrona przed wirusami i zagrożeniami &gt; Ochrona przed oprogramowaniem wymuszającym okup &gt; Zezwalaj aplikacji na dostęp przez kontrolowany dostęp do folderów, albo wybierz inny folder.
+
+Wybrać teraz inny folder?</value></data>
+  <data name="Save.FailedIo" xml:space="preserve"><value>Nie udało się zapisać pliku.
+
+Kopia awaryjna jest bezpieczna tutaj:
+{0}
+
+Wybrać teraz inny folder?</value></data>
+  <data name="Save.NoEmergency" xml:space="preserve"><value>(nie udało się zapisać także kopii awaryjnej; nagranie zostaje w pamięci)</value></data>
+  <data name="State.Saved" xml:space="preserve"><value>Zapisano {0}</value></data>
+  <data name="State.Opened" xml:space="preserve"><value>Otwarto {0}: Odtwórz najpierw pokaże podgląd</value></data>
+  <data name="State.Unsupported" xml:space="preserve"><value>Tego typu pliku nie da się jeszcze otworzyć: {0}</value></data>
+  <data name="State.OpenFailed" xml:space="preserve"><value>Nie udało się otworzyć pliku: {0}</value></data>
+  <data name="State.Recovered" xml:space="preserve"><value>Nagranie z poprzedniej sesji zostało odzyskane do historii</value></data>
+  <data name="State.SettingsReset" xml:space="preserve"><value>Plik ustawień był uszkodzony; zachowano kopię i użyto ustawień domyślnych</value></data>
+  <data name="Preview.Title" xml:space="preserve"><value>Podgląd przed pierwszym odtworzeniem</value></data>
+  <data name="Preview.Intro" xml:space="preserve"><value>To makro pochodzi z pliku. Sprawdź każdą akcję przed odtworzeniem.</value></data>
+  <data name="Preview.Summary" xml:space="preserve"><value>{0} naciśnięć klawiszy, {1} kliknięć, {2} ruchów, {3} klawiszy przełączania okien (Win, Alt+Tab, Alt+F4), {4} nieznanych akcji, długość {5} s</value></data>
+  <data name="Preview.Critical" xml:space="preserve"><value>Zawiera akcje, których ta wersja nie rozumie, więc nie można go odtworzyć.</value></data>
+  <data name="Preview.Play" xml:space="preserve"><value>Odtwórz</value></data>
+  <data name="Diag.Title" xml:space="preserve"><value>ReTasked - Diagnostyka</value></data>
+  <data name="Diag.Refresh" xml:space="preserve"><value>Odśwież</value></data>
+  <data name="Diag.Timer" xml:space="preserve"><value>Test zegara (9 s)</value></data>
+  <data name="Diag.Input" xml:space="preserve"><value>Test wejścia</value></data>
+  <data name="Diag.Tester" xml:space="preserve"><value>Tester wejścia</value></data>
+  <data name="Diag.Copy" xml:space="preserve"><value>Kopiuj raport</value></data>
+  <data name="Diag.Busy" xml:space="preserve"><value>Pomiar... okna są minimalizowane, potem ukrywane, na 3 s każde</value></data>
+  <data name="Tester.Title" xml:space="preserve"><value>ReTasked - Tester wejścia</value></data>
+  <data name="Tester.Intro" xml:space="preserve"><value>Co Windows teraz dostarcza do ReTasked (tylko wyświetlane, nigdy zapisywane).</value></data>
+  <data name="Tester.Clear" xml:space="preserve"><value>Wyczyść</value></data>
+  <data name="Tray.Recording" xml:space="preserve"><value>ReTasked - NAGRYWANIE</value></data>
+  <data name="Bar.Name" xml:space="preserve"><value>Pasek ReTasked</value></data>
+  <data name="Bar.Grip" xml:space="preserve"><value>Przeciągnij, aby przesunąć pasek</value></data>
+  <data name="Bar.Open" xml:space="preserve"><value>Otwórz</value></data>
+  <data name="Bar.Loop" xml:space="preserve"><value>Pętla</value></data>
+  <data name="Bar.LoopBadge" xml:space="preserve"><value>∞</value></data>
+  <data name="Bar.LoopOn" xml:space="preserve"><value>do zatrzymania</value></data>
+  <data name="Bar.LoopOff" xml:space="preserve"><value>wyłączona</value></data>
+  <data name="Bar.Speed" xml:space="preserve"><value>Prędkość</value></data>
+  <data name="Bar.Settings" xml:space="preserve"><value>Menu</value></data>
+  <data name="Bar.Editor" xml:space="preserve"><value>Podgląd akcji</value></data>
+  <data name="Bar.Editor.Label" xml:space="preserve"><value>Akcje</value></data>
+  <data name="Bar.Advanced.Label" xml:space="preserve"><value>Opcje</value></data>
+  <data name="Bar.Settings.Label" xml:space="preserve"><value>Menu</value></data>
+  <data name="Bar.ShowLabels" xml:space="preserve"><value>Pokaż podpisy pod ikonami</value></data>
+  <data name="Bar.Advanced" xml:space="preserve"><value>Zaawansowane</value></data>
+  <data name="Bar.Expanded" xml:space="preserve"><value>rozwinięte</value></data>
+  <data name="Bar.Collapsed" xml:space="preserve"><value>zwinięte</value></data>
+  <data name="Bar.Dim" xml:space="preserve"><value>Przyciemniaj pasek w bezczynności</value></data>
+  <data name="Bar.HideAtEdge" xml:space="preserve"><value>Chowaj pasek przy krawędzi ekranu</value></data>
+  <data name="Bar.KeyboardMode" xml:space="preserve"><value>Tryb klawiatury paska</value></data>
+  <data name="Bar.KeyboardOn" xml:space="preserve"><value>Tryb klawiatury paska włączony: Tab przechodzi między przyciskami, Esc go kończy</value></data>
+  <data name="Bar.KeyboardOff" xml:space="preserve"><value>Tryb klawiatury paska wyłączony</value></data>
+  <data name="Bar.MoveTo" xml:space="preserve"><value>Przenieś pasek</value></data>
+  <data name="Bar.MoveNext" xml:space="preserve"><value>Następne miejsce</value></data>
+  <data name="Bar.Spot.TopLeft" xml:space="preserve"><value>U góry po lewej</value></data>
+  <data name="Bar.Spot.TopCenter" xml:space="preserve"><value>U góry na środku</value></data>
+  <data name="Bar.Spot.TopRight" xml:space="preserve"><value>U góry po prawej</value></data>
+  <data name="Bar.Spot.BottomLeft" xml:space="preserve"><value>Na dole po lewej</value></data>
+  <data name="Bar.Spot.BottomCenter" xml:space="preserve"><value>Na dole na środku</value></data>
+  <data name="Bar.Spot.BottomRight" xml:space="preserve"><value>Na dole po prawej</value></data>
+  <data name="Bar.ImportRec" xml:space="preserve"><value>Importuj plik .rec z TinyTask...</value></data>
+  <data name="Bar.Exit" xml:space="preserve"><value>Zakończ</value></data>
+  <data name="Adv.Loops" xml:space="preserve"><value>Powtórz</value></data>
+  <data name="Adv.LoopsHint" xml:space="preserve"><value>razy</value></data>
+  <data name="Adv.Speed" xml:space="preserve"><value>Prędkość</value></data>
+  <data name="Adv.Random" xml:space="preserve"><value>Losowość</value></data>
+  <data name="Adv.RandomOn" xml:space="preserve"><value>Zmieniaj czas akcji o ±</value></data>
+  <data name="Adv.RandomMs" xml:space="preserve"><value>ms w każdą stronę</value></data>
+  <data name="Adv.MouseMode" xml:space="preserve"><value>Tryb myszy</value></data>
+  <data name="Adv.Mouse.Auto" xml:space="preserve"><value>Automatyczny</value></data>
+  <data name="Adv.Mouse.Desktop" xml:space="preserve"><value>Pulpit (pozycje)</value></data>
+  <data name="Adv.Mouse.Game" xml:space="preserve"><value>Gra (surowy ruch)</value></data>
+  <data name="Adv.Target" xml:space="preserve"><value>Okno docelowe</value></data>
+  <data name="Adv.Target.Front" xml:space="preserve"><value>Okno na wierzchu w chwili startu</value></data>
+  <data name="Adv.Recent" xml:space="preserve"><value>Ostatnie makra</value></data>
+  <data name="Adv.Clicker" xml:space="preserve"><value>Autoklikacz</value></data>
+  <data name="Adv.Clicker.Where" xml:space="preserve"><value>Gdzie klikać</value></data>
+  <data name="Adv.Clicker.AtCursor" xml:space="preserve"><value>Pod kursorem</value></data>
+  <data name="Adv.Clicker.Fixed" xml:space="preserve"><value>W stałym punkcie</value></data>
+  <data name="Adv.Clicker.Pick" xml:space="preserve"><value>Wskaż punkt (3 s)</value></data>
+  <data name="Adv.Clicker.Button" xml:space="preserve"><value>Przycisk myszy</value></data>
+  <data name="Adv.Clicker.Left" xml:space="preserve"><value>Lewy</value></data>
+  <data name="Adv.Clicker.Right" xml:space="preserve"><value>Prawy</value></data>
+  <data name="Adv.Clicker.Middle" xml:space="preserve"><value>Środkowy</value></data>
+  <data name="Adv.Clicker.Kind" xml:space="preserve"><value>Rodzaj kliknięcia</value></data>
+  <data name="Adv.Clicker.Single" xml:space="preserve"><value>Pojedyncze</value></data>
+  <data name="Adv.Clicker.Double" xml:space="preserve"><value>Podwójne</value></data>
+  <data name="Adv.Clicker.Triple" xml:space="preserve"><value>Potrójne</value></data>
+  <data name="Adv.Clicker.Every" xml:space="preserve"><value>Odstęp</value></data>
+  <data name="Adv.Clicker.Times" xml:space="preserve"><value>Liczba kliknięć</value></data>
+  <data name="Adv.Clicker.Start" xml:space="preserve"><value>Start</value></data>
+  <data name="Adv.Clicker.Picking" xml:space="preserve"><value>Ustaw kursor w punkcie: zostanie pobrany za 3 sekundy</value></data>
+  <data name="Adv.Clicker.Picked" xml:space="preserve"><value>Pobrano punkt: {0}</value></data>
+  <data name="State.TargetGone" xml:space="preserve"><value>Okno docelowe już nie istnieje: wybierz inne</value></data>
+  <data name="State.BadNumber" xml:space="preserve"><value>Wpisz liczby całkowite z dozwolonego zakresu</value></data>
+  <data name="State.Imported" xml:space="preserve"><value>Zaimportowano {0}: Odtwórz najpierw pokaże podgląd</value></data>
+  <data name="Open.Filter" xml:space="preserve"><value>Makra (*.retask;*.rec)|*.retask;*.rec|Wszystkie pliki (*.*)|*.*</value></data>
+  <data name="Open.FilterRec" xml:space="preserve"><value>Nagrania TinyTask (*.rec)|*.rec</value></data>
+  <data name="Editor.Title" xml:space="preserve"><value>ReTasked - akcje makra (tylko do odczytu)</value></data>
+  <data name="RecImport.Title" xml:space="preserve"><value>Import nagrania z TinyTask</value></data>
+  <data name="RecImport.Intro" xml:space="preserve"><value>TinyTask zapisuje pozycje w logicznych pikselach ekranu, na którym nagrywał. Podaj rozdzielczość i skalowanie Windows tamtego ekranu, aby kliknięcia trafiły w te same miejsca.</value></data>
+  <data name="RecImport.Resolution" xml:space="preserve"><value>Rozdzielczość (piksele)</value></data>
+  <data name="RecImport.Width" xml:space="preserve"><value>Szerokość</value></data>
+  <data name="RecImport.Height" xml:space="preserve"><value>Wysokość</value></data>
+  <data name="RecImport.Scale" xml:space="preserve"><value>Skalowanie Windows</value></data>
+  <data name="RecImport.Suggested" xml:space="preserve"><value>Sugerowane na podstawie pozycji w pliku: {0} %</value></data>
+  <data name="RecImport.Import" xml:space="preserve"><value>Importuj</value></data>
+  <data name="Adv.Section.Playback" xml:space="preserve"><value>Odtwarzanie</value></data>
+  <data name="Adv.Section.Recording" xml:space="preserve"><value>Nagrywanie</value></data>
+  <data name="Adv.Window" xml:space="preserve"><value>Okno</value></data>
+  <data name="Adv.Unit.Ms" xml:space="preserve"><value>ms</value></data>
+  <data name="Adv.Clicker.TimesHint" xml:space="preserve"><value>(0 = do zatrzymania)</value></data>
+  <data name="Adv.Tip.Loops" xml:space="preserve"><value>Ile razy odtworzyć makro. Przycisk Pętla na pasku powtarza je do zatrzymania.</value></data>
+  <data name="Adv.Tip.RandomMs" xml:space="preserve"><value>Największe losowe przesunięcie czasu każdej akcji, w milisekundach</value></data>
+  <data name="Adv.Tip.X" xml:space="preserve"><value>Pozycja pozioma kliknięcia, w pikselach ekranu</value></data>
+  <data name="Adv.Tip.Y" xml:space="preserve"><value>Pozycja pionowa kliknięcia, w pikselach ekranu</value></data>
+  <data name="Adv.Tip.Every" xml:space="preserve"><value>Czas między kliknięciami, w milisekundach</value></data>
+  <data name="Adv.Tip.Times" xml:space="preserve"><value>Ile razy kliknąć; 0 = do zatrzymania</value></data>
+  <data name="Common.Ok" xml:space="preserve"><value>OK</value></data>
+  <data name="Common.Yes" xml:space="preserve"><value>Tak</value></data>
+  <data name="Common.No" xml:space="preserve"><value>Nie</value></data>
+  <data name="Adv.Clicker.Point" xml:space="preserve"><value>Punkt</value></data>
+</root>

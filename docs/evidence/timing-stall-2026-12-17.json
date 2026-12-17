@@ -1,0 +1,126 @@
+{
+    "note":  "Playback wait lateness (QPC), 3 runs per window state. before = tiered compilation on (stall 18-29 ms about 30.9 s after start, every state); after = TieredCompilation=false (runs of 50 s; the stall time is inside them). Experiments: DOTNET_TieredPGO=0 left a 4.3 ms stall, DOTNET_TieredCompilation=0 none.",
+    "before":  [
+                   {
+                       "run":  "hidden-1",
+                       "p99_us":  0.6,
+                       "p999_us":  205.8,
+                       "max_us":  18612.8,
+                       "over2ms":  6
+                   },
+                   {
+                       "run":  "hidden-2",
+                       "p99_us":  0.6,
+                       "p999_us":  146.6,
+                       "max_us":  18537,
+                       "over2ms":  6
+                   },
+                   {
+                       "run":  "hidden-3",
+                       "p99_us":  0.6,
+                       "p999_us":  218.7,
+                       "max_us":  19792.4,
+                       "over2ms":  6
+                   },
+                   {
+                       "run":  "minimised-1",
+                       "p99_us":  0.5,
+                       "p999_us":  145.2,
+                       "max_us":  18802.9,
+                       "over2ms":  6
+                   },
+                   {
+                       "run":  "minimised-3",
+                       "p99_us":  0.6,
+                       "p999_us":  200.4,
+                       "max_us":  18803.6,
+                       "over2ms":  6
+                   },
+                   {
+                       "run":  "visible-1",
+                       "p99_us":  0.6,
+                       "p999_us":  322.3,
+                       "max_us":  29111.9,
+                       "over2ms":  12
+                   },
+                   {
+                       "run":  "visible-2",
+                       "p99_us":  0.5,
+                       "p999_us":  206,
+                       "max_us":  19788.9,
+                       "over2ms":  6
+                   },
+                   {
+                       "run":  "visible-3",
+                       "p99_us":  0.6,
+                       "p999_us":  164.2,
+                       "max_us":  18783.3,
+                       "over2ms":  6
+                   }
+               ],
+    "after":  [
+                  {
+                      "run":  "fix-hidden-1",
+                      "p99_us":  0.5,
+                      "p999_us":  181.4,
+                      "max_us":  319.5,
+                      "over2ms":  0
+                  },
+                  {
+                      "run":  "fix-hidden-2",
+                      "p99_us":  0.5,
+                      "p999_us":  206.6,
+                      "max_us":  498.6,
+                      "over2ms":  0
+                  },
+                  {
+                      "run":  "fix-hidden-3",
+                      "p99_us":  0.5,
+                      "p999_us":  137.2,
+                      "max_us":  515.3,
+                      "over2ms":  0
+                  },
+                  {
+                      "run":  "fix-minimised-1",
+                      "p99_us":  0.5,
+                      "p999_us":  95.7,
+                      "max_us":  599.1,
+                      "over2ms":  0
+                  },
+                  {
+                      "run":  "fix-minimised-2",
+                      "p99_us":  0.5,
+                      "p999_us":  134.5,
+                      "max_us":  616.5,
+                      "over2ms":  0
+                  },
+                  {
+                      "run":  "fix-minimised-3",
+                      "p99_us":  0.5,
+                      "p999_us":  142.8,
+                      "max_us":  581.2,
+                      "over2ms":  0
+                  },
+                  {
+                      "run":  "fix-visible-1",
+                      "p99_us":  0.4,
+                      "p999_us":  149,
+                      "max_us":  588.8,
+                      "over2ms":  0
+                  },
+                  {
+                      "run":  "fix-visible-2",
+                      "p99_us":  0.5,
+                      "p999_us":  151.8,
+                      "max_us":  1953.9,
+                      "over2ms":  0
+                  },
+                  {
+                      "run":  "fix-visible-3",
+                      "p99_us":  0.5,
+                      "p999_us":  158.1,
+                      "max_us":  1153.8,
+                      "over2ms":  0
+                  }
+              ]
+}

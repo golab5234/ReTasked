@@ -1,0 +1,10 @@
+﻿; Polish installer strings (UTF-8 with BOM: localisation data).
+LangString NextButton ${LANG_POLISH} "Akceptuję"
+LangString LicenseHeader ${LANG_POLISH} "ReTasked to darmowe oprogramowanie na licencji MIT. Przeczytaj ją i kliknij Akceptuję, aby kontynuować."
+LangString PrivacyHeader ${LANG_POLISH} "Prywatność: co program robi, a czego nie robi. Przeczytaj i kliknij Akceptuję, aby kontynuować."
+LangString SecMain ${LANG_POLISH} "ReTasked (wymagane)"
+LangString SecShortcut ${LANG_POLISH} "Skrót w menu Start"
+LangString SecAssoc ${LANG_POLISH} "Otwieraj makra .retask w ReTasked i pokaż go w „Otwórz za pomocą” dla .rec (tylko bieżący użytkownik)"
+LangString SecUnMain ${LANG_POLISH} "Pliki programu i wpisy w rejestrze (wymagane)"
+LangString SecUnData ${LANG_POLISH} "Usuń też moje ustawienia i logi (nagrania, szkice i zapisane makra nigdy nie są usuwane)"
+LangString CloseRunning ${LANG_POLISH} "ReTasked działa. Zamknij go (też z ikony w zasobniku) i kliknij Ponów."

@@ -1,0 +1,42 @@
+<Window x:Class="ReTasked.Diagnostics.RecImportWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="clr-namespace:ReTasked.Localization"
+        Title="{l:Tr RecImport.Title}"
+        AutomationProperties.AutomationId="RecImportWindow"
+        SizeToContent="WidthAndHeight"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource Brush.Surface.Base}">
+    <StackPanel x:Name="Root" Margin="{StaticResource Padding.Window}" MaxWidth="480">
+        <TextBlock Style="{StaticResource Text.Body}" TextWrapping="Wrap" Text="{l:Tr RecImport.Intro}" />
+        <TextBlock x:Name="FileText" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="{StaticResource Gap.S}" />
+        <Grid Margin="{StaticResource Gap.S}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <TextBlock Style="{StaticResource Text.Body}" Margin="{StaticResource Gap.S}" Text="{l:Tr RecImport.Resolution}" />
+            <StackPanel Grid.Column="1" Orientation="Horizontal">
+                <TextBox x:Name="WidthBox" Style="{StaticResource NumberBox}"
+                         AutomationProperties.Name="{l:Tr RecImport.Width}" AutomationProperties.AutomationId="RecWidth" />
+                <TextBlock Style="{StaticResource Text.Body}" Text="x" />
+                <TextBox x:Name="HeightBox" Style="{StaticResource NumberBox}"
+                         AutomationProperties.Name="{l:Tr RecImport.Height}" AutomationProperties.AutomationId="RecHeight" />
+            </StackPanel>
+            <TextBlock Grid.Row="1" Style="{StaticResource Text.Body}" Margin="{StaticResource Gap.S}" Text="{l:Tr RecImport.Scale}" />
+            <ComboBox x:Name="ScaleBox" Grid.Row="1" Grid.Column="1" HorizontalAlignment="Left"
+                      AutomationProperties.Name="{l:Tr RecImport.Scale}" AutomationProperties.AutomationId="RecScale" />
+        </Grid>
+        <TextBlock x:Name="SuggestText" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="{StaticResource Gap.S}" />
+        <TextBlock x:Name="ErrorText" Style="{StaticResource Text.Body}" TextWrapping="Wrap" Foreground="{DynamicResource Brush.State.Recording}" Visibility="Collapsed" Margin="{StaticResource Gap.S}" />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Style="{StaticResource PrimaryButton}" Click="OnImport" IsDefault="True" Content="{l:Tr RecImport.Import}" AutomationProperties.AutomationId="RecImport" />
+            <Button Style="{StaticResource TextButton}" IsCancel="True" Content="{l:Tr Common.Cancel}" />
+        </StackPanel>
+    </StackPanel>
+</Window>
