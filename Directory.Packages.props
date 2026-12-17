@@ -7,6 +7,7 @@
     <PackageVersion Include="coverlet.MTP" Version="10.1.1" />
     <PackageVersion Include="FlaUI.UIA3" Version="5.0.0" />
     <PackageVersion Include="FsCheck" Version="3.6.0" />
+    <PackageVersion Include="Microsoft.NET.ILLink.Tasks" Version="10.0.16" />
     <PackageVersion Include="Microsoft.Testing.Extensions.TrxReport" Version="2.5.3" />
     <PackageVersion Include="WPF-UI" Version="4.3.0" />
     <PackageVersion Include="xunit.v3" Version="4.0.4" />

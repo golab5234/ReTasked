@@ -24,6 +24,8 @@
     <RootNamespace>ReTasked.InputHelper</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
+    <!-- Pinned here: the SDK would otherwise add this package implicitly with the version of whichever SDK band builds it, and the lock file then differs between machines. -->
+    <PackageReference Include="Microsoft.NET.ILLink.Tasks" PrivateAssets="all" />
     <ProjectReference Include="..\ReTasked.Core\ReTasked.Core.csproj" />
     <ProjectReference Include="..\ReTasked.Platform\ReTasked.Platform.csproj" />
   </ItemGroup>
