@@ -1,6 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
+    <ApplicationIcon>..\..\assets\app.ico</ApplicationIcon>
+    <Product>ReTasked</Product>
+    <Company>ReTasked contributors</Company>
+    <Copyright>MIT License, Copyright (c) 2026 ReTasked contributors</Copyright>
+    <!-- ProductVersion must be identical in every build of a version (SignPath, updater): no +commit suffix. -->
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <Description>ReTasked elevated input helper</Description>
     <TargetFramework>net10.0-windows10.0.22621.0</TargetFramework>
     <SupportedOSPlatformVersion>10.0.22621.0</SupportedOSPlatformVersion>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>

@@ -13,7 +13,7 @@ permissions: {}
 jobs:
   build-test:
     runs-on: windows-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     permissions:
       contents: read
     steps:
@@ -24,6 +24,19 @@ jobs:
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
+      - name: Install NSIS 3.13.0 (not preinstalled on the runner image)
+        shell: powershell
+        run: |
+          choco install nsis --version 3.13.0 -y --no-progress
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          $mk = 'C:\Program Files (x86)\NSIS\makensis.exe'
+          & $mk /VERSION
+      - name: Licence gate (shipped packages vs THIRD-PARTY-NOTICES.md) in Constrained Language Mode
+        shell: powershell
+        run: |
+          $ExecutionContext.SessionState.LanguageMode = 'ConstrainedLanguage'
+          & ./tools/licence-check.ps1
+          exit $LASTEXITCODE
       - name: Verify (build without warnings, tests, features) in Constrained Language Mode
         shell: powershell
         run: |

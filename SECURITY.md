@@ -1,0 +1,17 @@
+# Security policy
+
+## Reporting a vulnerability
+Please report privately: on the repository page open **Security > Report a vulnerability** (GitHub private vulnerability reporting). Do not open a public issue for a vulnerability. You get an answer within about 7 days; fixes for confirmed problems are released as soon as they are tested.
+
+## Supported versions
+Only the latest release receives fixes while the project is below version 1.0.
+
+## What counts
+Anything that lets a normal program or user gain more than they should: the elevated input helper (its pipe, secret and consent), the installer and uninstaller, the file formats (`.retask`, imported `.rec` files are treated as untrusted input), and the update check. Matters of game rules and anti-cheat are not vulnerabilities (see the README FAQ).
+
+## Design rules that protect you
+- The main program never runs elevated. The input helper starts only after consent, at every start.
+- No kernel drivers and no hidden mode, ever.
+- Foreign macros are never played automatically.
+- The program makes no network connection in 0.1.0; later only a once-a-day release check that can be switched off.
+- Releases are built by GitHub Actions on GitHub-hosted runners and carry a build attestation (`gh attestation verify`) and SHA256SUMS.

@@ -1,0 +1,19 @@
+ReTasked - privacy
+
+What the program does:
+- It records your keyboard and mouse input ONLY while you press Record, and plays it back when you press Play. Recordings stay on this computer, in files you save yourself. Nothing is uploaded.
+- Keys typed into password fields are not recorded. If the program cannot tell that a field is a password field, it does not record keys at all.
+- This version makes NO internet connection. Opening the bug report page happens only when you click the button, in your browser.
+- A later version may check GitHub Releases for a new version at most once a day. That is the only connection the program will ever make; it sends no personal data. The option on the next page ("Check GitHub for a new version") stores your choice; leave it unticked and the program will never check.
+
+What the program does not do:
+- No telemetry, no analytics, no accounts, no advertising.
+- No hidden mode: while the program records or plays, it shows that it does.
+- No kernel driver. The optional elevated input helper starts only after you agree, every time.
+
+What the installer changes (current user only, no administrator rights):
+- Program files in %LOCALAPPDATA%\Programs\ReTasked and a Start Menu shortcut.
+- Registry entries under HKEY_CURRENT_USER only: the uninstall entry, the .retask file type, and an entry that lists ReTasked under "Open with" for .rec files. It never changes your default program for any file type.
+- The uninstaller removes exactly these entries. Your settings and saved macros stay unless you tick the option to delete the settings.
+
+Full text: PRIVACY.md in the project repository.

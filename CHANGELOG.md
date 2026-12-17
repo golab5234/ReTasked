@@ -1,0 +1,19 @@
+# Changelog
+
+All notable changes are listed here. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+## [0.1.0]
+
+First release. UNSIGNED (see CODE_SIGNING.md).
+
+### Added
+- Record and play keyboard and mouse input with loops and speed; default hotkeys F10 record, F9 play, F12 emergency stop; mouse-corner failsafe.
+- Emergency stop in several layers and release of every key and button the program pressed, on every way out.
+- Compact capsule bar with OLED idle states, an advanced panel and an autoclicker.
+- Import of TinyTask `.rec` files with a preview; own `.retask` files; saving that never loses an unsaved recording.
+- Privacy for password fields; Pause key for keyboard recording.
+- Optional elevated input helper (consent at every start), Diagnostics with an Input Tester and a redacted report.
+- Per-user NSIS installer (no administrator rights, current-user registry only), portable ZIP, SHA256SUMS and build attestation.
+- Polish and English interface.

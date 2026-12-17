@@ -1,0 +1,31 @@
+name: Bug report
+description: Something does not work or works wrongly
+labels: [bug]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: ReTasked version
+      description: Shown in Diagnostics, filled in when you open this form from the program.
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      description: Steps to reproduce, in order. Which window or game was in front?
+    validations:
+      required: true
+  - type: textarea
+    id: report
+    attributes:
+      label: Diagnostics report
+      description: Open Diagnostics, click "Copy report", paste here. The report is redacted (no key history, no file names from your folders). Read it before you post it.
+      render: text
+  - type: checkboxes
+    id: redaction
+    attributes:
+      label: Privacy
+      options:
+        - label: I checked that the text above contains nothing private (passwords, personal file names).
+          required: true

@@ -1,0 +1,12 @@
+# The owner reviews everything; these paths are listed explicitly because they decide what ships and what is trusted.
+*                          @golab5234
+/.github/                  @golab5234
+/.github/workflows/        @golab5234
+/installer/                @golab5234
+/installer/pe-allowlist.txt @golab5234
+/tools/                    @golab5234
+/Directory.Packages.props  @golab5234
+packages.lock.json       @golab5234
+/assets/                   @golab5234
+/CODE_SIGNING.md           @golab5234
+/SECURITY.md               @golab5234
