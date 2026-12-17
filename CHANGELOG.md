@@ -4,9 +4,9 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
-## [0.1.1]
+## [0.1.2]
 
-First published release (the 0.1.0 tag produced no download). UNSIGNED, pre-release (see CODE_SIGNING.md).
+First published release (the 0.1.0 and 0.1.1 tags produced no download). UNSIGNED, pre-release (see CODE_SIGNING.md).
 
 ### Added
 - Setting "Stop when mouse hits a corner" so a macro can click in a screen corner.
