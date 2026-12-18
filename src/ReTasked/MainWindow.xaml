@@ -21,11 +21,11 @@
             CornerRadius="{DynamicResource Bar.Radius}"
             Padding="{DynamicResource Bar.Padding}"
             MinHeight="{StaticResource Bar.Height}">
-        <StackPanel x:Name="BarContent">
+        <StackPanel x:Name="BarContent" LayoutTransform="{DynamicResource Ui.Scale}">
             <StackPanel x:Name="BarRow" Orientation="Horizontal">
                 <Border x:Name="Grip"
                         Background="Transparent"
-                        Width="{StaticResource Target.Min}"
+                        Width="{StaticResource Bar.Grip}"
                         Cursor="SizeAll"
                         MouseLeftButtonDown="OnGripDown"
                         ToolTip="{l:Tr Bar.Grip}"
@@ -124,6 +124,7 @@
                                         <MenuItem Header="{l:Tr Bar.Spot.BottomRight}" Tag="BottomRight" Click="OnMoveTo" />
                                     </MenuItem>
                                     <Separator />
+                                    <MenuItem Header="{l:Tr Bar.Preferences}" Click="OnPreferences" AutomationProperties.AutomationId="PreferencesButton" />
                                     <MenuItem Header="{l:Tr Bar.Library}" Click="OnLibrary" AutomationProperties.AutomationId="LibraryButton" />
                                     <MenuItem Header="{l:Tr Bar.ImportRec}" Click="OnImportRec" />
                                     <MenuItem Header="{l:Tr Bar.Diagnostics}" Click="OnDiagnostics" AutomationProperties.AutomationId="DiagnosticsButton" />

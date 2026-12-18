@@ -30,8 +30,8 @@ public sealed class SmokeRunner(string folder)
     /// <summary>When set, the Diagnostics window is opened after the main window, captured and its report checked for personal data.</summary>
     public Func<Diagnostics.DiagnosticsWindow>? DiagnosticsFactory { get; set; }
 
-    /// <summary>When set, the macro library window is shown and captured together with the Diagnostics window.</summary>
-    public Func<Library.LibraryWindow>? LibraryFactory { get; set; }
+    /// <summary>When set, these windows are shown and captured (file name, window) together with the Diagnostics window.</summary>
+    public Func<IReadOnlyList<(string File, Window Window)>>? ExtraWindows { get; set; }
 
     public static string? ParseFolder(string[] args)
     {
@@ -87,8 +87,11 @@ public sealed class SmokeRunner(string folder)
             {
                 var diagnostics = factory();
                 diagnostics.Show();
-                var library = LibraryFactory?.Invoke();
-                library?.Show();
+                var extra = ExtraWindows?.Invoke() ?? [];
+                foreach (var (_, w) in extra)
+                {
+                    w.Show();
+                }
                 window.Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, () =>
                 {
                     try
@@ -109,19 +112,20 @@ public sealed class SmokeRunner(string folder)
                         Error("diagnostics screenshot failed: " + e.Message);
                     }
 
-                    try
+                    foreach (var (file, w) in extra)
                     {
-                        if (library is not null)
+                        try
                         {
-                            Snapshot.SavePng(Snapshot.Render((FrameworkElement)library.Content), Path.Combine(Folder, "library.png"));
+                            Snapshot.SavePng(Snapshot.Render((FrameworkElement)System.Windows.Media.VisualTreeHelper.GetChild(w, 0)), Path.Combine(Folder, file));
                         }
-                    }
-                    catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException or ArgumentException)
-                    {
-                        Error("library screenshot failed: " + e.Message);
+                        catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException or ArgumentException)
+                        {
+                            Error(file + " screenshot failed: " + e.Message);
+                        }
+
+                        w.Close();
                     }
 
-                    library?.Close();
                     diagnostics.Close();
                     watchdog.Stop();
                     Finish();

@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Windows;
 using System.Windows.Threading;
@@ -33,6 +34,9 @@ public partial class App : Application
     private RecordingHistory? _history;
     private DiagnosticsWindow? _diagnostics;
     private Library.LibraryWindow? _library;
+    private Preferences.SettingsWindow? _preferences;
+    private readonly CultureInfo _systemCulture = CultureInfo.CurrentUICulture;
+    private bool _closing;
     private bool _helperStarting;
 
     private MainWindow? Shell => MainWindow as MainWindow;
@@ -94,16 +98,22 @@ public partial class App : Application
 
     private void Start(string[] files, (int Seconds, string State, string File)? timing)
     {
-        ThemeService.Apply(Resources, SystemParameters.HighContrast ? AppTheme.HighContrast : AppTheme.Dark);
+        _settings = AppSettings.Load(_paths.Settings);
+        Loc.Culture = Appearance.ResolveCulture(_settings.Language, _systemCulture);
+        Appearance.Apply(Resources, _settings, SystemParameters.HighContrast);
         // Every window gets a dark title bar in the dark theme (set when it loads; the bar has no title bar).
         EventManager.RegisterClassHandler(typeof(Window), FrameworkElement.LoadedEvent, new RoutedEventHandler((s, _) =>
         {
-            if (s is Window w && new System.Windows.Interop.WindowInteropHelper(w).Handle is var h && h != 0)
+            if (s is Window w)
             {
-                ReTasked.Platform.Shell.BarNative.SetDarkTitleBar(h, ThemeService.Current == AppTheme.Dark);
+                DarkTitleBar(w);
+                // The bar scales its own content (it is placed in screen pixels).
+                if (w is not ReTasked.MainWindow && w.Content is FrameworkElement content)
+                {
+                    content.SetResourceReference(FrameworkElement.LayoutTransformProperty, Appearance.ScaleKey);
+                }
             }
         }));
-        _settings = AppSettings.Load(_paths.Settings);
         var draft = new DraftStore(_paths.Drafts);
         _history = new RecordingHistory(_paths.History);
         _keeper = new RecordingKeeper(new WpfSaveDialogs(() => MainWindow, _paths.MacrosRoot), new MacroSaver(_paths.Emergency), _history, draft, () => DateTime.Now);
@@ -111,7 +121,11 @@ public partial class App : Application
         var window = new MainWindow();
         MainWindow = window;
         window.Closing += OnMainClosing;
-        window.Closed += (_, _) => Shutdown();
+        window.Closed += (_, _) =>
+        {
+            _closing = true; // windows closed by the shutdown are not an answer of the user
+            Shutdown();
+        };
         window.ClicksOnly = _settings.ClicksOnly;
         window.CornerStop = _settings.CornerStop;
         window.Bind(_settings);
@@ -178,8 +192,17 @@ public partial class App : Application
         if (_smoke is not null)
         {
             _smoke.DiagnosticsFactory = () => new DiagnosticsWindow(session, _hooks);
-            _smoke.LibraryFactory = () => new Library.LibraryWindow(new Core.Storage.MacroLibrary(_paths.MacrosRoot), _ => { }, () => { });
+            _smoke.ExtraWindows = () =>
+            [
+                ("library.png", new Library.LibraryWindow(new Core.Storage.MacroLibrary(_paths.MacrosRoot), _ => { }, () => { })),
+                ("settings.png", new Preferences.SettingsWindow(_settings, () => { })),
+                ("onboarding.png", new Preferences.OnboardingWindow(_settings, session.HotkeyResults, () => { }, () => { })),
+            ];
             _smoke.Run(window, trayCreated, hooksInstalled);
+        }
+        else if (!_settings.OnboardingDone)
+        {
+            ShowOnboarding(session);
         }
     }
 
@@ -206,6 +229,7 @@ public partial class App : Application
         window.OpenRequested += (_, _) => AskOpen(Loc.Get("Open.Filter"));
         window.ImportRecRequested += (_, _) => AskOpen(Loc.Get("Open.FilterRec"));
         window.LibraryRequested += (_, _) => ShowLibrary();
+        window.PreferencesRequested += (_, _) => ShowPreferences();
         window.RecentRequested += (_, path) => OpenFile(path);
         window.RecentSource = () => _history?.List() ?? [];
         window.EditorRequested += (_, _) => ShowEditor();
@@ -372,6 +396,57 @@ public partial class App : Application
 
         _library = new Library.LibraryWindow(new Core.Storage.MacroLibrary(_paths.MacrosRoot), OpenFile, () => AskOpen(Loc.Get("Open.FilterRec")));
         _library.Show();
+    }
+
+    private static void DarkTitleBar(Window window)
+    {
+        if (new System.Windows.Interop.WindowInteropHelper(window).Handle is var h && h != 0)
+        {
+            ReTasked.Platform.Shell.BarNative.SetDarkTitleBar(h, ThemeService.Current == AppTheme.Dark);
+        }
+    }
+
+    /// <summary>A choice in the settings window or the introduction: applied without a restart and saved.</summary>
+    private void ApplySettings()
+    {
+        Loc.Culture = Appearance.ResolveCulture(_settings.Language, _systemCulture);
+        Appearance.Apply(Resources, _settings, SystemParameters.HighContrast);
+        foreach (Window w in Windows)
+        {
+            DarkTitleBar(w);
+        }
+
+        Shell?.ApplyMouseMode();
+        Shell?.RefreshLanguage();
+        _library?.Refresh();
+        SaveSettings();
+    }
+
+    private void ShowPreferences()
+    {
+        if (_preferences is { IsVisible: true })
+        {
+            _preferences.Activate();
+            return;
+        }
+
+        _preferences = new Preferences.SettingsWindow(_settings, ApplySettings);
+        _preferences.Show();
+    }
+
+    private void ShowOnboarding(MacroSession session)
+    {
+        Preferences.OnboardingWindow? window = null;
+        window = new Preferences.OnboardingWindow(_settings, session.HotkeyResults, ApplySettings, () => new InputTesterWindow(session) { Owner = window }.Show());
+        window.Closed += (_, _) =>
+        {
+            if (!_closing)
+            {
+                _settings.OnboardingDone = true;
+                SaveSettings();
+            }
+        };
+        window.Show();
     }
 
     private void ShowDiagnostics()

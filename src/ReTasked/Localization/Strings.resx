@@ -215,4 +215,34 @@ Choose another folder now?</value></data>
   <data name="Library.NewName" xml:space="preserve"><value>New name of the macro</value></data>
   <data name="Library.DeleteAsk" xml:space="preserve"><value>Move &quot;{0}&quot; to the trash folder? The file is kept in the .trash folder of the library.</value></data>
   <data name="Library.Failed" xml:space="preserve"><value>The operation failed. The file may be in use or the folder is read only.</value></data>
+  <data name="Bar.Preferences" xml:space="preserve"><value>Settings...</value></data>
+  <data name="Prefs.Title" xml:space="preserve"><value>ReTasked - settings</value></data>
+  <data name="Prefs.Appearance" xml:space="preserve"><value>Appearance</value></data>
+  <data name="Prefs.Size" xml:space="preserve"><value>Size</value></data>
+  <data name="Prefs.Size.S" xml:space="preserve"><value>Small</value></data>
+  <data name="Prefs.Size.M" xml:space="preserve"><value>Medium</value></data>
+  <data name="Prefs.Size.L" xml:space="preserve"><value>Large</value></data>
+  <data name="Prefs.Theme" xml:space="preserve"><value>Theme</value></data>
+  <data name="Prefs.Theme.Dark" xml:space="preserve"><value>Dark (default)</value></data>
+  <data name="Prefs.Theme.Light" xml:space="preserve"><value>Light</value></data>
+  <data name="Prefs.Language" xml:space="preserve"><value>Language</value></data>
+  <data name="Prefs.Language.System" xml:space="preserve"><value>Same as Windows</value></data>
+  <data name="Prefs.Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Intro.Title" xml:space="preserve"><value>Welcome to ReTasked</value></data>
+  <data name="Intro.Step" xml:space="preserve"><value>Step {0} of {1}</value></data>
+  <data name="Intro.Hotkeys" xml:space="preserve"><value>Shortcuts</value></data>
+  <data name="Intro.NoConflicts" xml:space="preserve"><value>All shortcuts are free.</value></data>
+  <data name="Intro.Conflicts" xml:space="preserve"><value>Conflicts: {0}. Another program holds these shortcuts.</value></data>
+  <data name="Intro.Taken" xml:space="preserve"><value>taken by {0}</value></data>
+  <data name="Intro.EmergencyStop" xml:space="preserve"><value>Emergency stop</value></data>
+  <data name="Intro.Mouse.Auto" xml:space="preserve"><value>ReTasked picks positions or raw movement by itself.</value></data>
+  <data name="Intro.Mouse.Desktop" xml:space="preserve"><value>Records where the cursor is. For programs and the desktop.</value></data>
+  <data name="Intro.Mouse.Game" xml:space="preserve"><value>Records how the mouse moves. For games that turn the camera.</value></data>
+  <data name="Intro.Test" xml:space="preserve"><value>Test input</value></data>
+  <data name="Intro.Tray" xml:space="preserve"><value>ReTasked stays in the notification area next to the clock: click its icon to bring the bar back.</value></data>
+  <data name="Intro.Skip" xml:space="preserve"><value>Skip</value></data>
+  <data name="Intro.Back" xml:space="preserve"><value>Back</value></data>
+  <data name="Intro.Next" xml:space="preserve"><value>Next</value></data>
+  <data name="Intro.Finish" xml:space="preserve"><value>Finish</value></data>
+  <data name="Intro.TakenWorks" xml:space="preserve"><value>taken by {0}, still works here</value></data>
 </root>

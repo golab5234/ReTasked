@@ -1,5 +1,7 @@
+using System.ComponentModel;
 using System.Globalization;
 using System.Resources;
+using System.Windows.Data;
 using System.Windows.Markup;
 
 namespace ReTasked.Localization;
@@ -14,7 +16,22 @@ public static class Loc
     private static readonly Lazy<IReadOnlyDictionary<string, string>> English = new(() => Load(EnglishResource));
     private static readonly Lazy<IReadOnlyDictionary<string, string>> Polish = new(() => Load(PolishResource));
 
-    public static CultureInfo Culture { get; set; } = CultureInfo.CurrentUICulture;
+    private static CultureInfo _culture = CultureInfo.CurrentUICulture;
+
+    /// <summary>The language of the UI. A change updates every {l:Tr} binding without a restart.</summary>
+    public static CultureInfo Culture
+    {
+        get => _culture;
+        set
+        {
+            ArgumentNullException.ThrowIfNull(value);
+            if (!_culture.Equals(value))
+            {
+                _culture = value;
+                LocSource.Instance.Refresh();
+            }
+        }
+    }
 
     public static string Get(string key)
     {
@@ -38,11 +55,24 @@ public static class Loc
     }
 }
 
+/// <summary>Binding source of the XAML strings: raising "Item[]" re-reads every one of them.</summary>
+public sealed class LocSource : INotifyPropertyChanged
+{
+    public static LocSource Instance { get; } = new();
+
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    public string this[string key] => Loc.Get(key);
+
+    public void Refresh() => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(Binding.IndexerName));
+}
+
 /// <summary>XAML: <c>Text="{l:Tr Bar.Record}"</c>.</summary>
-[MarkupExtensionReturnType(typeof(string))]
+[MarkupExtensionReturnType(typeof(object))]
 public sealed class TrExtension(string key) : MarkupExtension
 {
     public string Key { get; } = key;
 
-    public override object ProvideValue(IServiceProvider serviceProvider) => Loc.Get(Key);
+    public override object ProvideValue(IServiceProvider serviceProvider) =>
+        new Binding("[" + Key + "]") { Source = LocSource.Instance, Mode = BindingMode.OneWay }.ProvideValue(serviceProvider);
 }

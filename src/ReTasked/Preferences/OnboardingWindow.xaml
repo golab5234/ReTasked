@@ -1,0 +1,51 @@
+<Window x:Class="ReTasked.Preferences.OnboardingWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="clr-namespace:ReTasked.Localization"
+        xmlns:p="clr-namespace:ReTasked.Preferences"
+        Title="{l:Tr Intro.Title}"
+        AutomationProperties.AutomationId="OnboardingWindow"
+        Width="520" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource Brush.Surface.Base}">
+    <!-- First run: three steps, every one skippable. -->
+    <StackPanel Margin="{StaticResource Padding.Window}">
+        <TextBlock x:Name="StepText" Style="{StaticResource Text.Caption}" AutomationProperties.AutomationId="IntroStep" />
+
+        <Grid MinHeight="330" Margin="0,8,0,0">
+            <StackPanel x:Name="HotkeysPage">
+                <TextBlock Style="{StaticResource Text.Section}" Margin="0,0,0,4" Text="{l:Tr Intro.Hotkeys}" />
+                <TextBlock x:Name="ConflictText" Style="{StaticResource Text.Body}" TextWrapping="Wrap" AutomationProperties.AutomationId="IntroConflicts" />
+                <StackPanel x:Name="HotkeyList" Margin="0,8,0,0" />
+            </StackPanel>
+
+            <StackPanel x:Name="MousePage" Visibility="Collapsed">
+                <TextBlock Style="{StaticResource Text.Section}" Margin="0,0,0,4" Text="{l:Tr Adv.MouseMode}" />
+                <RadioButton x:Name="AutoRadio" Tag="auto" GroupName="mouse" Checked="OnMouseMode" Content="{l:Tr Adv.Mouse.Auto}" />
+                <TextBlock Style="{StaticResource Text.Caption}" Margin="26,0,0,8" TextWrapping="Wrap" Text="{l:Tr Intro.Mouse.Auto}" />
+                <RadioButton x:Name="DesktopRadio" Tag="desktop" GroupName="mouse" Checked="OnMouseMode" Content="{l:Tr Adv.Mouse.Desktop}" />
+                <TextBlock Style="{StaticResource Text.Caption}" Margin="26,0,0,8" TextWrapping="Wrap" Text="{l:Tr Intro.Mouse.Desktop}" />
+                <RadioButton x:Name="GameRadio" Tag="game" GroupName="mouse" Checked="OnMouseMode" Content="{l:Tr Adv.Mouse.Game}" />
+                <TextBlock Style="{StaticResource Text.Caption}" Margin="26,0,0,8" TextWrapping="Wrap" Text="{l:Tr Intro.Mouse.Game}" />
+                <Button x:Name="TestButton" Style="{StaticResource TextButton}" HorizontalAlignment="Left" Click="OnTest" Content="{l:Tr Intro.Test}"
+                        AutomationProperties.AutomationId="IntroTest" />
+            </StackPanel>
+
+            <StackPanel x:Name="LookPage" Visibility="Collapsed">
+                <TextBlock Style="{StaticResource Text.Section}" Margin="0,0,0,4" Text="{l:Tr Prefs.Appearance}" />
+                <p:AppearancePanel x:Name="Appearance" />
+                <TextBlock Style="{StaticResource Text.Body}" Margin="0,12,0,0" TextWrapping="Wrap" Text="{l:Tr Intro.Tray}" />
+            </StackPanel>
+        </Grid>
+
+        <DockPanel Margin="0,16,0,0">
+            <Button x:Name="SkipButton" DockPanel.Dock="Left" Style="{StaticResource TextButton}" IsCancel="True" Click="OnFinish" Content="{l:Tr Intro.Skip}"
+                    AutomationProperties.AutomationId="IntroSkip" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button x:Name="BackButton" Style="{StaticResource TextButton}" Click="OnBack" Content="{l:Tr Intro.Back}" AutomationProperties.AutomationId="IntroBack" />
+                <Button x:Name="NextButton" Style="{StaticResource PrimaryButton}" Click="OnNext" Content="{l:Tr Intro.Next}" AutomationProperties.AutomationId="IntroNext" />
+                <Button x:Name="FinishButton" Style="{StaticResource PrimaryButton}" Click="OnFinish" Content="{l:Tr Intro.Finish}" AutomationProperties.AutomationId="IntroFinish" />
+            </StackPanel>
+        </DockPanel>
+    </StackPanel>
+</Window>

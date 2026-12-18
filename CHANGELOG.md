@@ -4,6 +4,12 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Added
+- Settings window: interface size (small, medium, large), theme (dark or light) and language (Windows, Polish, English), applied without a restart.
+- First-run introduction in three skippable steps: shortcuts with conflicts, mouse mode with an input test, appearance.
+- Macro library window: search, open, rename, duplicate, delete and import.
+- The chosen mouse recording mode is remembered.
+
 ## [0.1.2]
 
 First published release (the 0.1.0 and 0.1.1 tags produced no download). UNSIGNED, pre-release (see CODE_SIGNING.md).
