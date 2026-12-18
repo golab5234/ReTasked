@@ -34,6 +34,7 @@ public partial class App : Application
     private RecordingHistory? _history;
     private DiagnosticsWindow? _diagnostics;
     private Library.LibraryWindow? _library;
+    private Editor.EditorWindow? _editor;
     private Preferences.SettingsWindow? _preferences;
     private readonly CultureInfo _systemCulture = CultureInfo.CurrentUICulture;
     private bool _closing;
@@ -195,6 +196,10 @@ public partial class App : Application
             _smoke.ExtraWindows = () =>
             [
                 ("library.png", new Library.LibraryWindow(new Core.Storage.MacroLibrary(_paths.MacrosRoot), _ => { }, () => { })),
+                ("editor.png", new Editor.EditorWindow(new Macro
+                {
+                    Actions = { new KeyAction(0, 65, 30, false, true), new KeyAction(80500, 65, 30, false, false), new WheelAction(240000, 120, false) },
+                }, _ => false)),
                 ("settings.png", new Preferences.SettingsWindow(_settings, () => { })),
                 ("onboarding.png", new Preferences.OnboardingWindow(_settings, session.HotkeyResults, () => { }, () => { })),
             ];
@@ -382,7 +387,25 @@ public partial class App : Application
             return;
         }
 
-        new PreviewWindow(macro, viewOnly: true).Show();
+        if (_editor is { IsVisible: true })
+        {
+            _editor.WindowState = WindowState.Normal;
+            _editor.Activate();
+            return;
+        }
+
+        _editor = new Editor.EditorWindow(macro, edited =>
+        {
+            if (_keeper is null || !_session.TryApplyEdit(macro, edited))
+            {
+                return false;
+            }
+
+            _keeper.RecordingFinished(edited);
+            return true;
+        });
+        _editor.Closed += (_, _) => _editor = null;
+        _editor.Show();
     }
 
     private void ShowLibrary()
