@@ -199,4 +199,20 @@ Wybrać teraz inny folder?</value></data>
   <data name="Common.Yes" xml:space="preserve"><value>Tak</value></data>
   <data name="Common.No" xml:space="preserve"><value>Nie</value></data>
   <data name="Adv.Clicker.Point" xml:space="preserve"><value>Punkt</value></data>
+  <data name="Bar.Library" xml:space="preserve"><value>Biblioteka makr...</value></data>
+  <data name="Library.Title" xml:space="preserve"><value>ReTasked - biblioteka makr</value></data>
+  <data name="Library.Search" xml:space="preserve"><value>Szukaj</value></data>
+  <data name="Library.Name" xml:space="preserve"><value>Nazwa</value></data>
+  <data name="Library.Modified" xml:space="preserve"><value>Zmieniono</value></data>
+  <data name="Library.Size" xml:space="preserve"><value>Rozmiar</value></data>
+  <data name="Library.Open" xml:space="preserve"><value>Otwórz</value></data>
+  <data name="Library.Rename" xml:space="preserve"><value>Zmień nazwę</value></data>
+  <data name="Library.Duplicate" xml:space="preserve"><value>Duplikuj</value></data>
+  <data name="Library.Delete" xml:space="preserve"><value>Usuń</value></data>
+  <data name="Library.ImportRec" xml:space="preserve"><value>Importuj .rec...</value></data>
+  <data name="Library.Folder" xml:space="preserve"><value>Otwórz folder</value></data>
+  <data name="Library.Count" xml:space="preserve"><value>{0} z {1} makr</value></data>
+  <data name="Library.NewName" xml:space="preserve"><value>Nowa nazwa makra</value></data>
+  <data name="Library.DeleteAsk" xml:space="preserve"><value>Przenieść &quot;{0}&quot; do kosza? Plik zostaje w folderze .trash biblioteki.</value></data>
+  <data name="Library.Failed" xml:space="preserve"><value>Operacja się nie powiodła. Plik może być używany lub folder jest tylko do odczytu.</value></data>
 </root>

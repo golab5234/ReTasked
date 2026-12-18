@@ -71,6 +71,8 @@ public partial class MainWindow : Window
 
     public event EventHandler? ImportRecRequested;
 
+    public event EventHandler? LibraryRequested;
+
     public event EventHandler? EditorRequested;
 
     public event EventHandler? DiagnosticsRequested;
@@ -599,6 +601,8 @@ public partial class MainWindow : Window
     private void OnAdvanced(object sender, RoutedEventArgs e) => RunCommand(HotkeyCommand.Advanced);
 
     private void OnDiagnostics(object sender, RoutedEventArgs e) => DiagnosticsRequested?.Invoke(this, EventArgs.Empty);
+
+    private void OnLibrary(object sender, RoutedEventArgs e) => LibraryRequested?.Invoke(this, EventArgs.Empty);
 
     private void OnImportRec(object sender, RoutedEventArgs e) => ImportRecRequested?.Invoke(this, EventArgs.Empty);
 

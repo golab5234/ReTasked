@@ -159,4 +159,14 @@ public sealed class ShellTests
             }
         }
     }
+
+    [Fact]
+    public void M2_014_Library_search_filters_by_name_ignoring_case()
+    {
+        var now = DateTime.UtcNow;
+        LibraryEntry[] all = [new("Alpha", "a", now, 1), new("beta test", "b", now, 1), new("Gamma", "c", now, 1)];
+        Assert.Equal(3, Library.LibraryWindow.Filter(all, "  ").Count);
+        Assert.Equal(["beta test"], Library.LibraryWindow.Filter(all, "TEST").Select(e => e.Name));
+        Assert.Empty(Library.LibraryWindow.Filter(all, "zzz"));
+    }
 }

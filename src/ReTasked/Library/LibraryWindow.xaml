@@ -1,0 +1,54 @@
+<Window x:Class="ReTasked.Library.LibraryWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="clr-namespace:ReTasked.Localization"
+        Title="{l:Tr Library.Title}"
+        AutomationProperties.AutomationId="LibraryWindow"
+        Width="760" Height="460" MinWidth="480" MinHeight="300"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource Brush.Surface.Base}">
+    <Window.Resources>
+        <Style TargetType="GridViewColumnHeader">
+            <Setter Property="Background" Value="{DynamicResource Brush.Surface.Overlay}" />
+            <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Primary}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Brush.Stroke.Subtle}" />
+            <Setter Property="HorizontalContentAlignment" Value="Left" />
+            <Setter Property="Padding" Value="8,4" />
+        </Style>
+    </Window.Resources>
+    <Grid Margin="{StaticResource Padding.Window}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <StackPanel Orientation="Horizontal" Margin="{StaticResource Gap.S}">
+            <TextBlock Style="{StaticResource Text.Body}" VerticalAlignment="Center" Margin="0,0,8,0" Text="{l:Tr Library.Search}" />
+            <TextBox x:Name="SearchBox" Width="240" TextChanged="OnSearchChanged"
+                     AutomationProperties.Name="{l:Tr Library.Search}" AutomationProperties.AutomationId="LibrarySearch" />
+        </StackPanel>
+        <ListView x:Name="List" Grid.Row="1" Margin="{StaticResource Gap.S}" SelectionMode="Single" Background="{DynamicResource Brush.Surface.Raised}" Foreground="{DynamicResource Brush.Text.Primary}" BorderBrush="{DynamicResource Brush.Stroke.Subtle}"
+                  MouseDoubleClick="OnOpen" SelectionChanged="OnSelectionChanged"
+                  AutomationProperties.Name="{l:Tr Library.Title}" AutomationProperties.AutomationId="LibraryList">
+            <ListView.View>
+                <GridView>
+                    <GridViewColumn Header="{l:Tr Library.Name}" Width="280" DisplayMemberBinding="{Binding Name}" />
+                    <GridViewColumn Header="{l:Tr Library.Modified}" Width="150" DisplayMemberBinding="{Binding Modified}" />
+                    <GridViewColumn Header="{l:Tr Library.Size}" Width="80" DisplayMemberBinding="{Binding SizeText}" />
+                </GridView>
+            </ListView.View>
+        </ListView>
+        <TextBlock x:Name="CountText" Grid.Row="2" Style="{StaticResource Text.Caption}" Margin="{StaticResource Gap.S}" />
+        <DockPanel Grid.Row="3" Margin="{StaticResource Gap.S}">
+            <WrapPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button x:Name="OpenBtn" Style="{StaticResource PrimaryButton}" Click="OnOpen" Content="{l:Tr Library.Open}" AutomationProperties.AutomationId="LibraryOpen" />
+                <Button x:Name="RenameBtn" Style="{StaticResource TextButton}" Click="OnRename" Content="{l:Tr Library.Rename}" AutomationProperties.AutomationId="LibraryRename" />
+                <Button x:Name="DuplicateBtn" Style="{StaticResource TextButton}" Click="OnDuplicate" Content="{l:Tr Library.Duplicate}" AutomationProperties.AutomationId="LibraryDuplicate" />
+                <Button x:Name="DeleteBtn" Style="{StaticResource TextButton}" Click="OnDelete" Content="{l:Tr Library.Delete}" AutomationProperties.AutomationId="LibraryDelete" />
+                <Button Style="{StaticResource TextButton}" Click="OnImportRec" Content="{l:Tr Library.ImportRec}" AutomationProperties.AutomationId="LibraryImportRec" />
+                <Button Style="{StaticResource TextButton}" Click="OnFolder" Content="{l:Tr Library.Folder}" />
+            </WrapPanel>
+        </DockPanel>
+    </Grid>
+</Window>

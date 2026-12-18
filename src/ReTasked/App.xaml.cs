@@ -32,6 +32,7 @@ public partial class App : Application
     private RecordingKeeper? _keeper;
     private RecordingHistory? _history;
     private DiagnosticsWindow? _diagnostics;
+    private Library.LibraryWindow? _library;
     private bool _helperStarting;
 
     private MainWindow? Shell => MainWindow as MainWindow;
@@ -177,6 +178,7 @@ public partial class App : Application
         if (_smoke is not null)
         {
             _smoke.DiagnosticsFactory = () => new DiagnosticsWindow(session, _hooks);
+            _smoke.LibraryFactory = () => new Library.LibraryWindow(new Core.Storage.MacroLibrary(_paths.MacrosRoot), _ => { }, () => { });
             _smoke.Run(window, trayCreated, hooksInstalled);
         }
     }
@@ -203,6 +205,7 @@ public partial class App : Application
         window.DiagnosticsRequested += (_, _) => ShowDiagnostics();
         window.OpenRequested += (_, _) => AskOpen(Loc.Get("Open.Filter"));
         window.ImportRecRequested += (_, _) => AskOpen(Loc.Get("Open.FilterRec"));
+        window.LibraryRequested += (_, _) => ShowLibrary();
         window.RecentRequested += (_, path) => OpenFile(path);
         window.RecentSource = () => _history?.List() ?? [];
         window.EditorRequested += (_, _) => ShowEditor();
@@ -356,6 +359,19 @@ public partial class App : Application
         }
 
         new PreviewWindow(macro, viewOnly: true).Show();
+    }
+
+    private void ShowLibrary()
+    {
+        if (_library is { IsVisible: true })
+        {
+            _library.Refresh();
+            _library.Activate();
+            return;
+        }
+
+        _library = new Library.LibraryWindow(new Core.Storage.MacroLibrary(_paths.MacrosRoot), OpenFile, () => AskOpen(Loc.Get("Open.FilterRec")));
+        _library.Show();
     }
 
     private void ShowDiagnostics()

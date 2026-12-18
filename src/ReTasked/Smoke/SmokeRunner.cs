@@ -30,6 +30,9 @@ public sealed class SmokeRunner(string folder)
     /// <summary>When set, the Diagnostics window is opened after the main window, captured and its report checked for personal data.</summary>
     public Func<Diagnostics.DiagnosticsWindow>? DiagnosticsFactory { get; set; }
 
+    /// <summary>When set, the macro library window is shown and captured together with the Diagnostics window.</summary>
+    public Func<Library.LibraryWindow>? LibraryFactory { get; set; }
+
     public static string? ParseFolder(string[] args)
     {
         ArgumentNullException.ThrowIfNull(args);
@@ -84,6 +87,8 @@ public sealed class SmokeRunner(string folder)
             {
                 var diagnostics = factory();
                 diagnostics.Show();
+                var library = LibraryFactory?.Invoke();
+                library?.Show();
                 window.Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, () =>
                 {
                     try
@@ -104,6 +109,19 @@ public sealed class SmokeRunner(string folder)
                         Error("diagnostics screenshot failed: " + e.Message);
                     }
 
+                    try
+                    {
+                        if (library is not null)
+                        {
+                            Snapshot.SavePng(Snapshot.Render((FrameworkElement)library.Content), Path.Combine(Folder, "library.png"));
+                        }
+                    }
+                    catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException or ArgumentException)
+                    {
+                        Error("library screenshot failed: " + e.Message);
+                    }
+
+                    library?.Close();
                     diagnostics.Close();
                     watchdog.Stop();
                     Finish();

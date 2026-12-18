@@ -199,4 +199,20 @@ Choose another folder now?</value></data>
   <data name="Common.Yes" xml:space="preserve"><value>Yes</value></data>
   <data name="Common.No" xml:space="preserve"><value>No</value></data>
   <data name="Adv.Clicker.Point" xml:space="preserve"><value>Point</value></data>
+  <data name="Bar.Library" xml:space="preserve"><value>Macro library...</value></data>
+  <data name="Library.Title" xml:space="preserve"><value>ReTasked - macro library</value></data>
+  <data name="Library.Search" xml:space="preserve"><value>Search</value></data>
+  <data name="Library.Name" xml:space="preserve"><value>Name</value></data>
+  <data name="Library.Modified" xml:space="preserve"><value>Modified</value></data>
+  <data name="Library.Size" xml:space="preserve"><value>Size</value></data>
+  <data name="Library.Open" xml:space="preserve"><value>Open</value></data>
+  <data name="Library.Rename" xml:space="preserve"><value>Rename</value></data>
+  <data name="Library.Duplicate" xml:space="preserve"><value>Duplicate</value></data>
+  <data name="Library.Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="Library.ImportRec" xml:space="preserve"><value>Import .rec...</value></data>
+  <data name="Library.Folder" xml:space="preserve"><value>Open folder</value></data>
+  <data name="Library.Count" xml:space="preserve"><value>{0} of {1} macros</value></data>
+  <data name="Library.NewName" xml:space="preserve"><value>New name of the macro</value></data>
+  <data name="Library.DeleteAsk" xml:space="preserve"><value>Move &quot;{0}&quot; to the trash folder? The file is kept in the .trash folder of the library.</value></data>
+  <data name="Library.Failed" xml:space="preserve"><value>The operation failed. The file may be in use or the folder is read only.</value></data>
 </root>
