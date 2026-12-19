@@ -67,6 +67,7 @@ UI size S / M / L scales the whole tree with one LayoutTransform: 0.875 / 1.0 / 
 All animations are off when Windows "Animation effects" is off (`SPI_GETCLIENTAREAANIMATION`).
 
 ## Compact bar
+- The bar keeps a Windows taskbar button when other windows close. Activating or restoring the bar wakes it from idle.
 - A small horizontal bar of icon buttons in three rounded capsules on a solid surface: file (Open, Save) | main actions (Record, Play/Stop, Loop, Speed) | options (Action preview, Options, Menu). Record and Play are the main actions: a resting fill, and while active a filled red (recording) or green (playing) button whose icon becomes the stop square, with the state text beside it (never colour alone). Optional labels under the icons ("Show labels under icons", off by default; they live inside the bar, so dimming, hiding and drift treat them like the icons).
 - Never takes focus from a game; every bar command also has a global hotkey; a "bar keyboard mode" makes it reachable by keyboard and screen readers; "Move bar to..." is the alternative to dragging.
 - Snaps to work-area edges whatever side the taskbar is on; remembers its position per monitor layout and comes back to a visible screen when a monitor is unplugged.

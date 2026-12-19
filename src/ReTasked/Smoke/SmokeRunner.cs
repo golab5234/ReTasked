@@ -66,12 +66,13 @@ public sealed class SmokeRunner(string folder)
                     Error("the main window is not visible");
                 }
 
-                // The compact bar: never activated, no taskbar button, excluded from capture.
+                // The compact bar keeps its taskbar button without taking focus on click.
                 var ex = Platform.Shell.BarNative.ExStyle(window.Handle);
-                _barStyles = (ex & 0x8000000) != 0 && (ex & 0x80) != 0 && Platform.Shell.BarNative.DisplayAffinity(window.Handle) == 0x11;
+                _barStyles = window.ShowInTaskbar && (ex & 0x8000000) != 0 && (ex & 0x40000) != 0
+                    && (ex & 0x80) == 0 && Platform.Shell.BarNative.DisplayAffinity(window.Handle) == 0x11;
                 if (!_barStyles)
                 {
-                    Error("the bar lacks WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW or WDA_EXCLUDEFROMCAPTURE");
+                    Error("the bar failed the taskbar, no-activate or capture exclusion check");
                 }
 
                 Directory.CreateDirectory(Folder);

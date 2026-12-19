@@ -467,6 +467,7 @@ public partial class App : Application
         }
 
         _preferences = new Preferences.SettingsWindow(_settings, ApplySettings);
+        _preferences.Closed += (_, _) => Shell?.Wake();
         _preferences.OpenReleaseRequested += (_, _) => OpenRelease();
         _preferences.RepairRequested += (_, _) => StartHelper(_preferences);
         RefreshNotices();

@@ -12,11 +12,11 @@ public static unsafe class BarNative
 
     public static uint ExStyle(nint hwnd) => (uint)User32.GetWindowLongPtr(hwnd, User32.GwlExStyle);
 
-    /// <summary>WS_EX_TOOLWINDOW (no taskbar button, no Alt+Tab) and WS_EX_NOACTIVATE (never takes focus from a game).
+    /// <summary>WS_EX_APPWINDOW keeps a taskbar button even with WS_EX_NOACTIVATE.
     /// <paramref name="noActivate"/> false = "bar keyboard mode": the bar can be focused by the keyboard and screen readers.</summary>
     public static void SetBarStyles(nint hwnd, bool noActivate)
     {
-        var ex = ExStyle(hwnd) | User32.WsExToolWindow;
+        var ex = (ExStyle(hwnd) & ~User32.WsExToolWindow) | User32.WsExAppWindow;
         ex = noActivate ? ex | User32.WsExNoActivate : ex & ~User32.WsExNoActivate;
         Apply(hwnd, ex);
     }
@@ -42,7 +42,6 @@ public static unsafe class BarNative
     /// <summary>WDA_EXCLUDEFROMCAPTURE: the bar never appears in our own (or any) screenshots. False when Windows refused it.</summary>
     public static bool ExcludeFromCapture(nint hwnd) => User32.SetWindowDisplayAffinity(hwnd, User32.WdaExcludeFromCapture);
 
-    /// <summary>WM_CLOSE, as Alt+F4 sends it (UI tests: the no-activate tool window has no WindowPattern).</summary>
     /// <summary>Asks Windows to draw the title bar of a window dark (or light): no bright caption over a dark OLED theme. Best effort, ignored where unsupported.</summary>
     public static void SetDarkTitleBar(nint hwnd, bool dark)
     {

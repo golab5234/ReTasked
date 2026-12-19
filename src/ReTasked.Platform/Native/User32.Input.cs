@@ -153,6 +153,7 @@ internal static unsafe partial class User32
     public const uint RidInput = 0x10000003;
     public const uint WsPopup = 0x80000000;
     public const uint WsExToolWindow = 0x00000080;
+    public const uint WsExAppWindow = 0x00040000;
     public const uint SpiGetScreenSaverRunning = 0x0072;
     public const uint SpiGetStickyKeys = 0x003A;
     public const int SmRemoteSession = 0x1000;
