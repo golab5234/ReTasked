@@ -1,10 +1,10 @@
-# tools/smoke.ps1 - PROOF THAT THE APP REALLY RUNS (unit tests alone are not evidence). From M1a on, run it before new work and before a feature is marked done.
+# tools/smoke.ps1 - start the built application before marking a feature complete.
 # It starts the REAL built ReTasked.exe with `--smoke <folder>`: the app starts normally (main window, tray icon, hooks), writes <folder>/smoke.json and a PNG
 # of its own main window (RenderTargetBitmap inside the app, so no .NET calls are needed here) and exits by itself within a few seconds.
 # This script then checks the exit code and smoke.json. The PNG is the screenshot evidence: read it with the Read tool for UI work.
 # smoke.json fields (written by the app): ok (true/false), version, mainWindowShown, trayCreated, hooksInstalled, screenshot (file name), errors (list).
-#   smoke.ps1                -> skipped with a note while no ReTasked.exe is built (before M1a), exit 0
-#   smoke.ps1 -Require       -> missing exe is a failure (use from M1a on)
+#   smoke.ps1                -> skipped with a note when no ReTasked.exe is built, exit 0
+#   smoke.ps1 -Require       -> missing exe is a failure
 #   smoke.ps1 -Exe <path>    -> test this exe instead of the newest build under src/
 # Needs an interactive desktop session. Windows PowerShell 5.1 and Constrained Language Mode safe (cmdlets and property reads only, no method calls on .NET objects).
 param([switch]$Require, [string]$Exe = '', [int]$TimeoutSec = 30)
@@ -18,7 +18,7 @@ if (-not $Exe) {
 }
 if (-not $Exe -or -not (Test-Path -LiteralPath $Exe)) {
   if ($Require) { Write-Host 'smoke: FAIL - no built ReTasked.exe under src (run tools/verify.ps1 -Fast first)' -ForegroundColor Red; exit 1 }
-  Write-Host 'smoke: no ReTasked.exe built yet - skipped (from M1a use -Require)' -ForegroundColor Yellow
+  Write-Host 'smoke: no ReTasked.exe built yet - skipped (use -Require to fail)' -ForegroundColor Yellow
   exit 0
 }
 Get-ChildItem -Path $out -File -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue

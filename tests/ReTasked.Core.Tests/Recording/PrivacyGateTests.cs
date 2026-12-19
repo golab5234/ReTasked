@@ -26,6 +26,38 @@ public sealed class PrivacyGateTests
     private List<int> CommittedKeyVks() => [.. _out.Where(r => r.Kind == HookKind.Key).Select(r => r.IsKeyDown ? r.Vk : -r.Vk)];
 
     [Fact]
+    public void M1_018_First_key_after_a_click_waits_for_fresh_focus_evidence()
+    {
+        var g = NewGate();
+        var requested = 0;
+        g.RequestFocusCheck = generation => requested = generation;
+        g.Classified(5, FocusClass.Normal, 1);
+        g.AddHook(HookRecord.Mouse(1000, HookRecord.WmLButtonDown, 1, 1), 1000);
+        g.AddHook(Down(1020, VkA), 1020);
+        g.AddHook(Up(1040, VkA), 1040);
+        g.Pump(1300);
+        Assert.Empty(CommittedKeyVks());
+        Assert.Equal(2, requested);
+        g.Classified(1400, FocusClass.Password, requested);
+        g.Finish(1500);
+        Assert.Empty(CommittedKeyVks());
+        Assert.Equal(KeyboardPause.PasswordField, g.CurrentPause);
+    }
+
+    [Fact]
+    public void M1_018_A_normal_answer_after_a_click_keeps_the_first_key()
+    {
+        var g = NewGate();
+        g.Classified(5, FocusClass.Normal, 1);
+        g.AddHook(HookRecord.Mouse(1000, HookRecord.WmLButtonDown, 1, 1), 1000);
+        g.AddHook(Down(1020, VkA), 1020);
+        g.AddHook(Up(1040, VkA), 1040);
+        g.Classified(1400, FocusClass.Normal, 2);
+        g.Finish(1500);
+        Assert.Equal([VkA, -VkA], CommittedKeyVks());
+    }
+
+    [Fact]
     public void M1_018_Normal_field_keys_commit_after_hold_in_order()
     {
         var g = NewGate();

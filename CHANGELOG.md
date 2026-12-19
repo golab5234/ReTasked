@@ -18,6 +18,12 @@ UNSIGNED pre-release.
 - The chosen mouse recording mode is remembered.
 
 ### Fixed
+- Release held input on pauses during long delays and enforce the playback time limit while waiting.
+- Stop movement and scrolling on emergency stop, including playback through the elevated helper.
+- Recheck the focused field before recording the first keystroke after a click.
+- Ask for confirmation before playing a recovered draft.
+- Keep original macro names when restoring from trash.
+- Preserve unrelated files on upgrade and other applications' file associations on uninstall.
 - Retry adding the notification icon when Explorer is still starting.
 - Refuse playback if physical keys disagree with their preview or a macro mixes relative and absolute moves.
 - Validate backup entries and restore to unused names.

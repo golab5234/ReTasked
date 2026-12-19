@@ -1,5 +1,5 @@
 # tools/check-features.ps1 - validates docs/features.json: a feature may be passes:true only with proof.
-#   kind "auto"   : `test` names a test that has outcome Passed in a TRX file under artifacts/ (substring match on the test name)
+#   kind "auto"   : a passed TRX method starts with the feature id and includes the recorded test id
 #   kind "manual" : `evidence` is "relative/path|sha256" and the file exists with that SHA-256
 #   every U-nn named in `source` must be state "passed" in the local register docs/PROGRESS.md (when present), and a passes:true
 #   feature must say "U-nn passed" in its evidence (checked in CI too, where the local register is absent)
@@ -83,8 +83,9 @@ foreach ($e in $feats) {
   if (-not [string]$e.accept) { $problems += ($id + ': passes:true but the accept sentence (WHEN ... THEN ...) is empty') }
   if ($e.kind -eq 'auto') {
     $t = [string]$e.test
+    $prefix = $id -replace '-', '_'
     if (-not $t) { $problems += ($id + ': passes:true but no test named') }
-    elseif (@($passed | Where-Object { $_ -like ('*' + $t + '*') }).Count -eq 0) { $problems += ($id + ': passes:true but no passed test matches "' + $t + '" in artifacts/**/*.trx') }
+    elseif (@($passed | Where-Object { $_ -like ('*.' + $prefix + '_*') -and $_ -like ('*' + $t + '_*') }).Count -eq 0) { $problems += ($id + ': no passed test matches both the feature and "' + $t + '" in artifacts/**/*.trx') }
   } else {
     $ev = [string]$e.evidence
     $parts = $ev.Split('|')

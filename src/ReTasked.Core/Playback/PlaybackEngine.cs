@@ -91,7 +91,10 @@ public sealed class PlaybackEngine(
 
             var duration = Math.Max(actions.Count > 0 ? actions[^1].TimeUs : 0, 1000);
             scheduler.Start(clock.Now);
-            var start = scheduler.T0;
+            var deadline = options.MaxDurationUs > 0
+                ? (long)Int128.Min(long.MaxValue, scheduler.T0 + (Int128)options.MaxDurationUs * clock.Frequency / 1_000_000)
+                : long.MaxValue;
+            var pollTicks = Math.Max(1, clock.Frequency * PausePollMs / 1000);
             Span<InputEvent> buffer = stackalloc InputEvent[4];
             long iterationBase = 0;
             while (options.Loops == 0 || iterations < options.Loops)
@@ -103,24 +106,58 @@ public sealed class PlaybackEngine(
                         return Result(PlaybackOutcome.Stopped);
                     }
 
-                    if (!WaitWhilePaused(scheduler))
-                    {
-                        return Result(PlaybackOutcome.Stopped);
-                    }
-
                     var jitter = rng is null ? 0 : (long)((Int128)PlaybackOptions.NextJitterUs(rng, options.JitterUs) * clock.Frequency / 1_000_000);
-                    var due = scheduler.Due(iterationBase + actions[i].TimeUs, jitter);
-                    if (!waiter.WaitUntil(due) || CheckStop())
+                    var offset = iterationBase + actions[i].TimeUs;
+                    var due = scheduler.Due(offset, jitter);
+                    long now;
+                    while (true)
                     {
-                        return Result(PlaybackOutcome.Stopped);
+                        var reason = Pauses?.PauseReason();
+                        if (reason is null)
+                        {
+                            var wake = Math.Min(due, deadline);
+                            if (Pauses is not null)
+                            {
+                                wake = Math.Min(wake, clock.Now + pollTicks);
+                            }
+
+                            if (!waiter.WaitUntil(wake) || CheckStop())
+                            {
+                                return Result(PlaybackOutcome.Stopped);
+                            }
+
+                            reason = Pauses?.PauseReason();
+                        }
+
+                        now = clock.Now;
+                        if (now >= deadline)
+                        {
+                            return Result(PlaybackOutcome.LimitReached, "The time limit was reached.");
+                        }
+
+                        if (reason is not null)
+                        {
+                            if (!WaitWhilePaused(scheduler, reason, deadline, pollTicks))
+                            {
+                                return Result(PlaybackOutcome.Stopped);
+                            }
+
+                            if (clock.Now >= deadline)
+                            {
+                                return Result(PlaybackOutcome.LimitReached, "The time limit was reached.");
+                            }
+
+                            due = scheduler.Due(offset, jitter);
+                            continue;
+                        }
+
+                        if (now >= due)
+                        {
+                            break;
+                        }
                     }
 
-                    var now = clock.Now;
                     scheduler.Observe(now, due);
-                    if (options.MaxDurationUs > 0 && ToUs(now - start) > options.MaxDurationUs)
-                    {
-                        return Result(PlaybackOutcome.LimitReached, "The time limit was reached.");
-                    }
 
                     var n = Filter(buffer[..translator.Translate(actions[i], buffer)], options.OwnHotkeyVks);
                     if (!held.Send(sink, buffer[..n], stop))
@@ -183,8 +220,6 @@ public sealed class PlaybackEngine(
         return n;
     }
 
-    private long ToUs(long ticks) => (long)((Int128)ticks * 1_000_000 / clock.Frequency);
-
     private bool CheckStop()
     {
         if (!stop.IsSet && StopKeyProbe?.Invoke() == true)
@@ -196,26 +231,24 @@ public sealed class PlaybackEngine(
     }
 
     /// <summary>Pause: release what we hold, move t0 by the pause length, never press again what was held. False = stopped while paused.</summary>
-    private bool WaitWhilePaused(Scheduler scheduler)
+    private bool WaitWhilePaused(Scheduler scheduler, string reason, long deadline, long pollTicks)
     {
-        var reason = Pauses?.PauseReason();
-        if (reason is null)
-        {
-            return true;
-        }
-
         held.ReleaseAll(sink, physical);
         scheduler.Pause(clock.Now);
         Paused?.Invoke(reason);
-        while (reason is not null)
+        do
         {
-            if (!waiter.WaitUntil(clock.Now + (clock.Frequency * PausePollMs / 1000)) || CheckStop())
+            if (!waiter.WaitUntil(Math.Min(deadline, clock.Now + pollTicks)) || CheckStop())
             {
                 return false;
             }
 
-            reason = Pauses?.PauseReason();
+            if (clock.Now >= deadline)
+            {
+                return true;
+            }
         }
+        while (Pauses?.PauseReason() is not null);
 
         scheduler.Resume(clock.Now);
         Resumed?.Invoke();

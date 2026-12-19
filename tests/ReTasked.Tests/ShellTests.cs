@@ -63,7 +63,7 @@ public sealed class ShellTests
     }
 
     [Fact]
-    public void M2_006_Appearance_settings_round_trip_and_bad_values_fall_back()
+    public void M2_013_M2_006_Appearance_settings_round_trip_and_bad_values_fall_back()
     {
         var path = Path.Combine(Path.GetTempPath(), "retasked-appearance-" + Guid.NewGuid().ToString("N") + ".json");
         try

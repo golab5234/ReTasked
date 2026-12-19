@@ -173,7 +173,7 @@ public partial class App : Application
         if (draft.TryRecover() is { Actions.Count: > 0 } recovered)
         {
             _keeper.RecordingFinished(recovered);
-            session.SetMacro(recovered, trusted: true);
+            session.SetMacro(recovered, trusted: false);
             window.ShowMessage("State.Recovered");
         }
 

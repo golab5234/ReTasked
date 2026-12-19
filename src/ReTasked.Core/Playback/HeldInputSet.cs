@@ -36,7 +36,7 @@ public sealed class HeldInputSet
     }
 
     /// <summary>Sends up to <see cref="MaxBatch"/> events as one call and tracks what was accepted.
-    /// Once <paramref name="stop"/> is set no press is sent any more; a release of something we do not hold is never sent
+    /// Once <paramref name="stop"/> is set only releases are allowed. A release of something we do not hold is never sent
     /// (it would release a key the user holds). Returns false when the sink accepted fewer events than given.</summary>
     public bool Send(IInputSink sink, ReadOnlySpan<InputEvent> events, StopFlag stop)
     {
@@ -51,7 +51,7 @@ public sealed class HeldInputSet
             var n = 0;
             foreach (var e in events)
             {
-                if (e.IsPress && stop.IsSet)
+                if (!e.IsRelease && stop.IsSet)
                 {
                     continue;
                 }

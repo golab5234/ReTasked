@@ -14,7 +14,7 @@ public class LibraryTests
     }
 
     [Fact]
-    public void M2_001_List_returns_macros_sorted_by_name_and_ignores_trash()
+    public void M2_011_List_returns_macros_sorted_by_name_and_ignores_trash()
     {
         using var t = new TempFolder();
         Put(t.Path, "b");
@@ -26,7 +26,7 @@ public class LibraryTests
     }
 
     [Fact]
-    public void M2_002_Rename_and_duplicate_never_overwrite()
+    public void M2_011_M2_001_Rename_and_duplicate_never_overwrite()
     {
         using var t = new TempFolder();
         Put(t.Path, "one");
@@ -42,20 +42,34 @@ public class LibraryTests
     }
 
     [Fact]
-    public void M2_003_Restore_from_trash_returns_the_macro()
+    public void M2_011_Restore_does_not_remove_an_unrecognised_suffix()
     {
         using var t = new TempFolder();
-        Put(t.Path, "x");
+        const string name = "work-day-1-abcdefgh-abcdef-xyz";
+        Put(t.Path, name);
+        var lib = new MacroLibrary(t.Path);
+        var trash = lib.Delete(lib.List()[0].Path);
+        var original = Path.Combine(Path.GetDirectoryName(trash)!, name + ".retask");
+        File.Move(trash, original);
+        lib.Restore(original);
+        Assert.Equal(name, Assert.Single(lib.List()).Name);
+    }
+
+    [Fact]
+    public void M2_011_Restore_from_trash_returns_the_macro()
+    {
+        using var t = new TempFolder();
+        Put(t.Path, "work-day-1");
         var lib = new MacroLibrary(t.Path);
         lib.Delete(lib.List()[0].Path);
         Assert.Empty(lib.List());
         Assert.Single(lib.Trashed());
         lib.Restore(lib.Trashed()[0]);
-        Assert.Single(lib.List());
+        Assert.Equal("work-day-1", Assert.Single(lib.List()).Name);
     }
 
     [Fact]
-    public void M2_004_Backup_zips_macros_keeps_last_n_and_restores()
+    public void M2_012_Backup_zips_macros_keeps_last_n_and_restores()
     {
         using var t = new TempFolder();
         var macros = t.Sub("m");
@@ -73,7 +87,7 @@ public class LibraryTests
     }
 
     [Fact]
-    public void M2_004_Restore_avoids_existing_and_reserved_names()
+    public void M2_012_Restore_avoids_existing_and_reserved_names()
     {
         using var t = new TempFolder();
         Put(t.Path, "a");
@@ -94,7 +108,7 @@ public class LibraryTests
     [InlineData("CON.retask")]
     [InlineData("A.retask")]
     [InlineData("too-large.retask")]
-    public void M2_004_Reject_unsafe_duplicate_and_oversized_entries_before_writing(string name)
+    public void M2_012_M2_004_Reject_unsafe_duplicate_and_oversized_entries_before_writing(string name)
     {
         using var t = new TempFolder();
         var zip = t.Sub("unsafe.zip");
@@ -115,7 +129,7 @@ public class LibraryTests
     }
 
     [Fact]
-    public void M2_005_Restore_rejects_path_traversal()
+    public void M2_012_M2_004_Restore_rejects_path_traversal()
     {
         using var t = new TempFolder();
         var macros = t.Sub("m");

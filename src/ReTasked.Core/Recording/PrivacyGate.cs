@@ -57,6 +57,10 @@ public sealed class PrivacyGate
     /// <summary>Raised when the reason for not recording keys changes (None = recording keys again).</summary>
     public Action<KeyboardPause>? PauseChanged { get; set; }
 
+    public Action<int>? RequestFocusCheck { get; set; }
+
+    private bool _clicked;
+
     public long HoldTicks { get; init; }
 
     public long AnswerTimeoutTicks { get; init; }
@@ -141,9 +145,21 @@ public sealed class PrivacyGate
 
     public void AddHook(HookRecord r, long nowQpc)
     {
+        if (r.Kind == HookKind.Mouse && r.Message is HookRecord.WmLButtonDown or HookRecord.WmRButtonDown or HookRecord.WmMButtonDown)
+        {
+            _clicked = true;
+        }
+
         if (r.Kind == HookKind.Key)
         {
             var down = r.IsKeyDown;
+            // Focus notifications can arrive after the hold buffer has drained.
+            if (_clicked && down && !ClicksOnly && !UserPaused)
+            {
+                _clicked = false;
+                var generation = FocusChanged(nowQpc);
+                RequestFocusCheck?.Invoke(generation);
+            }
             var releaseOfKept = !down && IsKeptDown(r.Vk);
             if ((CurrentPause != KeyboardPause.None && !releaseOfKept) || (!down && !releaseOfKept && _droppedDown.Contains(r.Vk)))
             {

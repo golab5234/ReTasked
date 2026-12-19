@@ -104,6 +104,37 @@ public sealed class HelperPipeTests
     }
 
     [Fact]
+    public void M1_002_Long_timer_conversion_keeps_the_entire_interval()
+    {
+        var ticks = TimeSpan.FromDays(2).Ticks;
+        Assert.Equal(-ticks, Timing.HighResWaiter.RelativeTime(ticks, TimeSpan.TicksPerSecond));
+    }
+
+    [Fact]
+    public void M1_017_Emergency_stop_blocks_the_next_send_even_before_the_reply()
+    {
+        using var server = new HelperPipeServer(Self);
+        var sink = new FakeSink();
+        var down = 0;
+        var args = Args(server, Environment.ProcessId);
+        var helper = new HelperThread(() => HelperHost.Run(args, sink, Environment.ProcessId, () => Volatile.Read(ref down) == 1));
+        using (var conn = server.Accept(TimeSpan.FromSeconds(10)))
+        {
+            Assert.True(conn is not null, server.RejectReason);
+            Assert.Equal(1, conn.Send([KeyADown]));
+            Volatile.Write(ref down, 1);
+            Assert.True(SpinWait.SpinUntil(() => sink.Events.Length == 2, TimeSpan.FromSeconds(3)));
+            var notified = false;
+            conn.StopKeyPressed += () => notified = true;
+            Assert.Equal(0, conn.Send([KeyADown]));
+            Assert.True(notified);
+            Assert.Equal([KeyADown, KeyADown with { Down = false }], sink.Events);
+        }
+
+        Assert.True(helper.Wait(TimeSpan.FromSeconds(5)));
+    }
+
+    [Fact]
     public void M1_017_Right_secret_connects_at_identification_level_and_relays_input()
     {
         using var server = new HelperPipeServer(Self);

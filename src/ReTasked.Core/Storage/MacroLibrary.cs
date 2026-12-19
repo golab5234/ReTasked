@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.IO.Compression;
 using ReTasked.Core.Format;
 
@@ -59,9 +60,9 @@ public sealed class MacroLibrary(string folder)
     public string Restore(string trashedPath)
     {
         var name = Path.GetFileNameWithoutExtension(trashedPath);
-        var cut = name.LastIndexOf('-');
-        cut = cut > 0 ? name.LastIndexOf('-', cut - 1) : -1;
-        var baseName = cut > 0 ? name[..cut] : name;
+        var cut = name.Length - AtomicFile.StampFormat.Length - 1;
+        var baseName = cut > 0 && name[cut] == '-' && DateTime.TryParseExact(name.AsSpan(cut + 1),
+            AtomicFile.StampFormat, CultureInfo.InvariantCulture, DateTimeStyles.None, out _) ? name[..cut] : name;
         var target = FreePath(baseName, except: null);
         File.Move(trashedPath, target);
         return target;

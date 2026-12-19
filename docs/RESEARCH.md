@@ -95,7 +95,7 @@ CrossMacro
 |---|---|---|---|---|
 | Minecraft Java 1.21.x | LWJGL 3.3.3, GLFW (version JSON 1.21.11 and 1.21.4 on disk) | none in vanilla; servers decide (Hypixel bans macros and autoclickers) | windowed or fullscreen; fullscreen reports QUNS 2, not exclusive (probe above) | no (javaw from the Modrinth launcher) |
 | Minecraft Java 26.1-26.2 | LWJGL 3.4.1, GLFW (26.1.2, 26.2 version JSON) | as above | as above | no |
-| Minecraft Java 26.3+ | LWJGL 3.4.3, SDL3 (26.3, 26.4-pre-3 version JSON); Raw Input setting removed in 26.3 snapshot 4, mouse "always uses relative mouse mode" in game | as above | as above | no |
+| Minecraft Java 26.3+ | LWJGL 3.4.3 in 26.3, 3.4.3-mojang in [26.4.1](https://piston-meta.mojang.com/v1/packages/2e78ccd27d8b41f8450ba452a9d47689ee544578/26.4.1.json) (2026-12-17), SDL3. Raw Input setting removed in 26.3 snapshot 4, relative mouse mode in game | as above | as above | no |
 | Roblox | Hyperion (Byfron) anti-tamper; mouse lock in first person / Shift Lock and right-button camera | Community Standards + per-experience rules | borderless window | no |
 | GTA V (Legacy / Enhanced) | in-game "Mouse Input Method": Raw Input / DirectInput / Windows | BattlEye since September 2024 (GTA Online) | Enhanced is DX12 (no exclusive fullscreen); Legacy DX11 offers exclusive fullscreen | no |
 | Counter-Strike 2 | reads raw mouse input (no raw-input toggle in CS2 per community reports; not verified) | VAC; since August 2024 official servers kick players "automating multiple actions from one input" (Snap Tap, null binds), false positives reported | Fullscreen and Fullscreen Windowed; DX11 or Vulkan | no |
@@ -105,7 +105,7 @@ Minecraft details
 - Still to measure by hand (manual test M-15): relative SendInput turns the camera on 1.21.11 with Raw Input on and off and on 26.3 (SDL3); absolute moves give a random camera jump (the GLFW conclusion from the design); Space held 5 / 50 / 100 ms - which holds make a jump (the 50 ms start value). Tool: `InputProbe game <label>` (10 s countdown to focus the game, F12 aborts, Space is always released).
 
 Roblox details
-- The 20-minute idle kick: DevForum threads agree on about 20 minutes without player input; Player.Idled fires after about 2 minutes; there is no supported way to disable it; nothing official says which input resets the timer. Still open: a 25-minute test in a private place with a keep-alive preset is a manual test for a later milestone (not done in this session).
+- Roblox documents [Player.Idled](https://create.roblox.com/docs/reference/engine/classes/Player#Idled) about two minutes after idle classification, repeating every 30 seconds. Automatic disconnection occurs after at least 20 minutes of inactivity. Which inputs reset the timer remains unconfirmed (checked 2026-12-19).
 - Cursor: DevForum reports for the Microsoft Store (UWP) client of the cursor drifting off screen in first person / Shift Lock and of "teleporting" during right-button camera (attributed to the UWP hardware cursor); a 2026 report says the right-button camera unlocks or drifts when the mouse is moved quickly, and another that LockFirstPerson locks the cursor even when the window is not focused. Troubleshooting text: try the website client and turning off the hardware cursor; never blame the macro by default.
 
 Consequences for the design

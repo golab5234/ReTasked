@@ -1,7 +1,7 @@
 # tools/installer-test.ps1 - runs the TEST build of the installer (tools/build-installer.ps1 -TestNames) silently and checks, then uninstalls and checks again:
 #   - nothing is written to HKLM or to Program Files / Program Files (x86) / ProgramData (names before and after must be equal)
 #   - after install: program files, per-user shortcut, uninstall entry, ProgID, extension, .rec OpenWithProgids value
-#   - an upgrade over the same folder (what a second run of the installer does) removes a stale file of the old version and keeps the program working
+#   - a second install preserves unrelated files and uninstall preserves other extension registrations
 #   - after the default silent uninstall: all of that is gone, the user's settings folder is still there (the data option is off by default)
 # The test build uses its own names (ReTasked-Test, .retasktest, ReTasked.MacroTest) so a real installation is never touched.
 # Exit 0 = pass. Windows PowerShell 5.1 and Constrained Language Mode safe.
@@ -71,6 +71,16 @@ Check (Has-Value $recKey 'ReTasked.MacroTest') '.rec OpenWithProgids value'
 $during = Machine-State
 Check (($before -join '|') -eq ($during -join '|')) 'HKLM, Program Files or ProgramData changed during install'
 
+# Upgrade must leave unrelated files and other applications' registrations alone.
+$foreign = Join-Path $inst 'other.json'
+Set-Content -LiteralPath $foreign -Value '{}' -Encoding ASCII
+$p = Start-Process -FilePath $Setup -ArgumentList @('/S', ('/D=' + $inst)) -PassThru -Wait
+Check ($p.ExitCode -eq 0) 'silent upgrade'
+Check (Test-Path -LiteralPath $foreign) 'upgrade preserves unrelated JSON'
+if (Test-Path -LiteralPath $foreign) { Remove-Item -LiteralPath $foreign }
+$openWith = Join-Path $extKey 'OpenWithProgids'
+New-ItemProperty -LiteralPath $openWith -Name 'Other.Test' -Value 'test' -PropertyType String -Force | Out-Null
+
 if ($Smoke) {
   $out = Join-Path $root 'artifacts/smoke-installed'
   & (Join-Path $PSScriptRoot 'smoke.ps1') -Require -Exe (Join-Path $inst 'ReTasked.exe')
@@ -95,7 +105,12 @@ Check (-not (Test-Path -LiteralPath $lnk)) 'shortcut removed'
 Check (-not (Test-Path -LiteralPath $unKey)) 'uninstall entry removed'
 Check (-not (Test-Path -LiteralPath $appKey)) 'app key removed'
 Check (-not (Test-Path -LiteralPath $progKey)) 'ProgID key removed'
-Check (-not (Test-Path -LiteralPath $extKey)) 'extension key removed'
+Check (Has-Value $openWith 'Other.Test') 'other extension registrations survive'
+Check (-not (Has-Value $openWith 'ReTasked.MacroTest')) 'our extension registration removed'
+if (Test-Path -LiteralPath $extKey) {
+  Check (-not (Get-ItemProperty -LiteralPath $extKey).'(default)') 'extension default removed'
+  Remove-Item -LiteralPath $extKey -Recurse -Force
+}
 Check (-not (Has-Value $recKey 'ReTasked.MacroTest')) '.rec OpenWithProgids value removed'
 $recAfter = @()
 if (Test-Path -LiteralPath $recKey) { $recAfter = @((Get-Item -LiteralPath $recKey).Property) }
