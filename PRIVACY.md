@@ -4,7 +4,7 @@ ReTasked is a local program. It has no accounts, no telemetry and no advertising
 
 ## What it records, and when
 - Keyboard and mouse input, ONLY between pressing Record and Stop. The recording stays in memory and in files you save yourself (your folders, or the emergency copy in `%LOCALAPPDATA%\ReTasked`). Nothing is uploaded.
-- Keys typed into password fields are not recorded. If the program cannot tell whether the focused field is a password field (for example UI Automation is not available), it does not record keys at all. The Pause key pauses keyboard recording.
+- ReTasked pauses keyboard recording when it detects a password field or cannot classify the field. Some apps report a focus change late or fail to identify password fields, so sensitive text can still be recorded. Stop recording before entering passwords. The Pause key pauses keyboard recording.
 - There is no hidden mode: while recording or playing, the program shows it.
 
 ## What it sends

@@ -1,67 +1,88 @@
-# ReTasked
+# ReTasked - Mouse and keyboard macro recorder for Windows 11
 
-Open source macro recorder and player for Windows 11 x64, a successor to TinyTask: record what you do with the keyboard and mouse, play it back, loop it, change the speed. Hotkeys are yours to choose, the emergency stop always works, and nothing is hidden: while the program records or plays it says so.
+Record a task once, edit individual clicks or keystrokes, then replay it at your own speed. ReTasked is free and open source. Your recordings stay on your PC.
 
-ReTasked is not affiliated with TinyTask.
+**[Download the Windows installer (EXE, 85 MB)](https://github.com/golab5234/ReTasked/releases/download/v0.2.0/ReTasked-0.2.0-setup-x64.exe)** &nbsp; | &nbsp; **[Portable ZIP (105 MB)](https://github.com/golab5234/ReTasked/releases/download/v0.2.0/ReTasked-0.2.0-portable-x64.zip)**
 
-**Version 0.2.0 is an unsigned pre-release.** See "Windows warnings and Smart App Control" below.
+[Version 0.2.0](https://github.com/golab5234/ReTasked/releases/tag/v0.2.0) is **unsigned**. [Check your download and read about Windows warnings](#windows-warnings-and-smart-app-control).
+
+![ReTasked toolbar with Record, Play, Loop, Speed and Actions. Default shortcuts are F10 to record, F9 to play and F12 to stop.](docs/screenshots/retasked.png)
 
 ## Download
 
-Get `ReTasked-<version>-setup-x64.exe` from the [Releases page](https://github.com/golab5234/ReTasked/releases). It installs for the current user only, without administrator rights (into `%LOCALAPPDATA%\Programs\ReTasked`), adds a Start Menu shortcut and removes cleanly. A portable ZIP (`ReTasked-<version>-portable-x64.zip`) is available on the same page.
+Both versions run on **Windows 11 x64 (25H2 or newer)** and include .NET. The interface is available in English and Polish.
 
-Requirements: Windows 11 x64 (25H2 or newer). No .NET installation is needed, the runtime is included.
+- **Installer** - Choose this for a Start menu shortcut and a standard uninstall entry. It installs for your Windows account without administrator rights.
+- **Portable ZIP** - Extract the entire archive and open `ReTasked.exe` from the extracted folder. Keep the other files alongside it.
 
-## What it does
+[All releases](https://github.com/golab5234/ReTasked/releases) &nbsp; | &nbsp; [What's new](CHANGELOG.md) &nbsp; | &nbsp; [SHA256 checksums](https://github.com/golab5234/ReTasked/releases/download/v0.2.0/SHA256SUMS)
 
-- Record keyboard and mouse input, play it back, loop it, change the speed.
-- Default hotkeys: **F10** record, **F9** play, **F12** emergency stop (all can be changed). The mouse corner failsafe is on by default.
-- A compact capsule bar that stays out of the way; OLED-friendly (dims and hides when idle).
-- Opens TinyTask `.rec` files (import dialog with a preview; imported macros are untrusted until you accept the preview) and saves its own `.retask` files.
-- Autoclicker.
-- Keys typed into password fields are not recorded. If the program cannot tell, it does not record keys at all.
-- Diagnostics window with an Input Tester and a redacted report you can paste into a bug report.
-- Optional elevated input helper for windows that run as administrator; it starts only after you agree, every time.
-- Search the macro library and edit actions and delays on a timeline.
-- Change the interface size, theme and language (Polish or English) in Settings.
-- Review playback notifications in Settings. Stop playback from the tray menu.
+## Try your first macro in Notepad
 
-Under **Settings > Updates**, choose stable releases or include beta releases to hear about pre-releases. Checks are off by default. If enabled, ReTasked checks GitHub at most once a day and shows release notes in Settings. You decide whether to open GitHub and download an update. See [Privacy](PRIVACY.md) and the [changelog](CHANGELOG.md).
+1. Start ReTasked, finish or skip the introduction, then open a blank Notepad document.
+2. Press <kbd>F10</kbd> to record. If a recording notice appears, read it and return to Notepad.
+3. Type `no`, pause briefly, then type `tes`. Press <kbd>F10</kbd> again to finish recording.
+4. Press Enter to start a new line. With Notepad still in front, press <kbd>F9</kbd>. You should see `notes` appear again, including the pause.
 
-## FAQ
+**Press <kbd>F12</kbd> to stop playback.** You can also use the tray menu. The screen-corner stop is on by default.
 
-**Does it work in games?** Often, but not always. ReTasked sends input with the standard Windows `SendInput` call. Games and anti-cheat systems can see that such input is injected. Some games ignore it, some kick you for it. For games that read the mouse differently there is "Game mode" and the Input Tester in Diagnostics ("the mouse does not move in a game" is the classic TinyTask problem). Use it only where the game's rules allow macros; a ban is your risk, not ours.
+## Fix a pause without recording again
 
-**Why is there no kernel driver and no "incognito" mode?** Because drivers (Interception, ViGEmBus) break anti-cheat protected games and need a signature we should not ask users to trust, and because hiding input injection is a trust problem for a tool that watches your keyboard. ReTasked will never add either. A request for them will be declined.
+Click the pencil icon (**Actions**) and select **Key T Pressed**. To see the button names shown above, open the three-dot menu and select **Show labels under icons**.
 
-**Which anti-cheats are a problem?** Kernel-level anti-cheats (for example Vanguard, Easy Anti-Cheat, BattlEye, FACEIT) may flag or block any automation. Do not use ReTasked with games that forbid it. Offline and single-player use is the safe case.
+In this example the pause before the T is 750 ms. Change **Delay (ms)** to `100`, click **Update action**, then **Apply macro**. Replay it in Notepad to see the shorter pause. Use **Save** on the toolbar to keep the edited macro.
 
-**Does it send my keystrokes anywhere?** No. There is no telemetry and no account. See [PRIVACY.md](PRIVACY.md).
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/editor-dark.png">
+  <img src="docs/screenshots/editor-light.png" alt="The action editor shows the keys for notes. Key T Pressed is selected with a 750 ms delay.">
+</picture>
 
-**It runs in a window "as administrator" and ignores my macro.** Windows blocks input from a normal program into an elevated one. Start the elevated helper when the program offers it (you agree each time), or run the target without administrator rights.
+## More ways to use ReTasked
 
-**How do I report a bug?** Open Diagnostics, click "Copy report", and use the bug form on the [issues page](https://github.com/golab5234/ReTasked/issues/new/choose). The report is redacted (no key history, no file names from your folders).
+- **Reuse TinyTask recordings.** Open a `.rec` file, enter the original screen resolution and scaling, then review the preview before playback. Save a copy as `.retask`. ReTasked is an independent TinyTask alternative and is not affiliated with TinyTask.
+- **Repeat a sequence.** Set a repeat count and playback speed. Search your macro library to reuse or duplicate a recording.
+- **Repeat one click.** In **Options**, choose a mouse button, position, interval and number of clicks for the built-in auto clicker.
+
+## Privacy and updates
+
+No account, advertising or telemetry. ReTasked shows when it is recording or playing. **Stop recording before entering passwords.** You can also press <kbd>Pause</kbd> to pause keyboard recording. Some apps report password fields late or do not identify them at all.
+
+Update checks are off by default. In **Settings > Updates**, choose stable or beta to check GitHub at most once a day. You decide whether to download an update. [Privacy details](PRIVACY.md) and [known limitations](SECURITY.md#known-limits).
 
 ## Windows warnings and Smart App Control
 
-Version 0.x is not signed yet, so Windows is cautious:
+The installer and portable app are unsigned. SmartScreen may show a warning, and Smart App Control may block the app. Keep Windows protections enabled. If Windows blocks ReTasked, [check the guidance for antivirus alerts](docs/ANTIVIRUS.md).
 
-- **SmartScreen** may show "Windows protected your PC" for a new, unsigned program. This also happens for signed programs for several weeks after they appear. Choose "More info" > "Run anyway" only after checking the download (below).
-- **Smart App Control (SAC)** is a Windows 11 protection that blocks unsigned programs it does not know. If SAC is on, an unsigned ReTasked may not start ("Part of this app has been blocked"). There is no per-app exception. Turning SAC off cannot be undone without a Windows reset and we do **not** ask you to do it. Until a signature exists, ReTasked is for computers with SAC off or in evaluation mode. See [CODE_SIGNING.md](CODE_SIGNING.md) for the plan to get a free signature.
-- Antivirus programs sometimes flag macro tools. See [docs/ANTIVIRUS.md](docs/ANTIVIRUS.md). We never ask you to disable Defender or add exclusions.
-
-Check a download before you run it:
+To check the installer, open PowerShell in your download folder and run
 
 ```powershell
-Get-FileHash .\ReTasked-0.1.0-setup-x64.exe -Algorithm SHA256
-gh attestation verify .\ReTasked-0.1.0-setup-x64.exe --repo golab5234/ReTasked
+Get-FileHash .\ReTasked-0.2.0-setup-x64.exe -Algorithm SHA256
 ```
 
-The first command must print the hash listed in `SHA256SUMS` on the release page. The second proves that GitHub Actions built the file from this repository.
+Compare the entire hash with the installer entry in [SHA256SUMS](https://github.com/golab5234/ReTasked/releases/download/v0.2.0/SHA256SUMS). For the ZIP, use `ReTasked-0.2.0-portable-x64.zip` instead. If the hashes differ, do not run the file.
+
+<details>
+<summary>Verify build provenance with the GitHub CLI</summary>
+
+```powershell
+gh attestation verify .\ReTasked-0.2.0-setup-x64.exe --repo golab5234/ReTasked --source-ref refs/tags/v0.2.0
+```
+
+This checks that the file came from this project's build for the specified tag. It does not guarantee that the software is safe.
+
+</details>
+
+## FAQ
+
+**Can I use macros in games?** Check the game's rules first. Some games block synthetic input or penalise automation. If macros are allowed but mouse movement does not work, try Game mode and the Input Tester in Diagnostics. ReTasked uses Windows `SendInput` and has no kernel driver or hidden input mode.
+
+**Why does playback pause in an administrator window?** Windows restricts input from apps running with fewer privileges. Run the target normally if possible. The optional elevated helper asks for consent each time. Only approve it when you started it yourself.
+
+**How do I report a bug?** In Diagnostics, select **Copy report**, review the redacted text and [open a bug report](https://github.com/golab5234/ReTasked/issues/new/choose). For security issues, follow the [private reporting instructions](SECURITY.md).
 
 ## Code signing policy
 
-Free code signing is planned from SignPath.io (certificate by SignPath Foundation). The policy, the team roles and the current stage are in [CODE_SIGNING.md](CODE_SIGNING.md). Until a signature exists every release says "UNSIGNED" in its notes.
+The project plans to apply for code signing through SignPath Foundation. See the [code signing policy](CODE_SIGNING.md) for the current status and approval process.
 
 ## Building from source
 
