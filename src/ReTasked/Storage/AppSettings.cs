@@ -23,7 +23,7 @@ public sealed class AppSettings
     public bool BarDim { get; set; } = true;
 
     public bool BarHideAtEdge { get; set; } = true;
-    public bool BarLabels { get; set; }
+    public bool BarLabels { get; set; } = true;
 
     /// <summary>Bar position (physical pixels) per monitor layout key.</summary>
     public Dictionary<string, (int X, int Y)> BarPositions { get; } = new(StringComparer.Ordinal);
@@ -80,7 +80,7 @@ public sealed class AppSettings
             s.CornerStop = node["cornerStop"]?.GetValue<bool>() ?? true;
             s.BarDim = node["barDim"]?.GetValue<bool>() ?? true;
             s.BarHideAtEdge = node["barHideAtEdge"]?.GetValue<bool>() ?? true;
-            s.BarLabels = node["barLabels"]?.GetValue<bool>() ?? false;
+            s.BarLabels = node["barLabels"]?.GetValue<bool>() ?? s.BarLabels;
             s.UiSize = Pick(node["uiSize"]?.GetValue<string>(), "M", "S", "M", "L");
             s.Theme = Pick(node["theme"]?.GetValue<string>(), "system", "system", "light", "dark");
             s.Language = Pick(node["language"]?.GetValue<string>(), "system", "system", "pl", "en");

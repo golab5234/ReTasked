@@ -108,9 +108,9 @@ public partial class MainWindow : Window
             case "playing":
                 ShowState(SessionMode.Playing, "State.Playing", null);
                 break;
-            case "labels":
+            case "icons":
                 ShowState(SessionMode.Idle, null, null);
-                Resources["Bar.LabelVisibility"] = Visibility.Visible;
+                ApplyLabels(false);
                 break;
             case "disabled":
                 ShowState(SessionMode.Idle, null, null);
@@ -690,11 +690,11 @@ public partial class MainWindow : Window
         SettingsChanged?.Invoke(this, EventArgs.Empty);
     }
 
-    /// <summary>Labels under the icons: one token (Bar.LabelVisibility) read by every bar button; off by default so the bar stays compact.
+    /// <summary>Labels under the icons share one visibility setting across the toolbar.
     /// The labels live inside the window, so dimming, hiding and drift (OLED protection) treat them like the icons.</summary>
     private void ApplyLabels(bool on)
     {
-        Application.Current.Resources["Bar.LabelVisibility"] = on ? Visibility.Visible : Visibility.Collapsed;
+        Resources["Bar.LabelVisibility"] = on ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void OnIdleOption(object sender, RoutedEventArgs e)

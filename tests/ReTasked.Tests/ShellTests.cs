@@ -44,6 +44,29 @@ public sealed class ShellTests
     }
 
     [Fact]
+    public void M1_020_Toolbar_labels_default_to_visible_and_remember_the_choice()
+    {
+        var path = Path.Combine(Path.GetTempPath(), "retasked-labels-" + Guid.NewGuid().ToString("N") + ".json");
+        try
+        {
+            Assert.True(AppSettings.Load(path).BarLabels);
+            File.WriteAllText(path, """{"schemaVersion":1}""");
+            var settings = AppSettings.Load(path);
+            Assert.True(settings.BarLabels);
+            settings.BarLabels = false;
+            settings.Save(path);
+            Assert.False(AppSettings.Load(path).BarLabels);
+            settings.BarLabels = true;
+            settings.Save(path);
+            Assert.True(AppSettings.Load(path).BarLabels);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [Fact]
     public void M2_016_Mouse_mode_and_finished_introduction_persist()
     {
         var path = Path.Combine(Path.GetTempPath(), "retasked-intro-" + Guid.NewGuid().ToString("N") + ".json");

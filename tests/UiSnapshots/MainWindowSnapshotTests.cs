@@ -67,9 +67,9 @@ public class MainWindowSnapshotTests
         }
     }
 
-    private static readonly string[] BarStates = ["ready", "labels", "recording", "playing", "disabled", "advanced"];
+    private static readonly string[] BarStates = ["ready", "icons", "recording", "playing", "disabled", "advanced"];
 
-    /// <summary>The bar in six states (ready, labels under the icons, recording, playing, disabled, Advanced panel open) one under another, at 100/150/250 % in every theme,
+    /// <summary>The bar in six states (ready, icons only, recording, playing, disabled, Advanced panel open) one under another, at 100/150/250 % in every theme,
     /// in Polish (bar-dark-100.png) and English (bar-dark-100-en.png), for the ui-review skill.</summary>
     [WpfTheory]
     [InlineData(AppTheme.Dark, "pl")]
