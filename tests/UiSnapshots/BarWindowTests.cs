@@ -1,3 +1,8 @@
+using System.Runtime.CompilerServices;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Threading;
+using ReTasked.Core.Bar;
 using ReTasked.Platform.Input;
 using ReTasked.Platform.Shell;
 using ReTasked.Themes;
@@ -12,6 +17,77 @@ public class BarWindowTests
     private const uint WsExNoActivate = 0x8000000;
     private const uint WsExTransparent = 0x20;
     private const uint WdaExcludeFromCapture = 0x11;
+
+    [UnsafeAccessor(UnsafeAccessorKind.Field, Name = "_idle")]
+    private static extern ref BarIdle Idle(MainWindow window);
+
+    [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "Poll")]
+    private static extern void Poll(MainWindow window);
+
+    private static void SimulateIdle(MainWindow window)
+    {
+        // Keep the real pointer untouched and outside the bar for this single poll.
+        var cursor = BarNative.Cursor();
+        BarNative.MoveTo(window.Handle, cursor.X, cursor.Y + 100);
+        Idle(window).Activity(Environment.TickCount64 - 6000);
+        Poll(window);
+    }
+
+    [WpfFact]
+    public async Task M1_021_Context_menu_keeps_bar_awake_and_close_restarts_idle()
+    {
+        var window = new MainWindow(ThemeResources.Create(AppTheme.Dark));
+        window.Show();
+        var button = (Button)window.FindName("SettingsButton");
+        var menu = button.ContextMenu!;
+        try
+        {
+            await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+            menu.PlacementTarget = button;
+            menu.IsOpen = true;
+            SimulateIdle(window);
+            Assert.Equal(BarLook.Awake, window.Visual.Look);
+            var closed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            menu.Closed += (_, _) => closed.TrySetResult();
+            Idle(window).Activity(Environment.TickCount64 - 6000);
+            menu.IsOpen = false;
+            await closed.Task.WaitAsync(TimeSpan.FromSeconds(5));
+            Poll(window);
+            Assert.Equal(BarLook.Awake, window.Visual.Look);
+            Assert.Equal(0u, BarNative.ExStyle(window.Handle) & WsExTransparent);
+        }
+        finally
+        {
+            menu.IsOpen = false;
+            window.Close();
+        }
+    }
+
+    [WpfFact]
+    public async Task M1_021_Resizing_a_dimmed_bar_restores_opacity_and_clicks()
+    {
+        var window = new MainWindow(ThemeResources.Create(AppTheme.Dark));
+        window.Show();
+        try
+        {
+            await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+            SimulateIdle(window);
+            Assert.Equal(BarLook.Dimmed, window.Visual.Look);
+            Assert.NotEqual(0u, BarNative.ExStyle(window.Handle) & WsExTransparent);
+            window.ShowAdvancedForSnapshot();
+            window.UpdateLayout();
+            await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+            Poll(window);
+            Assert.Equal(BarLook.Awake, window.Visual.Look);
+            Assert.Equal(0u, BarNative.ExStyle(window.Handle) & WsExTransparent);
+            await Task.Delay(((Duration)window.FindResource("Motion.Normal")).TimeSpan + TimeSpan.FromMilliseconds(150));
+            Assert.Equal(1.0, ((FrameworkElement)window.FindName("BarContent")).Opacity);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
 
     [WpfFact]
     public void M1_020_Styles_applied()

@@ -37,7 +37,6 @@ public partial class MainWindow : Window
     private BarVisual _visual;
     private bool _keyboardMode;
     private bool _advancedKeyboard;
-    private bool _menuOpen;
     private bool _dragging;
     private int _nextSpot;
     private DispatcherTimer? _slide;
@@ -312,7 +311,7 @@ public partial class MainWindow : Window
             e.Handled = true;
             SaveRequested?.Invoke(this, EventArgs.Empty);
         }
-        else if (e.Key == Key.Escape && _keyboardMode && !_menuOpen)
+        else if (e.Key == Key.Escape && _keyboardMode && !SettingsMenu.IsOpen)
         {
             e.Handled = true;
             if (AdvancedPanel.IsVisible)
@@ -469,9 +468,14 @@ public partial class MainWindow : Window
     private void SetAnchor(PixelRect rect, bool save)
     {
         _anchor = rect;
-        _visual = default;
         _slide?.Stop();
         BarNative.MoveTo(_hwnd, rect.X, rect.Y);
+        // Keep the previous visual until Poll has restored opacity and native hit testing.
+        if (_visual.Look != BarLook.Awake)
+        {
+            Wake();
+        }
+
         if (save)
         {
             _settings.BarPositions[LayoutKey()] = (rect.X, rect.Y);
@@ -522,7 +526,7 @@ public partial class MainWindow : Window
         _overlay.Show();
     }
 
-    private void Wake()
+    internal void Wake()
     {
         _idle.Activity(Environment.TickCount64);
         Poll();
@@ -541,7 +545,7 @@ public partial class MainWindow : Window
         var edge = BarPlacement.HideEdge(_anchor, area, BarNative.TaskbarRect() is { } tb ? [.. areas, tb] : areas);
         var cursor = BarNative.Cursor();
         var inside = BarNative.WindowRect(_hwnd).Contains(cursor.X, cursor.Y);
-        var hold = _keyboardMode || _menuOpen || AdvancedPanel.IsVisible || IsMouseCaptured;
+        var hold = _keyboardMode || SettingsMenu.IsOpen || AdvancedPanel.IsVisible || IsMouseCaptured;
         var v = _idle.Update(Environment.TickCount64, inside, edge != BarEdge.None, hold);
         if (v == _visual)
         {
@@ -689,12 +693,11 @@ public partial class MainWindow : Window
     private void OpenSettingsMenu()
     {
         Wake();
-        _menuOpen = true;
         SettingsMenu.PlacementTarget = SettingsButton;
         SettingsMenu.IsOpen = true;
     }
 
-    private void OnMenuClosed(object sender, RoutedEventArgs e) => _menuOpen = false;
+    private void OnMenuClosed(object sender, RoutedEventArgs e) => Wake();
 
     private void ToggleLoop()
     {
