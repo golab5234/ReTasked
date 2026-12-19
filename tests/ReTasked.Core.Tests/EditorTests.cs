@@ -1,0 +1,57 @@
+using ReTasked.Core.Model;
+using Xunit;
+
+namespace ReTasked.Core.Tests;
+
+public class EditorTests
+{
+    [Fact]
+    public void M2_017_Unknown_actions_keep_their_original_timeline()
+    {
+        var source = new Macro();
+        source.Actions.Add(new UnknownAction(100, "future", new() { ["t"] = 100 }, true));
+        var edit = new MacroEditor(source);
+        Assert.True(edit.ReadOnly);
+        Assert.False(edit.Insert(0, new WheelAction(0, 120, false), 20));
+        Assert.False(edit.Change(0, new WheelAction(0, 120, false), 20));
+        Assert.Throws<InvalidOperationException>(() => edit.Delete(0));
+        Assert.True(edit.Build().HasCriticalUnknown);
+    }
+
+    [Fact]
+    public void M2_017_Edit_insert_and_delete_keep_other_delays_and_the_original()
+    {
+        var source = new Macro { Name = "Example" };
+        source.Extra["future"] = 42;
+        source.Actions.Add(new WheelAction(500, 120, false) { Extra = new() { ["future"] = true } });
+        source.Actions.Add(new MouseDeltaAction(625, 1, 2));
+        var edit = new MacroEditor(source);
+        Assert.True(edit.Change(0, new WheelAction(0, -120, true), 750));
+        Assert.True(edit.Insert(1, new KeyAction(0, 65, 30, false, true), 50));
+        Assert.Equal([750L, 800L, 925L], edit.Actions.Select(a => a.TimeUs));
+        Assert.Equal(125, edit.Delay(2));
+        edit.Delete(1);
+        var result = edit.Build();
+        Assert.Equal(875, result.Actions[1].TimeUs);
+        Assert.Equal(-120, Assert.IsType<WheelAction>(result.Actions[0]).Delta);
+        Assert.True(result.Actions[0].Extra!["future"]!.GetValue<bool>());
+        Assert.Equal(42, result.Extra["future"]!.GetValue<int>());
+        Assert.Equal(500, source.Actions[0].TimeUs);
+        Assert.Equal(625, source.Actions[1].TimeUs);
+    }
+
+    [Fact]
+    public void M2_017_Invalid_delays_cannot_partially_change_the_timeline()
+    {
+        var source = new Macro();
+        var action = new WheelAction(10, 120, false);
+        source.Actions.Add(action);
+        var edit = new MacroEditor(source);
+        Assert.False(edit.Insert(0, action, long.MaxValue));
+        Assert.False(edit.Change(0, action, -1));
+        Assert.Same(action, Assert.Single(edit.Actions));
+        edit.Delete(0);
+        Assert.True(edit.Insert(0, action, 0));
+        Assert.Equal(0, edit.Delay(0));
+    }
+}

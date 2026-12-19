@@ -37,6 +37,12 @@ public sealed class AppSettings
     /// <summary>Language: system, pl or en.</summary>
     public string Language { get; set; } = "system";
 
+    /// <summary>Mouse recording mode: auto, desktop or game.</summary>
+    public string MouseMode { get; set; } = "auto";
+
+    /// <summary>The first-run introduction was finished or skipped.</summary>
+    public bool OnboardingDone { get; set; }
+
     public int Loops { get; set; } = 1;
 
     public bool LoopForever { get; set; }
@@ -74,6 +80,8 @@ public sealed class AppSettings
             s.UiSize = Pick(node["uiSize"]?.GetValue<string>(), "M", "S", "M", "L");
             s.Theme = Pick(node["theme"]?.GetValue<string>(), "system", "system", "light", "dark");
             s.Language = Pick(node["language"]?.GetValue<string>(), "system", "system", "pl", "en");
+            s.MouseMode = Pick(node["mouseMode"]?.GetValue<string>(), "auto", "auto", "desktop", "game");
+            s.OnboardingDone = node["onboardingDone"]?.GetValue<bool>() ?? false;
             s.Loops = Math.Max(1, node["loops"]?.GetValue<int>() ?? 1);
             s.LoopForever = node["loopForever"]?.GetValue<bool>() ?? false;
             s.SpeedPermille = Math.Clamp(node["speedPermille"]?.GetValue<int>() ?? 1000, 100, 10_000);
@@ -119,6 +127,8 @@ public sealed class AppSettings
         _raw["uiSize"] = UiSize;
         _raw["theme"] = Theme;
         _raw["language"] = Language;
+        _raw["mouseMode"] = MouseMode;
+        _raw["onboardingDone"] = OnboardingDone;
         _raw["loops"] = Loops;
         _raw["loopForever"] = LoopForever;
         _raw["speedPermille"] = SpeedPermille;

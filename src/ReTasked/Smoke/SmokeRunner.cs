@@ -30,6 +30,9 @@ public sealed class SmokeRunner(string folder)
     /// <summary>When set, the Diagnostics window is opened after the main window, captured and its report checked for personal data.</summary>
     public Func<Diagnostics.DiagnosticsWindow>? DiagnosticsFactory { get; set; }
 
+    /// <summary>When set, these windows are shown and captured (file name, window) together with the Diagnostics window.</summary>
+    public Func<IReadOnlyList<(string File, Window Window)>>? ExtraWindows { get; set; }
+
     public static string? ParseFolder(string[] args)
     {
         ArgumentNullException.ThrowIfNull(args);
@@ -84,6 +87,11 @@ public sealed class SmokeRunner(string folder)
             {
                 var diagnostics = factory();
                 diagnostics.Show();
+                var extra = ExtraWindows?.Invoke() ?? [];
+                foreach (var (_, w) in extra)
+                {
+                    w.Show();
+                }
                 window.Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, () =>
                 {
                     try
@@ -102,6 +110,20 @@ public sealed class SmokeRunner(string folder)
                     catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException or ArgumentException)
                     {
                         Error("diagnostics screenshot failed: " + e.Message);
+                    }
+
+                    foreach (var (file, w) in extra)
+                    {
+                        try
+                        {
+                            Snapshot.SavePng(Snapshot.Render((FrameworkElement)System.Windows.Media.VisualTreeHelper.GetChild(w, 0)), Path.Combine(Folder, file));
+                        }
+                        catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException or ArgumentException)
+                        {
+                            Error(file + " screenshot failed: " + e.Message);
+                        }
+
+                        w.Close();
                     }
 
                     diagnostics.Close();

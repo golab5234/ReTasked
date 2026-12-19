@@ -1,0 +1,38 @@
+<UserControl x:Class="ReTasked.Preferences.AppearancePanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:ReTasked.Localization">
+    <!-- Size, theme and language: used by the settings window and the introduction. DynamicResource only: the control is
+         built before it is attached to the window that holds the theme. -->
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" MinWidth="120" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <TextBlock Style="{DynamicResource Text.Label}" Text="{l:Tr Prefs.Size}" />
+        <ComboBox x:Name="SizeBox" Grid.Column="1" MinWidth="220" HorizontalAlignment="Left" Margin="{DynamicResource Margin.Field}"
+                  SelectionChanged="OnChanged" AutomationProperties.Name="{l:Tr Prefs.Size}" AutomationProperties.AutomationId="PrefsSize">
+            <ComboBoxItem Tag="S" Content="{l:Tr Prefs.Size.S}" />
+            <ComboBoxItem Tag="M" Content="{l:Tr Prefs.Size.M}" />
+            <ComboBoxItem Tag="L" Content="{l:Tr Prefs.Size.L}" />
+        </ComboBox>
+        <TextBlock Grid.Row="1" Style="{DynamicResource Text.Label}" Text="{l:Tr Prefs.Theme}" />
+        <ComboBox x:Name="ThemeBox" Grid.Row="1" Grid.Column="1" MinWidth="220" HorizontalAlignment="Left" Margin="{DynamicResource Margin.Field}"
+                  SelectionChanged="OnChanged" AutomationProperties.Name="{l:Tr Prefs.Theme}" AutomationProperties.AutomationId="PrefsTheme">
+            <ComboBoxItem Tag="system" Content="{l:Tr Prefs.Theme.Dark}" />
+            <ComboBoxItem Tag="light" Content="{l:Tr Prefs.Theme.Light}" />
+        </ComboBox>
+        <TextBlock Grid.Row="2" Style="{DynamicResource Text.Label}" Text="{l:Tr Prefs.Language}" />
+        <ComboBox x:Name="LanguageBox" Grid.Row="2" Grid.Column="1" MinWidth="220" HorizontalAlignment="Left" Margin="{DynamicResource Margin.Field}"
+                  SelectionChanged="OnChanged" AutomationProperties.Name="{l:Tr Prefs.Language}" AutomationProperties.AutomationId="PrefsLanguage">
+            <ComboBoxItem Tag="system" Content="{l:Tr Prefs.Language.System}" />
+            <ComboBoxItem Tag="pl" Content="Polski" />
+            <ComboBoxItem Tag="en" Content="English" />
+        </ComboBox>
+    </Grid>
+</UserControl>

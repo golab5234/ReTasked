@@ -62,4 +62,38 @@ public partial class AppTests
 
     [LibraryImport("user32.dll")]
     private static partial nint SendMessageW(nint hWnd, uint msg, nint wParam, nint lParam);
+
+    [Fact]
+    public void M2_015_Appearance_resolves_theme_and_language()
+    {
+        Assert.Equal(AppTheme.Dark, Appearance.ResolveTheme("system", highContrast: false));
+        Assert.Equal(AppTheme.Light, Appearance.ResolveTheme("light", highContrast: false));
+        Assert.Equal(AppTheme.HighContrast, Appearance.ResolveTheme("light", highContrast: true));
+        var system = new CultureInfo("de-DE");
+        Assert.Equal("pl", Appearance.ResolveCulture("pl", system).Name);
+        Assert.Same(system, Appearance.ResolveCulture("system", system));
+    }
+
+    [WpfFact]
+    public void M2_015_Xaml_strings_follow_a_language_change_without_a_restart()
+    {
+        var previous = Loc.Culture;
+        try
+        {
+            Loc.Culture = new CultureInfo("en");
+            var text = new System.Windows.Controls.TextBlock();
+            System.Windows.Data.BindingOperations.SetBinding(
+                text,
+                System.Windows.Controls.TextBlock.TextProperty,
+                new System.Windows.Data.Binding("[State.Ready]") { Source = LocSource.Instance });
+            Assert.Equal("Ready", text.Text);
+            Loc.Culture = new CultureInfo("pl");
+            Assert.Equal("Gotowy", text.Text);
+        }
+        finally
+        {
+            Loc.Culture = previous;
+        }
+    }
+
 }

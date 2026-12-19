@@ -7,10 +7,20 @@ public abstract class MacroAction
 {
     protected MacroAction(long timeUs) => TimeUs = timeUs;
 
-    public long TimeUs { get; }
+    public long TimeUs { get; private set; }
+
+    internal MacroAction AtTime(long timeUs, JsonObject? extra)
+    {
+        var copy = (MacroAction)MemberwiseClone();
+        copy.TimeUs = timeUs;
+        copy._extra = extra;
+        return copy;
+    }
+
+    private JsonObject? _extra;
 
     /// <summary>Keys this version does not know; kept and written back unchanged (format rule: unknown keys are ignored, never lost).</summary>
-    public JsonObject? Extra { get; init; }
+    public JsonObject? Extra { get => _extra; init => _extra = value; }
 }
 
 public sealed class KeyAction(long timeUs, int vk, int scanCode, bool extended, bool down) : MacroAction(timeUs)

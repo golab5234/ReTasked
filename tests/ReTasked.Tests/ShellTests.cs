@@ -44,6 +44,25 @@ public sealed class ShellTests
     }
 
     [Fact]
+    public void M2_016_Mouse_mode_and_finished_introduction_persist()
+    {
+        var path = Path.Combine(Path.GetTempPath(), "retasked-intro-" + Guid.NewGuid().ToString("N") + ".json");
+        try
+        {
+            new AppSettings { MouseMode = "game", OnboardingDone = true }.Save(path);
+            var again = AppSettings.Load(path);
+            Assert.Equal(("game", true), (again.MouseMode, again.OnboardingDone));
+            File.WriteAllText(path, "{\"mouseMode\":\"teleport\"}");
+            var bad = AppSettings.Load(path);
+            Assert.Equal(("auto", false), (bad.MouseMode, bad.OnboardingDone));
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [Fact]
     public void M2_006_Appearance_settings_round_trip_and_bad_values_fall_back()
     {
         var path = Path.Combine(Path.GetTempPath(), "retasked-appearance-" + Guid.NewGuid().ToString("N") + ".json");
@@ -158,5 +177,15 @@ public sealed class ShellTests
                 helper.Kill();
             }
         }
+    }
+
+    [Fact]
+    public void M2_014_Library_search_filters_by_name_ignoring_case()
+    {
+        var now = DateTime.UtcNow;
+        LibraryEntry[] all = [new("Alpha", "a", now, 1), new("beta test", "b", now, 1), new("Gamma", "c", now, 1)];
+        Assert.Equal(3, Library.LibraryWindow.Filter(all, "  ").Count);
+        Assert.Equal(["beta test"], Library.LibraryWindow.Filter(all, "TEST").Select(e => e.Name));
+        Assert.Empty(Library.LibraryWindow.Filter(all, "zzz"));
     }
 }

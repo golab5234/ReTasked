@@ -149,6 +149,21 @@ public sealed class MacroSession : IDisposable
         }
     }
 
+    public bool TryApplyEdit(Macro original, Macro edited)
+    {
+        lock (_gate)
+        {
+            if (Mode != SessionMode.Idle || !ReferenceEquals(LastMacro, original))
+            {
+                return false;
+            }
+
+            LastMacro = edited;
+            LastMacroTrusted = false;
+            return true;
+        }
+    }
+
     /// <summary>The user accepted the preview of <paramref name="macro"/>: trusted only while it is still the macro to play (a second opened file replaces it and stays untrusted).</summary>
     public bool TrustMacro(Macro macro)
     {

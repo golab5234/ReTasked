@@ -116,7 +116,7 @@ Wybrać teraz inny folder?</value></data>
   <data name="Bar.LoopOff" xml:space="preserve"><value>wyłączona</value></data>
   <data name="Bar.Speed" xml:space="preserve"><value>Prędkość</value></data>
   <data name="Bar.Settings" xml:space="preserve"><value>Menu</value></data>
-  <data name="Bar.Editor" xml:space="preserve"><value>Podgląd akcji</value></data>
+  <data name="Bar.Editor" xml:space="preserve"><value>Edytor akcji</value></data>
   <data name="Bar.Editor.Label" xml:space="preserve"><value>Akcje</value></data>
   <data name="Bar.Advanced.Label" xml:space="preserve"><value>Opcje</value></data>
   <data name="Bar.Settings.Label" xml:space="preserve"><value>Menu</value></data>
@@ -175,7 +175,34 @@ Wybrać teraz inny folder?</value></data>
   <data name="State.Imported" xml:space="preserve"><value>Zaimportowano {0}: Odtwórz najpierw pokaże podgląd</value></data>
   <data name="Open.Filter" xml:space="preserve"><value>Makra (*.retask;*.rec)|*.retask;*.rec|Wszystkie pliki (*.*)|*.*</value></data>
   <data name="Open.FilterRec" xml:space="preserve"><value>Nagrania TinyTask (*.rec)|*.rec</value></data>
-  <data name="Editor.Title" xml:space="preserve"><value>ReTasked - akcje makra (tylko do odczytu)</value></data>
+  <data name="Editor.Title" xml:space="preserve"><value>ReTasked - Edytor makra</value></data>
+  <data name="Editor.Type" xml:space="preserve"><value>Typ akcji</value></data>
+  <data name="Editor.Key" xml:space="preserve"><value>Klawisz</value></data>
+  <data name="Editor.Move" xml:space="preserve"><value>Ruch myszy</value></data>
+  <data name="Editor.Button" xml:space="preserve"><value>Przycisk myszy</value></data>
+  <data name="Editor.Delta" xml:space="preserve"><value>Ruch względny</value></data>
+  <data name="Editor.Wheel" xml:space="preserve"><value>Kółko</value></data>
+  <data name="Editor.Horizontal" xml:space="preserve"><value>Kółko poziome</value></data>
+  <data name="Editor.Insert" xml:space="preserve"><value>Wstaw po zaznaczeniu</value></data>
+  <data name="Editor.Timeline" xml:space="preserve"><value>Oś czasu akcji</value></data>
+  <data name="Editor.Time" xml:space="preserve"><value>Czas (ms)</value></data>
+  <data name="Editor.Action" xml:space="preserve"><value>Akcja</value></data>
+  <data name="Editor.Delay" xml:space="preserve"><value>Opóźnienie (ms)</value></data>
+  <data name="Editor.Left" xml:space="preserve"><value>Lewy przycisk</value></data>
+  <data name="Editor.Right" xml:space="preserve"><value>Prawy przycisk</value></data>
+  <data name="Editor.Middle" xml:space="preserve"><value>Środkowy przycisk</value></data>
+  <data name="Editor.X1" xml:space="preserve"><value>X1</value></data>
+  <data name="Editor.X2" xml:space="preserve"><value>X2</value></data>
+  <data name="Editor.Update" xml:space="preserve"><value>Zmień akcję</value></data>
+  <data name="Editor.Apply" xml:space="preserve"><value>Zastosuj makro</value></data>
+  <data name="Editor.Down" xml:space="preserve"><value>Wciśnięty</value></data>
+  <data name="Editor.Up" xml:space="preserve"><value>Zwolniony</value></data>
+  <data name="Editor.Vk" xml:space="preserve"><value>Kod klawisza (VK, 1-254)</value></data>
+  <data name="Editor.Amount" xml:space="preserve"><value>Obrót kółka</value></data>
+  <data name="Editor.ReadOnly" xml:space="preserve"><value>Nieznane akcje. Tylko do odczytu.</value></data>
+  <data name="Editor.Hint" xml:space="preserve"><value>Przed zmianą zaznaczenia kliknij „Zmień akcję”. Makro zapiszesz z paska.</value></data>
+  <data name="Editor.Invalid" xml:space="preserve"><value>Sprawdź wartości, pozycję na ekranie i opóźnienie (do 3 miejsc po przecinku).</value></data>
+  <data name="Editor.Stale" xml:space="preserve"><value>Zatrzymaj odtwarzanie lub nagrywanie. Po zmianie makra otwórz edytor ponownie.</value></data>
   <data name="RecImport.Title" xml:space="preserve"><value>Import nagrania z TinyTask</value></data>
   <data name="RecImport.Intro" xml:space="preserve"><value>TinyTask zapisuje pozycje w logicznych pikselach ekranu, na którym nagrywał. Podaj rozdzielczość i skalowanie Windows tamtego ekranu, aby kliknięcia trafiły w te same miejsca.</value></data>
   <data name="RecImport.Resolution" xml:space="preserve"><value>Rozdzielczość (piksele)</value></data>
@@ -199,4 +226,50 @@ Wybrać teraz inny folder?</value></data>
   <data name="Common.Yes" xml:space="preserve"><value>Tak</value></data>
   <data name="Common.No" xml:space="preserve"><value>Nie</value></data>
   <data name="Adv.Clicker.Point" xml:space="preserve"><value>Punkt</value></data>
+  <data name="Bar.Library" xml:space="preserve"><value>Biblioteka makr...</value></data>
+  <data name="Library.Title" xml:space="preserve"><value>ReTasked - biblioteka makr</value></data>
+  <data name="Library.Search" xml:space="preserve"><value>Szukaj</value></data>
+  <data name="Library.Name" xml:space="preserve"><value>Nazwa</value></data>
+  <data name="Library.Modified" xml:space="preserve"><value>Zmieniono</value></data>
+  <data name="Library.Size" xml:space="preserve"><value>Rozmiar</value></data>
+  <data name="Library.Open" xml:space="preserve"><value>Otwórz</value></data>
+  <data name="Library.Rename" xml:space="preserve"><value>Zmień nazwę</value></data>
+  <data name="Library.Duplicate" xml:space="preserve"><value>Duplikuj</value></data>
+  <data name="Library.Delete" xml:space="preserve"><value>Usuń</value></data>
+  <data name="Library.ImportRec" xml:space="preserve"><value>Importuj .rec...</value></data>
+  <data name="Library.Folder" xml:space="preserve"><value>Otwórz folder</value></data>
+  <data name="Library.Count" xml:space="preserve"><value>{0} z {1} makr</value></data>
+  <data name="Library.NewName" xml:space="preserve"><value>Nowa nazwa makra</value></data>
+  <data name="Library.DeleteAsk" xml:space="preserve"><value>Przenieść &quot;{0}&quot; do kosza? Plik zostaje w folderze .trash biblioteki.</value></data>
+  <data name="Library.Failed" xml:space="preserve"><value>Operacja się nie powiodła. Plik może być używany lub folder jest tylko do odczytu.</value></data>
+  <data name="Bar.Preferences" xml:space="preserve"><value>Ustawienia...</value></data>
+  <data name="Prefs.Title" xml:space="preserve"><value>ReTasked - ustawienia</value></data>
+  <data name="Prefs.Appearance" xml:space="preserve"><value>Wygląd</value></data>
+  <data name="Prefs.Size" xml:space="preserve"><value>Rozmiar</value></data>
+  <data name="Prefs.Size.S" xml:space="preserve"><value>Mały</value></data>
+  <data name="Prefs.Size.M" xml:space="preserve"><value>Średni</value></data>
+  <data name="Prefs.Size.L" xml:space="preserve"><value>Duży</value></data>
+  <data name="Prefs.Theme" xml:space="preserve"><value>Motyw</value></data>
+  <data name="Prefs.Theme.Dark" xml:space="preserve"><value>Ciemny (domyślny)</value></data>
+  <data name="Prefs.Theme.Light" xml:space="preserve"><value>Jasny</value></data>
+  <data name="Prefs.Language" xml:space="preserve"><value>Język</value></data>
+  <data name="Prefs.Language.System" xml:space="preserve"><value>Jak w Windows</value></data>
+  <data name="Prefs.Close" xml:space="preserve"><value>Zamknij</value></data>
+  <data name="Intro.Title" xml:space="preserve"><value>Witaj w ReTasked</value></data>
+  <data name="Intro.Step" xml:space="preserve"><value>Krok {0} z {1}</value></data>
+  <data name="Intro.Hotkeys" xml:space="preserve"><value>Skróty</value></data>
+  <data name="Intro.NoConflicts" xml:space="preserve"><value>Wszystkie skróty są wolne.</value></data>
+  <data name="Intro.Conflicts" xml:space="preserve"><value>Konflikty: {0}. Inny program zajmuje te skróty.</value></data>
+  <data name="Intro.Taken" xml:space="preserve"><value>zajęty przez: {0}</value></data>
+  <data name="Intro.EmergencyStop" xml:space="preserve"><value>Zatrzymanie awaryjne</value></data>
+  <data name="Intro.Mouse.Auto" xml:space="preserve"><value>ReTasked sam wybiera pozycje albo surowy ruch.</value></data>
+  <data name="Intro.Mouse.Desktop" xml:space="preserve"><value>Zapisuje, gdzie jest kursor. Do programów i pulpitu.</value></data>
+  <data name="Intro.Mouse.Game" xml:space="preserve"><value>Zapisuje, jak rusza się mysz. Do gier, w których obraca się kamerę.</value></data>
+  <data name="Intro.Test" xml:space="preserve"><value>Testuj wejście</value></data>
+  <data name="Intro.Tray" xml:space="preserve"><value>ReTasked zostaje w zasobniku obok zegara: kliknij jego ikonę, aby przywrócić pasek.</value></data>
+  <data name="Intro.Skip" xml:space="preserve"><value>Pomiń</value></data>
+  <data name="Intro.Back" xml:space="preserve"><value>Wstecz</value></data>
+  <data name="Intro.Next" xml:space="preserve"><value>Dalej</value></data>
+  <data name="Intro.Finish" xml:space="preserve"><value>Zakończ</value></data>
+  <data name="Intro.TakenWorks" xml:space="preserve"><value>zajęty przez: {0}, tutaj nadal działa</value></data>
 </root>

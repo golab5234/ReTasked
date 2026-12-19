@@ -41,6 +41,7 @@ public partial class MainWindow : Window
     private int _nextSpot;
     private DispatcherTimer? _slide;
     private bool _filling;
+    private (SessionMode Mode, string? Key, string? Arg) _shown;
 
     /// <param name="themeResources">Only for hosting without App (UI snapshot tests): the theme dictionary to use.</param>
     public MainWindow(ResourceDictionary? themeResources = null)
@@ -71,9 +72,13 @@ public partial class MainWindow : Window
 
     public event EventHandler? ImportRecRequested;
 
+    public event EventHandler? LibraryRequested;
+
     public event EventHandler? EditorRequested;
 
     public event EventHandler? DiagnosticsRequested;
+
+    public event EventHandler? PreferencesRequested;
 
     public event EventHandler? ExitRequested;
 
@@ -149,6 +154,7 @@ public partial class MainWindow : Window
         DimItem.IsChecked = settings.BarDim;
         HideItem.IsChecked = settings.BarHideAtEdge;
         LabelsItem.IsChecked = settings.BarLabels;
+        ApplyMouseMode();
         ApplyLabels(settings.BarLabels);
         _idle.Settings = _idle.Settings with { Dim = settings.BarDim, HideAtEdge = settings.BarHideAtEdge };
         _filling = true;
@@ -168,7 +174,33 @@ public partial class MainWindow : Window
         session.BarCommand += c => Dispatcher.BeginInvoke(() => RunCommand(c));
         ApplyTooltips(session.Hotkeys);
         PushOptions();
-        var failed = session.HotkeyResults.Where(r => !r.Registered).ToList();
+        ShowHotkeyWarnings();
+    }
+
+    /// <summary>The mouse mode of the settings (also changed by the introduction): the bar shows and uses it.</summary>
+    public void ApplyMouseMode()
+    {
+        var filling = _filling;
+        _filling = true;
+        MouseModeBox.SelectedIndex = _settings.MouseMode switch { "desktop" => 1, "game" => 2, _ => 0 };
+        _filling = filling;
+        PushOptions();
+    }
+
+    /// <summary>The language changed: the texts set from code are written again (XAML strings update by themselves).</summary>
+    public void RefreshLanguage()
+    {
+        ApplyTooltips(_session?.Hotkeys ?? HotkeySettings.Default);
+        ((ComboBoxItem)TargetBox.Items[0]).Content = Loc.Get("Adv.Target.Front");
+        ShowState(_shown.Mode, _shown.Key, _shown.Arg);
+        ShowLoop();
+        ShowSpeed();
+        ShowHotkeyWarnings();
+    }
+
+    private void ShowHotkeyWarnings()
+    {
+        var failed = _session?.HotkeyResults.Where(r => !r.Registered).ToList() ?? [];
         if (failed.Count > 0)
         {
             StateText.ToolTip = string.Join(
@@ -340,6 +372,7 @@ public partial class MainWindow : Window
 
     private void ShowState(SessionMode mode, string? key, string? arg)
     {
+        _shown = (mode, key, arg);
         var text = key is null ? Loc.Get("State.Ready") : Loc.Get(key);
         if (arg is not null && text.Contains("{0}", StringComparison.Ordinal))
         {
@@ -598,7 +631,11 @@ public partial class MainWindow : Window
 
     private void OnAdvanced(object sender, RoutedEventArgs e) => RunCommand(HotkeyCommand.Advanced);
 
+    private void OnPreferences(object sender, RoutedEventArgs e) => PreferencesRequested?.Invoke(this, EventArgs.Empty);
+
     private void OnDiagnostics(object sender, RoutedEventArgs e) => DiagnosticsRequested?.Invoke(this, EventArgs.Empty);
+
+    private void OnLibrary(object sender, RoutedEventArgs e) => LibraryRequested?.Invoke(this, EventArgs.Empty);
 
     private void OnImportRec(object sender, RoutedEventArgs e) => ImportRecRequested?.Invoke(this, EventArgs.Empty);
 
@@ -748,6 +785,7 @@ public partial class MainWindow : Window
         }
 
         _settings.RandomOn = RandomBox.IsChecked == true;
+        _settings.MouseMode = MouseModeBox.SelectedIndex switch { 1 => "desktop", 2 => "game", _ => "auto" };
         PushOptions();
         SettingsChanged?.Invoke(this, EventArgs.Empty);
     }

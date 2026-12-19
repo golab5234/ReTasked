@@ -98,6 +98,8 @@
     <sys:Double x:Key="Bar.DimOpacity">0.35</sys:Double>
     <sys:Double x:Key="Bar.Peek">4</sys:Double>
     <sys:Double x:Key="Field.Width">72</sys:Double>
+    <!-- Introduction: column of the shortcut names. -->
+    <sys:Double x:Key="Intro.KeyWidth">120</sys:Double>
     <!-- Input controls (TextBox, ComboBox, CheckBox, Button ...): one height, one radius, one border. Colours: Brush.Surface.Base (field), Brush.Stroke.Control (border),
          Brush.Accent (focus ring, checked, primary button), Brush.Selected, Brush.Bar.Hover / Pressed (derived in ThemeService). -->
     <sys:Double x:Key="Field.Height">32</sys:Double>
@@ -116,6 +118,14 @@
     <sys:Double x:Key="Icon.L">24</sys:Double>
     <sys:Double x:Key="Stroke.Width">1</sys:Double>
     <Thickness x:Key="Stroke.Thickness">1</Thickness>
+
+    <!-- Interface size S / M / L (settings): one scale for windows, the bar, menus and tooltips. -->
+    <sys:Double x:Key="Scale.S">0.875</sys:Double>
+    <sys:Double x:Key="Scale.M">1</sys:Double>
+    <sys:Double x:Key="Scale.L">1.25</sys:Double>
+    <ScaleTransform x:Key="Ui.Scale" />
+    <!-- Drag handle of the bar: still 24 DIP at size S. -->
+    <sys:Double x:Key="Bar.Grip">28</sys:Double>
 
     <!-- Type scale (Segoe UI Variable, system font, never bundled) -->
     <FontFamily x:Key="Font.Family">Segoe UI Variable Text, Segoe UI</FontFamily>

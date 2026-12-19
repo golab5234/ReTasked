@@ -518,6 +518,7 @@
 
     <!-- ToolTip -->
     <Style TargetType="ToolTip">
+        <Setter Property="LayoutTransform" Value="{DynamicResource Ui.Scale}" />
         <Setter Property="FontFamily" Value="{StaticResource Font.Family}" />
         <Setter Property="FontSize" Value="{StaticResource Type.Caption.Size}" />
         <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Primary}" />
@@ -685,6 +686,7 @@
 
     <!-- Menus (the bar's menu, the context menus): a dark rounded card, items 32 px high, a check mark column, a chevron for a submenu. -->
     <Style TargetType="ContextMenu">
+        <Setter Property="LayoutTransform" Value="{DynamicResource Ui.Scale}" />
         <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Primary}" />
         <Setter Property="FontFamily" Value="{StaticResource Font.Family}" />
         <Setter Property="FontSize" Value="{StaticResource Type.Body.Size}" />

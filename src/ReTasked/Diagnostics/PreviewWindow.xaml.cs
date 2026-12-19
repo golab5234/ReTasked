@@ -9,17 +9,10 @@ namespace ReTasked.Diagnostics;
 /// Cancel is the default button; a macro with critical unknown actions cannot be played.</summary>
 public partial class PreviewWindow : Window
 {
-    /// <param name="viewOnly">The bar's Editor command: the same faithful list without the Play button (editing comes in a later version).</param>
-    public PreviewWindow(Macro macro, bool viewOnly = false)
+    public PreviewWindow(Macro macro)
     {
         ArgumentNullException.ThrowIfNull(macro);
         InitializeComponent();
-        if (viewOnly)
-        {
-            Title = Loc.Get("Editor.Title");
-            IntroText.Visibility = Visibility.Collapsed;
-            PlayButton.Visibility = Visibility.Collapsed;
-        }
 
         var s = MacroPreview.Summarise(macro.Actions);
         SummaryText.Text = string.Format(

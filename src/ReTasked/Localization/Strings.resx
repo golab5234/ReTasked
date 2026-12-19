@@ -116,7 +116,7 @@ Choose another folder now?</value></data>
   <data name="Bar.LoopOff" xml:space="preserve"><value>off</value></data>
   <data name="Bar.Speed" xml:space="preserve"><value>Speed</value></data>
   <data name="Bar.Settings" xml:space="preserve"><value>Menu</value></data>
-  <data name="Bar.Editor" xml:space="preserve"><value>Action preview</value></data>
+  <data name="Bar.Editor" xml:space="preserve"><value>Action editor</value></data>
   <data name="Bar.Editor.Label" xml:space="preserve"><value>Actions</value></data>
   <data name="Bar.Advanced.Label" xml:space="preserve"><value>Options</value></data>
   <data name="Bar.Settings.Label" xml:space="preserve"><value>Menu</value></data>
@@ -175,7 +175,34 @@ Choose another folder now?</value></data>
   <data name="State.Imported" xml:space="preserve"><value>Imported {0}: Play shows the preview first</value></data>
   <data name="Open.Filter" xml:space="preserve"><value>Macros (*.retask;*.rec)|*.retask;*.rec|All files (*.*)|*.*</value></data>
   <data name="Open.FilterRec" xml:space="preserve"><value>TinyTask recordings (*.rec)|*.rec</value></data>
-  <data name="Editor.Title" xml:space="preserve"><value>ReTasked - actions of the macro (read only)</value></data>
+  <data name="Editor.Title" xml:space="preserve"><value>ReTasked - Macro editor</value></data>
+  <data name="Editor.Type" xml:space="preserve"><value>Action type</value></data>
+  <data name="Editor.Key" xml:space="preserve"><value>Key</value></data>
+  <data name="Editor.Move" xml:space="preserve"><value>Move</value></data>
+  <data name="Editor.Button" xml:space="preserve"><value>Mouse button</value></data>
+  <data name="Editor.Delta" xml:space="preserve"><value>Relative move</value></data>
+  <data name="Editor.Wheel" xml:space="preserve"><value>Wheel</value></data>
+  <data name="Editor.Horizontal" xml:space="preserve"><value>Horizontal wheel</value></data>
+  <data name="Editor.Insert" xml:space="preserve"><value>Insert after</value></data>
+  <data name="Editor.Timeline" xml:space="preserve"><value>Action timeline</value></data>
+  <data name="Editor.Time" xml:space="preserve"><value>Time (ms)</value></data>
+  <data name="Editor.Action" xml:space="preserve"><value>Action</value></data>
+  <data name="Editor.Delay" xml:space="preserve"><value>Delay (ms)</value></data>
+  <data name="Editor.Left" xml:space="preserve"><value>Left button</value></data>
+  <data name="Editor.Right" xml:space="preserve"><value>Right button</value></data>
+  <data name="Editor.Middle" xml:space="preserve"><value>Middle button</value></data>
+  <data name="Editor.X1" xml:space="preserve"><value>X1</value></data>
+  <data name="Editor.X2" xml:space="preserve"><value>X2</value></data>
+  <data name="Editor.Update" xml:space="preserve"><value>Update action</value></data>
+  <data name="Editor.Apply" xml:space="preserve"><value>Apply macro</value></data>
+  <data name="Editor.Down" xml:space="preserve"><value>Pressed</value></data>
+  <data name="Editor.Up" xml:space="preserve"><value>Released</value></data>
+  <data name="Editor.Vk" xml:space="preserve"><value>Key code (VK, 1-254)</value></data>
+  <data name="Editor.Amount" xml:space="preserve"><value>Wheel delta</value></data>
+  <data name="Editor.ReadOnly" xml:space="preserve"><value>Unknown actions. Read only.</value></data>
+  <data name="Editor.Hint" xml:space="preserve"><value>Update each action before selecting another. Save the macro from the bar.</value></data>
+  <data name="Editor.Invalid" xml:space="preserve"><value>Check the values, screen position and delay (up to 3 decimal places).</value></data>
+  <data name="Editor.Stale" xml:space="preserve"><value>Stop playback or recording. If the macro changed, reopen the editor.</value></data>
   <data name="RecImport.Title" xml:space="preserve"><value>Import a TinyTask recording</value></data>
   <data name="RecImport.Intro" xml:space="preserve"><value>TinyTask saves positions in logical pixels of the screen it recorded on. Give that screen&apos;s resolution and Windows scaling so the clicks land in the same places.</value></data>
   <data name="RecImport.Resolution" xml:space="preserve"><value>Resolution (pixels)</value></data>
@@ -199,4 +226,50 @@ Choose another folder now?</value></data>
   <data name="Common.Yes" xml:space="preserve"><value>Yes</value></data>
   <data name="Common.No" xml:space="preserve"><value>No</value></data>
   <data name="Adv.Clicker.Point" xml:space="preserve"><value>Point</value></data>
+  <data name="Bar.Library" xml:space="preserve"><value>Macro library...</value></data>
+  <data name="Library.Title" xml:space="preserve"><value>ReTasked - macro library</value></data>
+  <data name="Library.Search" xml:space="preserve"><value>Search</value></data>
+  <data name="Library.Name" xml:space="preserve"><value>Name</value></data>
+  <data name="Library.Modified" xml:space="preserve"><value>Modified</value></data>
+  <data name="Library.Size" xml:space="preserve"><value>Size</value></data>
+  <data name="Library.Open" xml:space="preserve"><value>Open</value></data>
+  <data name="Library.Rename" xml:space="preserve"><value>Rename</value></data>
+  <data name="Library.Duplicate" xml:space="preserve"><value>Duplicate</value></data>
+  <data name="Library.Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="Library.ImportRec" xml:space="preserve"><value>Import .rec...</value></data>
+  <data name="Library.Folder" xml:space="preserve"><value>Open folder</value></data>
+  <data name="Library.Count" xml:space="preserve"><value>{0} of {1} macros</value></data>
+  <data name="Library.NewName" xml:space="preserve"><value>New name of the macro</value></data>
+  <data name="Library.DeleteAsk" xml:space="preserve"><value>Move &quot;{0}&quot; to the trash folder? The file is kept in the .trash folder of the library.</value></data>
+  <data name="Library.Failed" xml:space="preserve"><value>The operation failed. The file may be in use or the folder is read only.</value></data>
+  <data name="Bar.Preferences" xml:space="preserve"><value>Settings...</value></data>
+  <data name="Prefs.Title" xml:space="preserve"><value>ReTasked - settings</value></data>
+  <data name="Prefs.Appearance" xml:space="preserve"><value>Appearance</value></data>
+  <data name="Prefs.Size" xml:space="preserve"><value>Size</value></data>
+  <data name="Prefs.Size.S" xml:space="preserve"><value>Small</value></data>
+  <data name="Prefs.Size.M" xml:space="preserve"><value>Medium</value></data>
+  <data name="Prefs.Size.L" xml:space="preserve"><value>Large</value></data>
+  <data name="Prefs.Theme" xml:space="preserve"><value>Theme</value></data>
+  <data name="Prefs.Theme.Dark" xml:space="preserve"><value>Dark (default)</value></data>
+  <data name="Prefs.Theme.Light" xml:space="preserve"><value>Light</value></data>
+  <data name="Prefs.Language" xml:space="preserve"><value>Language</value></data>
+  <data name="Prefs.Language.System" xml:space="preserve"><value>Same as Windows</value></data>
+  <data name="Prefs.Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Intro.Title" xml:space="preserve"><value>Welcome to ReTasked</value></data>
+  <data name="Intro.Step" xml:space="preserve"><value>Step {0} of {1}</value></data>
+  <data name="Intro.Hotkeys" xml:space="preserve"><value>Shortcuts</value></data>
+  <data name="Intro.NoConflicts" xml:space="preserve"><value>All shortcuts are free.</value></data>
+  <data name="Intro.Conflicts" xml:space="preserve"><value>Conflicts: {0}. Another program holds these shortcuts.</value></data>
+  <data name="Intro.Taken" xml:space="preserve"><value>taken by {0}</value></data>
+  <data name="Intro.EmergencyStop" xml:space="preserve"><value>Emergency stop</value></data>
+  <data name="Intro.Mouse.Auto" xml:space="preserve"><value>ReTasked picks positions or raw movement by itself.</value></data>
+  <data name="Intro.Mouse.Desktop" xml:space="preserve"><value>Records where the cursor is. For programs and the desktop.</value></data>
+  <data name="Intro.Mouse.Game" xml:space="preserve"><value>Records how the mouse moves. For games that turn the camera.</value></data>
+  <data name="Intro.Test" xml:space="preserve"><value>Test input</value></data>
+  <data name="Intro.Tray" xml:space="preserve"><value>ReTasked stays in the notification area next to the clock: click its icon to bring the bar back.</value></data>
+  <data name="Intro.Skip" xml:space="preserve"><value>Skip</value></data>
+  <data name="Intro.Back" xml:space="preserve"><value>Back</value></data>
+  <data name="Intro.Next" xml:space="preserve"><value>Next</value></data>
+  <data name="Intro.Finish" xml:space="preserve"><value>Finish</value></data>
+  <data name="Intro.TakenWorks" xml:space="preserve"><value>taken by {0}, still works here</value></data>
 </root>
