@@ -10,7 +10,7 @@
         ResizeMode="NoResize"
         WindowStyle="None"
         ShowActivated="False"
-        ShowInTaskbar="False"
+        ShowInTaskbar="True"
         Topmost="True"
         Background="{DynamicResource Brush.Surface.Base}">
     <!-- The compact bar: a solid surface (no Mica, no transparency), never activated, excluded from capture (code-behind). -->

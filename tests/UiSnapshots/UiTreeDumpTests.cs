@@ -35,7 +35,7 @@ public class UiTreeDumpTests
                 Assert.False(string.IsNullOrWhiteSpace(element.Name), id + " has no accessible name");
             }
 
-            // The no-activate tool window has no WindowPattern and no MainWindowHandle: close it like Alt+F4 does.
+            // Close the bar like Alt+F4 without relying on a UI Automation WindowPattern.
             ReTasked.Platform.Shell.BarNative.PostClose(window.Properties.NativeWindowHandle.Value);
             Assert.True(WaitForExit(app), "the app did not exit after its window was closed");
         }
@@ -48,7 +48,7 @@ public class UiTreeDumpTests
         }
     }
 
-    /// <summary>The bar is a tool window (no taskbar button), which Process.MainWindowHandle does not report: found by process and id.</summary>
+    /// <summary>Find the bar by process and automation id even when other windows are open.</summary>
     private static Window? FindBar(Application app, UIA3Automation automation)
     {
         var sw = Stopwatch.StartNew();

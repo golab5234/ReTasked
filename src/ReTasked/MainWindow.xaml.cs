@@ -20,7 +20,7 @@ using ReTasked.Storage;
 namespace ReTasked;
 
 /// <summary>The compact bar (the main window). Never activated (WS_EX_NOACTIVATE + MA_NOACTIVATE) unless "bar keyboard mode" is on,
-/// no taskbar button, topmost, excluded from capture, snapped to work-area edges, positioned per monitor layout, dimmed and hidden
+/// visible on the taskbar, topmost, excluded from capture, snapped to work-area edges, positioned per monitor layout, dimmed and hidden
 /// at an edge when idle (OLED, <see cref="BarIdle"/>). Every command also has a global hotkey (<see cref="RunCommand"/>).</summary>
 public partial class MainWindow : Window
 {
@@ -288,6 +288,21 @@ public partial class MainWindow : Window
         HwndSource.FromHwnd(_hwnd)?.AddHook(WndProc);
     }
 
+    protected override void OnActivated(EventArgs e)
+    {
+        base.OnActivated(e);
+        Wake();
+    }
+
+    protected override void OnStateChanged(EventArgs e)
+    {
+        base.OnStateChanged(e);
+        if (WindowState == WindowState.Normal)
+        {
+            Wake();
+        }
+    }
+
     protected override void OnContentRendered(EventArgs e)
     {
         base.OnContentRendered(e);
@@ -454,7 +469,7 @@ public partial class MainWindow : Window
 
     private void KeepVisible()
     {
-        if (_hwnd == 0 || _dragging)
+        if (_hwnd == 0 || _dragging || WindowState == WindowState.Minimized)
         {
             return;
         }
@@ -534,7 +549,7 @@ public partial class MainWindow : Window
 
     private void Poll()
     {
-        if (_hwnd == 0 || _dragging)
+        if (_hwnd == 0 || _dragging || WindowState == WindowState.Minimized)
         {
             return;
         }

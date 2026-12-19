@@ -14,6 +14,7 @@ namespace ReTasked.UiSnapshots;
 public class BarWindowTests
 {
     private const uint WsExToolWindow = 0x80;
+    private const uint WsExAppWindow = 0x40000;
     private const uint WsExNoActivate = 0x8000000;
     private const uint WsExTransparent = 0x20;
     private const uint WdaExcludeFromCapture = 0x11;
@@ -90,6 +91,35 @@ public class BarWindowTests
     }
 
     [WpfFact]
+    public async Task M1_020_Taskbar_activation_wakes_the_idle_bar()
+    {
+        var window = new MainWindow(ThemeResources.Create(AppTheme.Dark));
+        window.Show();
+        try
+        {
+            await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+            SimulateIdle(window);
+            Assert.Equal(BarLook.Dimmed, window.Visual.Look);
+            AssertTaskbarButton(window);
+            window.WindowState = WindowState.Minimized;
+            window.WindowState = WindowState.Normal;
+            Assert.Equal(BarLook.Awake, window.Visual.Look);
+            Assert.Equal(0u, BarNative.ExStyle(window.Handle) & WsExTransparent);
+            AssertTaskbarButton(window);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    private static void AssertTaskbarButton(MainWindow window)
+    {
+        Assert.True(window.ShowInTaskbar);
+        Assert.Equal(WsExAppWindow, BarNative.ExStyle(window.Handle) & (WsExAppWindow | WsExToolWindow));
+    }
+
+    [WpfFact]
     public void M1_020_Styles_applied()
     {
         var window = new MainWindow(ThemeResources.Create(AppTheme.Dark));
@@ -99,19 +129,20 @@ public class BarWindowTests
             var hwnd = window.Handle;
             Assert.NotEqual(0, hwnd);
             var ex = BarNative.ExStyle(hwnd);
-            Assert.True((ex & WsExToolWindow) != 0, "WS_EX_TOOLWINDOW missing (taskbar button, Alt+Tab)");
+            AssertTaskbarButton(window);
             Assert.True((ex & WsExNoActivate) != 0, "WS_EX_NOACTIVATE missing (the bar would take focus from a game)");
             Assert.True((ex & WsExTransparent) == 0, "the awake bar must not be click-through");
             Assert.True(window.ExcludedFromCapture);
             Assert.Equal(WdaExcludeFromCapture, BarNative.DisplayAffinity(hwnd));
             Assert.True(window.Topmost);
-            Assert.False(window.ShowInTaskbar);
             Assert.NotEqual(hwnd, KeyState.ForegroundWindow());
 
             // Bar keyboard mode removes WS_EX_NOACTIVATE and puts it back.
             window.SetKeyboardMode(true);
+            AssertTaskbarButton(window);
             Assert.True((BarNative.ExStyle(hwnd) & WsExNoActivate) == 0);
             window.SetKeyboardMode(false);
+            AssertTaskbarButton(window);
             Assert.True((BarNative.ExStyle(hwnd) & WsExNoActivate) != 0);
         }
         finally
