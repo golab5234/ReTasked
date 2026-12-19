@@ -46,6 +46,8 @@ public sealed unsafe class HighResWaiter : IWaiter, IDisposable
     /// <summary>Called with the overshoot of every timer wake (ticks past due - margin); used by the timing baseline.</summary>
     public Action<long>? TimerOvershoot { get; set; }
 
+    internal static long RelativeTime(long ticks, long frequency) => -Math.Max(1, (long)((Int128)ticks * 10_000_000 / frequency));
+
     public bool WaitUntil(long dueTicks)
     {
         var wakeAt = dueTicks - _marginTicks;
@@ -53,7 +55,7 @@ public sealed unsafe class HighResWaiter : IWaiter, IDisposable
         if (wakeAt - now > _freq / 10_000)
         {
             // relative due time in 100 ns units, negative = relative
-            var relative = -Math.Max(1, (wakeAt - now) * 10_000_000 / _freq);
+            var relative = RelativeTime(wakeAt - now, _freq);
             if (!Kernel32.SetWaitableTimerEx(_timer, in relative, 0, 0, 0, 0, 0))
             {
                 throw new InvalidOperationException("SetWaitableTimerEx failed: " + System.Runtime.InteropServices.Marshal.GetLastPInvokeError());

@@ -89,7 +89,7 @@ public sealed class ReleaseAllTests
         var stop = new StopFlag();
         stop.Request(StopMode.Immediately, "test");
         rig.Held.Send(rig.Sink, [InputEvent.Key(0x41, 0x1E, false, true), InputEvent.MoveRelative(3, 4)], stop);
-        Assert.Equal([InputKind.MoveRelative], rig.Sink.Events.Select(e => e.Kind));
+        Assert.Empty(rig.Sink.Events);
     }
 
     [Fact]

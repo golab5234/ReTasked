@@ -113,11 +113,11 @@ public partial class LibraryWindow : Window
 
     private void OnImportRec(object sender, RoutedEventArgs e) => _importRec();
 
-    private void OnFolder(object sender, RoutedEventArgs e)
+    private void OnFolder(object sender, RoutedEventArgs e) => Run(() =>
     {
         Directory.CreateDirectory(_library.Folder);
         using var p = Process.Start(new ProcessStartInfo("explorer.exe", "\"" + _library.Folder + "\"") { UseShellExecute = true });
-    }
+    });
 
     private void Run(Action action)
     {
@@ -125,7 +125,7 @@ public partial class LibraryWindow : Window
         {
             action();
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or MacroFormatException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or MacroFormatException or System.ComponentModel.Win32Exception)
         {
             MessageWindow.Show(this, Loc.Get("Library.Failed"), Loc.Get("Library.Title"), MessageBoxButton.OK, MessageBoxImage.Warning);
         }

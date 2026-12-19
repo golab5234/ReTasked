@@ -6,7 +6,7 @@
 # uses --report-trx (extension Microsoft.Testing.Extensions.TrxReport, MTP runner enabled for `dotnet test` in global.json); classic VSTest uses --logger trx.
 # $useMtp selects the switch.
 # Guardrails (section 1b): warnings and analyzers are never silenced (counts compared with docs/suppressions-baseline.txt), packages are pinned centrally
-# (Directory.Packages.props, nuget.config source mapping) and NuGet audit errors NU1903/NU1904 stop the build. A real app run is tools/smoke.ps1 (from M1a).
+# (Directory.Packages.props, nuget.config source mapping) and NuGet audit errors NU1903/NU1904 stop the build. A real app run is tools/smoke.ps1.
 param([switch]$Fast)
 $ErrorActionPreference = 'Continue'
 $env:DOTNET_CLI_UI_LANGUAGE = 'en'  # stable English output for the log filter on a localised Windows

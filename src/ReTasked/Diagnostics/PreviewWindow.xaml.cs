@@ -24,7 +24,8 @@ public partial class PreviewWindow : Window
             s.WindowSwitchKeys,
             s.UnknownActions,
             (s.DurationUs / 1_000_000.0).ToString("0.0", CultureInfo.CurrentCulture));
-        Actions.ItemsSource = macro.Actions.Select(MacroPreview.Describe).ToList();
+        var game = Core.Playback.ActionTranslator.IsGameMode(macro.Actions);
+        Actions.ItemsSource = macro.Actions.Select(action => MacroPreview.Describe(action, game)).ToList();
         if (s.HasCriticalUnknown)
         {
             CriticalText.Visibility = Visibility.Visible;

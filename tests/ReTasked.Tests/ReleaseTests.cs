@@ -17,6 +17,8 @@ public sealed class ReleaseBuildFixture
     public int Code { get; }
 
     public string Output { get; }
+
+    public string Setup { get; } = Repo.Source($"artifacts/release/ReTasked-{typeof(App).Assembly.GetName().Version!.ToString(3)}-setup-x64-TEST.exe");
 }
 
 public partial class ReleaseTests : IClassFixture<ReleaseBuildFixture>
@@ -53,7 +55,7 @@ public partial class ReleaseTests : IClassFixture<ReleaseBuildFixture>
     public void M1_023_Silent_install_writes_only_HKCU_and_the_install_folder_and_uninstall_removes_only_our_entries()
     {
         Assert.True(_build.Code == 0, "build-installer failed:" + Environment.NewLine + _build.Output);
-        var (code, output) = RunScript("tools/installer-test.ps1", [], 300, constrained: true);
+        var (code, output) = RunScript("tools/installer-test.ps1", ["-Setup", _build.Setup], 300, constrained: true);
         Assert.True(code == 0, output);
     }
 
@@ -84,7 +86,8 @@ public partial class ReleaseTests : IClassFixture<ReleaseBuildFixture>
     {
         Assert.True(_build.Code == 0, "build-installer failed:" + Environment.NewLine + _build.Output);
         var app = Repo.Source("artifacts/release/app");
-        var setup = Directory.GetFiles(Repo.Source("artifacts/release"), "*-setup-x64-TEST.exe").Single();
+        var setup = _build.Setup;
+        Assert.True(File.Exists(setup), setup);
         var (code, output) = RunScript("tools/pe-inventory.ps1", ["-Path", app], 300, constrained: true);
         Assert.True(code == 0, output);
         Assert.Contains("PE files", output, StringComparison.Ordinal);

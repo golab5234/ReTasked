@@ -335,6 +335,7 @@ public sealed class MacroSession : IDisposable
                 _privacy = new PrivacyGate(Stopwatch.Frequency, start)
                 {
                     ClicksOnly = ClicksOnly,
+                    RequestFocusCheck = _focus.Request,
                     HookOut = r => recorder.AddHook(r),
                     RawOut = recorder.AddRaw,
                     PauseChanged = p => Changed?.Invoke(SessionMode.Recording, PauseKey(p, recorder.Mode), null),
@@ -362,6 +363,19 @@ public sealed class MacroSession : IDisposable
             if ((generated ?? LastMacro) is not { Actions.Count: > 0 } macro)
             {
                 Changed?.Invoke(Mode, "State.NothingToPlay", null);
+                return;
+            }
+
+            if (ActionTranslator.IsGameMode(macro.Actions) && macro.Actions.Any(a => a is MouseMoveAction))
+            {
+                Changed?.Invoke(Mode, "State.MixedMoves", null);
+                return;
+            }
+
+            var target = TargetWindow != 0 ? TargetWindow : KeyState.ForegroundWindow();
+            if (!SendInputSink.KeysMatchLayout(macro.Actions, target))
+            {
+                Changed?.Invoke(Mode, "State.KeyMismatch", null);
                 return;
             }
 
@@ -438,6 +452,13 @@ public sealed class MacroSession : IDisposable
     {
         var warnings = PowerThrottling.Check();
         PowerThrottling.OptOut();
+        // Clear a previous helper stop only at the start of a new playback.
+        if (_helper is { } helper && !helper.ReleaseAll())
+        {
+            _stop.Request(StopMode.Immediately, "Input helper unavailable");
+        }
+
+        _session.Refresh();
         _poller.Arm(_stop);
         PlaybackResult result;
         using (var waiter = new HighResWaiter(_stop))

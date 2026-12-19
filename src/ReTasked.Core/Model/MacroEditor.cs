@@ -11,6 +11,8 @@ public sealed class MacroEditor(Macro source)
 
     public bool ReadOnly { get; } = source.Actions.Any(a => a is UnknownAction);
 
+    public bool GameMode => Playback.ActionTranslator.IsGameMode(_actions);
+
     private long Before(int index) => index == 0 ? 0 : _actions[index - 1].TimeUs;
 
     public long Delay(int index) => _actions[index].TimeUs - Before(index);
@@ -22,6 +24,13 @@ public sealed class MacroEditor(Macro source)
     private bool Write(int index, MacroAction action, long delay, bool insert)
     {
         if (ReadOnly || action is UnknownAction || delay < 0 || delay > ActionCodec.MaxTimeUs)
+        {
+            return false;
+        }
+
+        if ((!insert && action.GetType() != _actions[index].GetType())
+            || (insert && action is MouseMoveAction && GameMode)
+            || (insert && action is MouseDeltaAction && !GameMode && _actions.Any(a => a is MouseMoveAction or MouseButtonAction)))
         {
             return false;
         }
@@ -46,16 +55,24 @@ public sealed class MacroEditor(Macro source)
         return true;
     }
 
-    public void Delete(int index)
+    public bool Delete(int index)
     {
         if (ReadOnly)
         {
             throw new InvalidOperationException("Unknown actions cannot be retimed.");
         }
 
+        // The last relative move determines whether clicks use the cursor or the stored coordinates.
+        if (_actions[index] is MouseDeltaAction && _actions.Count(a => a is MouseDeltaAction) == 1
+            && _actions.Any(a => a is MouseButtonAction))
+        {
+            return false;
+        }
+
         long delay = Delay(index);
         _actions.RemoveAt(index);
         Shift(index, -delay);
+        return true;
     }
 
     private void Shift(int start, long offset)

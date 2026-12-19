@@ -108,7 +108,7 @@ public static class HelperHost
     public static HelperExit Run(HelperArgs args, IInputSink? sink = null) => Run(args, sink, args?.ParentPid ?? 0);
 
     /// <param name="serverPid">Tests only: the process that must serve the pipe (normally the parent).</param>
-    internal static HelperExit Run(HelperArgs args, IInputSink? sink, int serverPid)
+    internal static HelperExit Run(HelperArgs args, IInputSink? sink, int serverPid, Func<bool>? stopProbe = null)
     {
         ArgumentNullException.ThrowIfNull(args);
         var parent = Kernel32.OpenProcess(Kernel32.Synchronize, false, (uint)args.ParentPid);
@@ -122,6 +122,7 @@ public static class HelperHost
         using var stop = new StopFlag();
         using var exit = new CancellationTokenSource();
         var stopKeyPressed = 0;
+        bool StopDown() => stopProbe?.Invoke() ?? (args.StopVk != 0 && (User32.GetAsyncKeyState(args.StopVk) & 0x8000) != 0);
         var reason = HelperExit.Done;
         var watcher = new Thread(() =>
         {
@@ -137,11 +138,12 @@ public static class HelperHost
             var wasDown = false;
             while (!exit.IsCancellationRequested)
             {
-                var down = args.StopVk != 0 && (User32.GetAsyncKeyState(args.StopVk) & 0x8000) != 0;
+                var down = StopDown();
                 if (down && !wasDown)
                 {
-                    held.ReleaseAll(sink, NoPhysicalKeys.Instance);
+                    stop.Request(StopMode.Immediately, "Emergency stop key");
                     Interlocked.Exchange(ref stopKeyPressed, 1);
+                    held.ReleaseAll(sink, NoPhysicalKeys.Instance);
                 }
 
                 wasDown = down;
@@ -204,6 +206,11 @@ public static class HelperHost
                     case HelperCommand.Ping:
                         break;
                     case HelperCommand.Send:
+                        if (stop.IsSet)
+                        {
+                            break;
+                        }
+
                         var events = HelperProtocol.DecodeEvents(payload);
                         if (events is null)
                         {
@@ -217,6 +224,10 @@ public static class HelperHost
                         break;
                     case HelperCommand.ReleaseAll:
                         held.ReleaseAll(sink, NoPhysicalKeys.Instance);
+                        if (stop.IsSet && !StopDown())
+                        {
+                            stop.Reset();
+                        }
                         break;
                     case HelperCommand.Stop:
                         held.ReleaseAll(sink, NoPhysicalKeys.Instance);
@@ -238,8 +249,13 @@ public static class HelperHost
         }
         finally
         {
-            held.ReleaseAll(sink, NoPhysicalKeys.Instance);
             exit.Cancel();
+            if (poller.IsAlive)
+            {
+                poller.Join();
+            }
+
+            held.ReleaseAll(sink, NoPhysicalKeys.Instance);
             Kernel32.CloseHandle(parent);
         }
     }

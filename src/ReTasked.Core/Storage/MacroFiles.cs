@@ -53,7 +53,9 @@ public static class AtomicFile
         return s.Length == 0 ? "Recording" : s;
     }
 
-    public static string Stamp(DateTime local) => local.ToString("yyyyMMdd-HHmmss-fff", CultureInfo.InvariantCulture);
+    internal const string StampFormat = "yyyyMMdd-HHmmss-fff";
+
+    public static string Stamp(DateTime local) => local.ToString(StampFormat, CultureInfo.InvariantCulture);
 }
 
 /// <summary>The working save of the recording in progress (LocalAppData), written every <see cref="IntervalMs"/>.

@@ -11,6 +11,33 @@ namespace ReTasked.Tests;
 /// and runs verify.ps1 itself in a CLM session.</summary>
 public class RepoScriptTests
 {
+    [Fact]
+    public void M1_025_Tag_build_stops_at_an_attested_draft()
+    {
+        var workflow = File.ReadAllText(Repo.Source(".github/workflows/release.yml"));
+        Assert.Contains("gh release create", workflow, StringComparison.Ordinal);
+        Assert.Contains("--draft --verify-tag", workflow, StringComparison.Ordinal);
+        Assert.Contains("actions/attest@", workflow, StringComparison.Ordinal);
+        Assert.DoesNotContain("gh release edit", workflow, StringComparison.Ordinal);
+        Assert.Contains("types: [published]", workflow, StringComparison.Ordinal);
+        Assert.Contains("gh attestation verify", workflow, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void M2_007_Draft_recovery_requires_preview_like_any_other_file()
+    {
+        var startup = File.ReadAllText(Repo.Source("src/ReTasked/App.xaml.cs"));
+        Assert.Contains("session.SetMacro(recovered, trusted: false)", startup, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void M1_031_Refresh_guard_before_arming_playback()
+    {
+        var session = File.ReadAllText(Repo.Source("src/ReTasked/Input/MacroSession.cs"));
+        var refresh = session.IndexOf("_session.Refresh()", StringComparison.Ordinal);
+        Assert.True(refresh >= 0 && refresh < session.IndexOf("_poller.Arm(_stop)", StringComparison.Ordinal));
+    }
+
     private const string ParseCheck = """
         param([Parameter(ValueFromRemainingArguments = $true)][string[]]$Files)
         $bad = 0

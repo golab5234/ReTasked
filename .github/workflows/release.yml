@@ -1,15 +1,18 @@
 name: release
 
-# Tag vX.Y.Z -> verify the tag -> build, test, installer and ZIP -> DRAFT release with assets -> build attestation -> publish -> verify the public download.
+# A tag builds an attested draft. Verify the public download only after manual publication.
 # Every job runs on a GitHub-hosted runner (SignPath's trusted-build-system model needs that). While no signature exists the release is labelled UNSIGNED.
 on:
   push:
     tags: ['v*']
+  release:
+    types: [published]
 
 permissions: {}
 
 jobs:
   verify-tag:
+    if: github.event_name == 'push'
     runs-on: windows-latest
     timeout-minutes: 10
     permissions:
@@ -152,16 +155,9 @@ jobs:
             dist/ReTasked-*-setup-x64.exe
             dist/ReTasked-*-portable-x64.zip
             dist/SHA256SUMS
-      - name: Publish the draft
-        shell: powershell
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release edit $env:GITHUB_REF_NAME --repo $env:GITHUB_REPOSITORY --draft=false --prerelease
-          exit $LASTEXITCODE
 
   verify-published:
-    needs: release
+    if: github.event_name == 'release'
     runs-on: windows-latest
     timeout-minutes: 15
     permissions:

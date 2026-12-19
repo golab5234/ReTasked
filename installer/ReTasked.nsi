@@ -139,13 +139,7 @@ Section "$(SecMain)" SecMain
   Abort "$(CloseRunning)"
   unlocked:
 
-  ; An earlier install of ours (it left Uninstall.exe): remove its program files first, so no stale file of an older version stays.
-  ${If} ${FileExists} "$INSTDIR\Uninstall.exe"
-    Delete "$INSTDIR\*.dll"
-    Delete "$INSTDIR\*.json"
-    Delete "$INSTDIR\*.pdb"
-  ${EndIf}
-
+  ; Overwrite only files in this build. Other files may belong to the user.
   !include "${FILES_INSTALL}"
 
 !ifdef IMPORT_UNINST
@@ -156,6 +150,7 @@ Section "$(SecMain)" SecMain
 
   WriteRegStr HKCU "${APPKEY}" "InstallDir" "$INSTDIR"
   WriteRegStr HKCU "${APPKEY}" "Version" "${VERSION}"
+  WriteRegDWORD HKCU "${APPKEY}" "CheckUpdates" 0
 
   WriteRegStr HKCU "${UNKEY}" "DisplayName" "ReTasked"
   WriteRegStr HKCU "${UNKEY}" "DisplayVersion" "${VERSION}"
@@ -168,6 +163,10 @@ Section "$(SecMain)" SecMain
   WriteRegDWORD HKCU "${UNKEY}" "NoModify" 1
   WriteRegDWORD HKCU "${UNKEY}" "NoRepair" 1
   WriteRegDWORD HKCU "${UNKEY}" "EstimatedSize" 110000
+SectionEnd
+
+Section /o "$(SecUpdates)" SecUpdates
+  WriteRegDWORD HKCU "${APPKEY}" "CheckUpdates" 1
 SectionEnd
 
 Section "$(SecShortcut)" SecShortcut
@@ -215,10 +214,11 @@ Section "un.$(SecUnMain)" UnMain
   ; Our extension: delete the key only when it still points at our ProgID; the .rec key only loses our value.
   ReadRegStr $0 HKCU "Software\Classes\${EXT}" ""
   ${If} $0 == "${PROGID}"
-    DeleteRegKey HKCU "Software\Classes\${EXT}"
-  ${Else}
-    DeleteRegValue HKCU "Software\Classes\${EXT}\OpenWithProgids" "${PROGID}"
+    DeleteRegValue HKCU "Software\Classes\${EXT}" ""
   ${EndIf}
+  DeleteRegValue HKCU "Software\Classes\${EXT}\OpenWithProgids" "${PROGID}"
+  DeleteRegKey /ifempty HKCU "Software\Classes\${EXT}\OpenWithProgids"
+  DeleteRegKey /ifempty HKCU "Software\Classes\${EXT}"
   DeleteRegValue HKCU "Software\Classes\.rec\OpenWithProgids" "${PROGID}"
   DeleteRegKey HKCU "Software\Classes\${PROGID}"
   DeleteRegKey HKCU "${UNKEY}"

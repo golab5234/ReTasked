@@ -80,6 +80,63 @@ public sealed class PlaybackEngineTests
     }
 
     [Fact]
+    public void M1_031_An_existing_pause_is_handled_before_the_first_wait()
+    {
+        var rig = new Rig();
+        var pause = new ScriptedPause { Reason = "Secure desktop", ClearAfterChecks = 1 };
+        rig.Engine.Pauses = pause;
+        var paused = false;
+        rig.Engine.Paused = _ => paused = true;
+        rig.Waiter.OnWait = _ => pause.Reason = null;
+        Assert.Equal(PlaybackOutcome.Completed, rig.Run([Key(100, 65, true)]).Outcome);
+        Assert.True(paused);
+    }
+
+    [Fact]
+    public void M1_031_Pause_inside_a_long_delay_releases_before_the_next_action()
+    {
+        var rig = new Rig();
+        var pause = new ScriptedPause { ClearAfterChecks = 2 };
+        rig.Engine.Pauses = pause;
+        var start = rig.Clock.Now;
+        long released = -1;
+        rig.Engine.Paused = _ => released = rig.Sink.NothingHeld ? rig.Clock.Now - start : -1;
+        rig.Waiter.OnWait = i => { if (i == 1) { pause.Reason = "Secure desktop"; } };
+        var result = rig.Run([Key(0, 65, true), Key(5000, 66, true)]);
+        Assert.Equal(PlaybackOutcome.Completed, result.Outcome);
+        Assert.InRange(released, 0, rig.Clock.Ms(PlaybackEngine.PausePollMs));
+        Assert.Equal([(65, true), (65, false), (66, true), (66, false)], rig.Sink.Events.Select(e => (e.Vk, e.Down)));
+        Assert.True(rig.SendTimes[1] > start + rig.Clock.Ms(5000));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void M1_030_Limit_interrupts_a_delay_or_pause(bool paused)
+    {
+        var rig = new Rig();
+        var start = rig.Clock.Now;
+        if (paused)
+        {
+            rig.Engine.Pauses = new ScriptedPause { Reason = "Secure desktop", ClearAfterChecks = 4 };
+        }
+
+        var result = rig.Run([Key(5000, 65, true)], new PlaybackOptions { MaxDurationUs = 75000 });
+        Assert.Equal(PlaybackOutcome.LimitReached, result.Outcome);
+        Assert.Equal(start + rig.Clock.Ms(75), rig.Clock.Now);
+        Assert.Empty(rig.Sink.Events);
+    }
+
+    [Fact]
+    public void M1_003_Stop_blocks_mouse_movement_and_wheel()
+    {
+        var rig = new Rig();
+        rig.Stop.Request(StopMode.Immediately, "test");
+        rig.Held.Send(rig.Sink, [InputEvent.MoveRelative(1, 2), InputEvent.MoveAbsolute(1, 2), InputEvent.Wheel(120, false)], rig.Stop);
+        Assert.Empty(rig.Sink.Events);
+    }
+
+    [Fact]
     public void M1_031_Pause_releases_keys_and_resume_does_not_press_them_again()
     {
         var actions = new List<MacroAction> { Key(0, 0xA0, true), Key(10, 0x41, true), Key(20, 0x41, false), Key(30, 0xA0, false), Key(40, 0x42, true), Key(50, 0x42, false) };
@@ -89,7 +146,7 @@ public sealed class PlaybackEngineTests
         rig.Engine.Pauses = pause;
         rig.Engine.Paused = r => log.Add("pause:" + r);
         rig.Engine.Resumed = () => log.Add("resume");
-        rig.Waiter.OnWait = i => { if (i == 1) { pause.Reason = "Secure desktop"; } };
+        rig.Waiter.OnWait = i => { if (i == 2) { pause.Reason = "Secure desktop"; } };
         pause.ClearAfterChecks = 4;
         var result = rig.Run(actions);
 

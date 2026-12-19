@@ -217,6 +217,9 @@ internal static unsafe partial class User32
     [LibraryImport("user32.dll")]
     public static partial nint GetKeyboardLayout(uint idThread);
 
+    [LibraryImport("user32.dll")]
+    public static partial uint MapVirtualKeyExW(uint code, uint mapType, nint layout);
+
     [LibraryImport("user32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     public static partial bool SystemParametersInfoW(uint uiAction, uint uiParam, void* pvParam, uint fWinIni);

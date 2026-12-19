@@ -8,7 +8,7 @@ namespace ReTasked.Storage;
 /// (<see cref="RecoveredFromCorruption"/> tells the UI to say so); unknown keys are kept on save.</summary>
 public sealed class AppSettings
 {
-    public const int SchemaVersion = 1;
+    public const int SchemaVersion = 2;
     private JsonObject _raw = [];
 
     public bool FirstRecordingWarningShown { get; set; }
@@ -43,6 +43,10 @@ public sealed class AppSettings
     /// <summary>The first-run introduction was finished or skipped.</summary>
     public bool OnboardingDone { get; set; }
 
+    public string UpdateChannel { get; set; } = "off";
+
+    public DateTimeOffset? LastUpdateAttempt { get; set; }
+
     public int Loops { get; set; } = 1;
 
     public bool LoopForever { get; set; }
@@ -59,9 +63,9 @@ public sealed class AppSettings
     private static string Pick(string? value, string fallback, params string[] allowed) =>
         value is not null && allowed.Contains(value, StringComparer.Ordinal) ? value : fallback;
 
-    public static AppSettings Load(string path)
+    public static AppSettings Load(string path, bool installerOptIn = false)
     {
-        var s = new AppSettings();
+        var s = new AppSettings { UpdateChannel = installerOptIn ? "stable" : "off" };
         if (!File.Exists(path))
         {
             return s;
@@ -82,6 +86,12 @@ public sealed class AppSettings
             s.Language = Pick(node["language"]?.GetValue<string>(), "system", "system", "pl", "en");
             s.MouseMode = Pick(node["mouseMode"]?.GetValue<string>(), "auto", "auto", "desktop", "game");
             s.OnboardingDone = node["onboardingDone"]?.GetValue<bool>() ?? false;
+            // Version 1 has no channel. Only the initial choice can come from the installer.
+            if (node.ContainsKey("updateChannel"))
+            {
+                s.UpdateChannel = Pick(node["updateChannel"]?.GetValue<string>(), "off", "stable", "beta");
+            }
+            s.LastUpdateAttempt = node["lastUpdateAttempt"]?.GetValue<DateTimeOffset>();
             s.Loops = Math.Max(1, node["loops"]?.GetValue<int>() ?? 1);
             s.LoopForever = node["loopForever"]?.GetValue<bool>() ?? false;
             s.SpeedPermille = Math.Clamp(node["speedPermille"]?.GetValue<int>() ?? 1000, 100, 10_000);
@@ -129,6 +139,8 @@ public sealed class AppSettings
         _raw["language"] = Language;
         _raw["mouseMode"] = MouseMode;
         _raw["onboardingDone"] = OnboardingDone;
+        _raw["updateChannel"] = UpdateChannel;
+        _raw["lastUpdateAttempt"] = LastUpdateAttempt;
         _raw["loops"] = Loops;
         _raw["loopForever"] = LoopForever;
         _raw["speedPermille"] = SpeedPermille;

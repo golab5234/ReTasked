@@ -3,8 +3,8 @@ ReTasked - privacy
 What the program does:
 - It records your keyboard and mouse input ONLY while you press Record, and plays it back when you press Play. Recordings stay on this computer, in files you save yourself. Nothing is uploaded.
 - Keys typed into password fields are not recorded. If the program cannot tell that a field is a password field, it does not record keys at all.
-- This version makes NO internet connection. Opening the bug report page happens only when you click the button, in your browser.
-- A later version may check GitHub Releases for a new version at most once a day. That will be the only connection the program ever makes; it will send no personal data and can be switched off, and this page will say so before it exists.
+- The only network request is an optional GitHub release check at most once a day. GitHub sees your IP address. ReTasked sends no recordings, identifiers or diagnostics. Release pages and bug reports open in your browser only when you click.
+- Checks are off by default. Choose an initial setting on the next page (saved under HKEY_CURRENT_USER). Change it during first run or in Settings. Existing app preferences take priority. No automatic download or installation.
 
 What the program does not do:
 - No telemetry, no analytics, no accounts, no advertising.

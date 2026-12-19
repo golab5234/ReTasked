@@ -11,6 +11,8 @@ public partial class AppearancePanel : UserControl
 
     public AppearancePanel() => InitializeComponent();
 
+    public void ShowSaveFailure() => SaveFailure.Visibility = System.Windows.Visibility.Visible;
+
     public void Bind(AppSettings settings, Action apply)
     {
         ArgumentNullException.ThrowIfNull(settings);
@@ -19,6 +21,7 @@ public partial class AppearancePanel : UserControl
         Select(SizeBox, settings.UiSize);
         Select(ThemeBox, settings.Theme == "light" ? "light" : "system");
         Select(LanguageBox, settings.Language);
+        Select(ChannelBox, settings.UpdateChannel);
         _settings = settings;
         _apply = apply;
     }
@@ -45,6 +48,11 @@ public partial class AppearancePanel : UserControl
         // "dark" is shown as the default item; a stored "dark" stays until another theme is chosen.
         theme = theme == "system" && s.Theme == "dark" ? "dark" : theme;
         (s.UiSize, s.Theme, s.Language) = (size, theme, language);
+        if (sender == ChannelBox)
+        {
+            s.UpdateChannel = Chosen(ChannelBox) ?? "off";
+        }
+        SaveFailure.Visibility = System.Windows.Visibility.Collapsed;
         _apply?.Invoke();
     }
 }
