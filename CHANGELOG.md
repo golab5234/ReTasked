@@ -4,11 +4,23 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+## [0.2.0]
+
+UNSIGNED pre-release.
+
 ### Added
+- Edit actions and delays on a timeline, including long recordings.
+- Optional daily checks for stable or beta releases on GitHub. Review changes in Settings and open the release page yourself.
+- Playback notifications in Settings, the notification area and a click-through overlay. Stop playback from the tray menu.
 - Settings window: interface size (small, medium, large), theme (dark or light) and language (Windows, Polish, English), applied without a restart.
 - First-run introduction in three skippable steps: shortcuts with conflicts, mouse mode with an input test, appearance.
 - Macro library window: search, open, rename, duplicate, delete and import.
 - The chosen mouse recording mode is remembered.
+
+### Fixed
+- Retry adding the notification icon when Explorer is still starting.
+- Refuse playback if physical keys disagree with their preview or a macro mixes relative and absolute moves.
+- Validate backup entries and restore to unused names.
 
 ## [0.1.2]
 

@@ -26,6 +26,7 @@ internal static partial class Shell32
 {
     public const uint NimAdd = 0, NimModify = 1, NimDelete = 2, NimSetVersion = 4;
     public const uint NifMessage = 0x1, NifIcon = 0x2, NifTip = 0x4, NifShowTip = 0x80;
+    public const uint NifInfo = 0x10, NifGuid = 0x20;
     public const uint NotifyIconVersion4 = 4;
 
     [LibraryImport("shell32.dll")]

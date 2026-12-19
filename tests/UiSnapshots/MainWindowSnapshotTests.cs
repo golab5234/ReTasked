@@ -32,6 +32,41 @@ public class MainWindowSnapshotTests
         window.Close();
     }
 
+    [WpfTheory]
+    [InlineData(AppTheme.Dark, "pl", 1.0)]
+    [InlineData(AppTheme.Light, "en", 1.5)]
+    [InlineData(AppTheme.HighContrast, "pl", 2.5)]
+    public void M2_018_Overlay_keeps_the_recording_indicator_and_shows_the_full_message(AppTheme theme, string language, double scale)
+    {
+        var previous = Loc.Culture;
+        Loc.Culture = System.Globalization.CultureInfo.GetCultureInfo(language);
+        var window = new MainWindow(ThemeResources.Create(theme));
+        try
+        {
+            window.ShowStateForSnapshot("recording");
+            window.Show();
+            window.UpdateLayout();
+            var before = Platform.Shell.BarNative.WindowRect(window.Handle);
+            window.ShowOverlay("Updates.Available");
+            var overlay = Assert.Single(window.OwnedWindows.Cast<System.Windows.Window>());
+            overlay.UpdateLayout();
+            var hwnd = new System.Windows.Interop.WindowInteropHelper(overlay).Handle;
+            const uint transparentNoActivate = 0x20 | 0x08000000;
+            Assert.Equal(transparentNoActivate, Platform.Shell.BarNative.ExStyle(hwnd) & transparentNoActivate);
+            Assert.Equal(before, Platform.Shell.BarNative.WindowRect(window.Handle));
+            var notice = (System.Windows.Controls.TextBlock)overlay.FindName("OverlayNotice");
+            Assert.True(notice.IsVisible);
+            Assert.Equal(Loc.Get("Updates.Available"), notice.Text);
+            Assert.Equal(Loc.Get("State.Recording"), ((System.Windows.Controls.TextBlock)window.FindName("StateText")).Text);
+            Snapshot.SavePng(Snapshot.Render((System.Windows.FrameworkElement)overlay.Content, scale, scale), Path.Combine(Repo.Artifacts("ui"), $"overlay-{theme}.png"));
+        }
+        finally
+        {
+            window.Close();
+            Loc.Culture = previous;
+        }
+    }
+
     private static readonly string[] BarStates = ["ready", "labels", "recording", "playing", "disabled", "advanced"];
 
     /// <summary>The bar in six states (ready, labels under the icons, recording, playing, disabled, Advanced panel open) one under another, at 100/150/250 % in every theme,

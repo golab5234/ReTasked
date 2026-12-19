@@ -1,16 +1,43 @@
 using System.Globalization;
 using System.Runtime.InteropServices;
+using ReTasked.Core.Model;
+using ReTasked.Platform.Input;
 using ReTasked.Localization;
 using ReTasked.Platform.Shell;
 using ReTasked.Smoke;
 using ReTasked.Themes;
 using ReTasked.Tray;
+using ReTasked.Notifications;
 using Xunit;
 
 namespace ReTasked.Tests;
 
 public partial class AppTests
 {
+    [Fact]
+    public void M2_007_Foreign_keys_must_match_the_scan_code_sent_to_Windows()
+    {
+        Assert.False(SendInputSink.KeysMatchLayout([new KeyAction(0, 65, 0x5B, true, true)], 0));
+        Assert.False(SendInputSink.KeysMatchLayout([new KeyAction(0, 65, 0x3E, false, true)], 0));
+        Assert.True(SendInputSink.KeysMatchLayout([new KeyAction(0, 0x73, 0x3E, false, true),
+            new KeyAction(1, 0x11, 0x1D, true, false), new KeyAction(2, 65, 0, false, true)], 0));
+    }
+
+    [Theory]
+    [InlineData(true, true, false)]
+    [InlineData(false, false, false)]
+    [InlineData(false, true, true)]
+    public void M2_018_Always_keep_a_notice_and_use_the_overlay_in_games_or_if_the_tray_fails(bool game, bool visible, bool balloon)
+    {
+        var routes = new List<string>();
+        INotifier notifier = new NotificationRouter(() => game, _ => { routes.Add("balloon"); return visible; },
+            _ => routes.Add("overlay"), _ => routes.Add("panel"));
+        notifier.Notify("State.Done");
+        Assert.Equal("panel", routes[0]);
+        Assert.Equal(balloon ? "balloon" : "overlay", routes[^1]);
+        Assert.Equal(!game, routes.Contains("balloon"));
+    }
+
     [Fact]
     public void M1_040_Smoke_folder_argument_is_parsed()
     {
@@ -51,12 +78,15 @@ public partial class AppTests
     public void M2_005_TaskbarCreated_adds_the_tray_icon_again()
     {
         using var tray = new TrayHost();
-        Assert.True(tray.Create(ThemeResources.Create(AppTheme.Dark), "ReTasked test"));
+        Assert.True(tray.Create(ThemeResources.Create(AppTheme.Dark), "ReTasked test", temporary: true));
         Assert.True(tray.Visible);
 
         SendMessageW(tray.Hwnd, NotifyIcon.TaskbarCreatedMessage, 0, 0); // what Explorer broadcasts after a restart
 
         Assert.Equal(1, tray.ReaddCount);
+        Assert.True(tray.Visible);
+        SendMessageW(tray.Hwnd, NotifyIcon.TaskbarCreatedMessage, 0, 0);
+        Assert.Equal(2, tray.ReaddCount);
         Assert.True(tray.Visible);
     }
 

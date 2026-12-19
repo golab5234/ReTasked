@@ -8,8 +8,9 @@ ReTasked is a local program. It has no accounts, no telemetry and no advertising
 - There is no hidden mode: while recording or playing, the program shows it.
 
 ## What it sends
-- Version 0.1.0 makes no internet connection.
-- A later version may check GitHub Releases for a new version at most once a day. That will be the only connection the program ever makes, it will send no personal data, and it will be switchable off; this page and the installer will say so before the feature exists.
+- Update checks are off by default. The installer stores your initial choice under `HKEY_CURRENT_USER\Software\ReTasked`. Change it during the introduction or under Settings > Updates. A saved preference takes priority over the installer.
+- If enabled, ReTasked requests public release information from `api.github.com` at most once every 24 hours. Stable requests the latest release. Beta requests the release list. GitHub sees your IP address and the application name. No recording, file, account identifier or diagnostic data accompanies the request.
+- This is the only network request. ReTasked displays release notes locally. Only clicking the release button opens GitHub in your browser. The app never downloads or starts an installer.
 - "Report a problem" opens the GitHub issue form in your browser, only when you click it. The report text is copied by you; it is redacted (no key history, no file names from your folders).
 
 ## What the installer changes

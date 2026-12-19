@@ -11,6 +11,20 @@
     <StackPanel Margin="{StaticResource Padding.Window}">
         <TextBlock Style="{StaticResource Text.Section}" Margin="0,0,0,2" Text="{l:Tr Prefs.Appearance}" />
         <p:AppearancePanel x:Name="Appearance" />
+        <StackPanel x:Name="ReleasePanel" Visibility="Collapsed" MaxWidth="{StaticResource Notice.Width}" HorizontalAlignment="Left">
+            <TextBlock x:Name="ReleaseTitle" Style="{StaticResource Text.Section}" Margin="{StaticResource Margin.Section}" />
+            <ScrollViewer MaxHeight="{StaticResource Notice.NotesHeight}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <TextBlock x:Name="Notes" TextWrapping="Wrap" Style="{StaticResource Text.Body}" />
+            </ScrollViewer>
+            <Button x:Name="OpenReleaseButton" Content="{l:Tr Updates.Open}" Style="{StaticResource TextButton}" HorizontalAlignment="Left"
+                    Click="OnOpenRelease" AutomationProperties.AutomationId="OpenRelease" />
+        </StackPanel>
+        <StackPanel x:Name="NoticePanel" Visibility="Collapsed" MaxWidth="{StaticResource Notice.Width}" HorizontalAlignment="Left">
+            <TextBlock Style="{StaticResource Text.Section}" Margin="{StaticResource Margin.Section}" Text="{l:Tr Notice.Title}" />
+            <TextBlock x:Name="NoticeText" Style="{StaticResource Text.Body}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+            <Button x:Name="RepairButton" Content="{l:Tr Helper.Start}" Style="{StaticResource TextButton}" HorizontalAlignment="Left"
+                    Click="OnRepair" AutomationProperties.AutomationId="NoticeRepair" />
+        </StackPanel>
         <Button x:Name="CloseButton" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Right" Margin="0,16,0,0" IsCancel="True"
                 Click="OnClose" Content="{l:Tr Prefs.Close}" AutomationProperties.AutomationId="PrefsClose" />
     </StackPanel>

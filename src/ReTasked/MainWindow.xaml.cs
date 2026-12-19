@@ -29,6 +29,7 @@ public partial class MainWindow : Window
     private const int SnapDip = 16;
     private readonly BarIdle _idle = new(new BarIdleSettings(), Environment.TickCount64);
     private readonly DispatcherTimer _poll;
+    private Notifications.NoticeOverlay? _overlay;
     private MacroSession? _session;
     private AppSettings _settings = new();
     private nint _hwnd;
@@ -512,6 +513,14 @@ public partial class MainWindow : Window
     }
 
     // ---- OLED idle state -------------------------------------------------------------------------------------------
+
+    public void ShowOverlay(string key)
+    {
+        _overlay?.Close();
+        _overlay = new Notifications.NoticeOverlay(key, Resources) { Owner = this };
+        _overlay.Closed += (_, _) => _overlay = null;
+        _overlay.Show();
+    }
 
     private void Wake()
     {

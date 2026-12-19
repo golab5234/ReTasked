@@ -4,15 +4,15 @@ Open source macro recorder and player for Windows 11 x64, a successor to TinyTas
 
 ReTasked is not affiliated with TinyTask.
 
-**Status: version 0.1.0 is the first release.** It is UNSIGNED (see "Windows warnings and Smart App Control" below).
+**Version 0.2.0 is an unsigned pre-release.** See "Windows warnings and Smart App Control" below.
 
 ## Download
 
-Get the latest `ReTasked-<version>-setup-x64.exe` from the [Releases page](https://github.com/golab5234/ReTasked/releases/latest). It installs for the current user only, without administrator rights (into `%LOCALAPPDATA%\Programs\ReTasked`), adds a Start Menu shortcut and removes cleanly. A portable ZIP (`ReTasked-<version>-portable-x64.zip`) is published next to it; it needs no installation.
+Get `ReTasked-<version>-setup-x64.exe` from the [Releases page](https://github.com/golab5234/ReTasked/releases). It installs for the current user only, without administrator rights (into `%LOCALAPPDATA%\Programs\ReTasked`), adds a Start Menu shortcut and removes cleanly. A portable ZIP (`ReTasked-<version>-portable-x64.zip`) is available on the same page.
 
 Requirements: Windows 11 x64 (25H2 or newer). No .NET installation is needed, the runtime is included.
 
-## What it does (0.1.0)
+## What it does
 
 - Record keyboard and mouse input, play it back, loop it, change the speed.
 - Default hotkeys: **F10** record, **F9** play, **F12** emergency stop (all can be changed). The mouse corner failsafe is on by default.
@@ -22,9 +22,11 @@ Requirements: Windows 11 x64 (25H2 or newer). No .NET installation is needed, th
 - Keys typed into password fields are not recorded. If the program cannot tell, it does not record keys at all.
 - Diagnostics window with an Input Tester and a redacted report you can paste into a bug report.
 - Optional elevated input helper for windows that run as administrator; it starts only after you agree, every time.
-- Polish and English interface.
+- Search the macro library and edit actions and delays on a timeline.
+- Change the interface size, theme and language (Polish or English) in Settings.
+- Review playback notifications in Settings. Stop playback from the tray menu.
 
-Planned next: an editor, image and pixel conditions, modules, an update check. See [CHANGELOG.md](CHANGELOG.md).
+Under **Settings > Updates**, choose stable releases or include beta releases to hear about pre-releases. Checks are off by default. If enabled, ReTasked checks GitHub at most once a day and shows release notes in Settings. You decide whether to open GitHub and download an update. See [Privacy](PRIVACY.md) and the [changelog](CHANGELOG.md).
 
 ## FAQ
 

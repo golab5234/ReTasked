@@ -272,4 +272,20 @@ Wybrać teraz inny folder?</value></data>
   <data name="Intro.Next" xml:space="preserve"><value>Dalej</value></data>
   <data name="Intro.Finish" xml:space="preserve"><value>Zakończ</value></data>
   <data name="Intro.TakenWorks" xml:space="preserve"><value>zajęty przez: {0}, tutaj nadal działa</value></data>
+  <data name="Updates.Title" xml:space="preserve"><value>Aktualizacje</value></data>
+  <data name="Updates.Off" xml:space="preserve"><value>Wyłączone</value></data>
+  <data name="Updates.Stable" xml:space="preserve"><value>Wersje stabilne</value></data>
+  <data name="Updates.Beta" xml:space="preserve"><value>Wersje stabilne i beta</value></data>
+  <data name="Updates.Hint" xml:space="preserve"><value>Po włączeniu ReTasked raz dziennie sprawdza GitHub i pokazuje listę zmian. Nie pobiera instalatora.</value></data>
+  <data name="Updates.Available" xml:space="preserve"><value>Dostępna jest nowa wersja ReTasked. Listę zmian znajdziesz w ustawieniach.</value></data>
+  <data name="Updates.Open" xml:space="preserve"><value>Zobacz wydanie na GitHubie</value></data>
+  <data name="Updates.BrowserFailed" xml:space="preserve"><value>Nie udało się otworzyć przeglądarki. Wejdź na stronę wydań ReTasked na GitHubie.</value></data>
+  <data name="Notice.Title" xml:space="preserve"><value>Ostatnie powiadomienie</value></data>
+  <data name="Notice.Failed" xml:space="preserve"><value>Odtwarzanie nie powiodło się. Sprawdź komunikat na pasku i otwórz diagnostykę.</value></data>
+  <data name="Notice.Elevated" xml:space="preserve"><value>Wstrzymano odtwarzanie w oknie administratora. Klawisze zwolniono. W ustawieniach możesz uruchomić pomocnika.</value></data>
+  <data name="Prefs.SaveFailed" xml:space="preserve"><value>Nie zapisano ustawień. Zmiany działają tylko do zamknięcia ReTasked. Sprawdź uprawnienia do folderu.</value></data>
+  <data name="State.KeyMismatch" xml:space="preserve"><value>Zablokowano odtwarzanie. Klawisz nie pasuje do kodu fizycznego. Sprawdź układ klawiatury i makro.</value></data>
+  <data name="State.MixedMoves" xml:space="preserve"><value>Ruchy pulpitu i gry muszą być w osobnych makrach.</value></data>
+  <data name="Editor.AtCursor" xml:space="preserve"><value>w miejscu kursora</value></data>
+  <data name="Editor.KeepDelta" xml:space="preserve"><value>Przed usunięciem ostatniego ruchu względnego usuń akcje przycisków myszy.</value></data>
 </root>

@@ -1,0 +1,12 @@
+<Window x:Class="ReTasked.Notifications.NoticeOverlay"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        ShowActivated="False" ShowInTaskbar="False" Topmost="True" Focusable="False"
+        WindowStyle="None" ResizeMode="NoResize" SizeToContent="WidthAndHeight"
+        Background="{DynamicResource Brush.Surface.Base}">
+    <Border Padding="{DynamicResource Padding.Card}" Background="{DynamicResource Brush.Surface.Base}"
+            BorderBrush="{DynamicResource Brush.Stroke.Subtle}" BorderThickness="{DynamicResource Stroke.Thickness}">
+        <TextBlock x:Name="OverlayNotice" Style="{DynamicResource Text.Body}" TextWrapping="Wrap"
+                   MaxWidth="{DynamicResource Notice.Width}" AutomationProperties.LiveSetting="Polite" />
+    </Border>
+</Window>

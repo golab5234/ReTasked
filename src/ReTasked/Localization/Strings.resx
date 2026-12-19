@@ -272,4 +272,20 @@ Choose another folder now?</value></data>
   <data name="Intro.Next" xml:space="preserve"><value>Next</value></data>
   <data name="Intro.Finish" xml:space="preserve"><value>Finish</value></data>
   <data name="Intro.TakenWorks" xml:space="preserve"><value>taken by {0}, still works here</value></data>
+  <data name="Updates.Title" xml:space="preserve"><value>Updates</value></data>
+  <data name="Updates.Off" xml:space="preserve"><value>Off</value></data>
+  <data name="Updates.Stable" xml:space="preserve"><value>Stable releases</value></data>
+  <data name="Updates.Beta" xml:space="preserve"><value>Stable and beta releases</value></data>
+  <data name="Updates.Hint" xml:space="preserve"><value>When enabled, ReTasked checks GitHub once a day. It shows release notes without downloading the installer.</value></data>
+  <data name="Updates.Available" xml:space="preserve"><value>A new version of ReTasked is available. See Settings for changes.</value></data>
+  <data name="Updates.Open" xml:space="preserve"><value>View release on GitHub</value></data>
+  <data name="Updates.BrowserFailed" xml:space="preserve"><value>The browser could not open. Visit the ReTasked releases page on GitHub.</value></data>
+  <data name="Notice.Title" xml:space="preserve"><value>Last notification</value></data>
+  <data name="Notice.Failed" xml:space="preserve"><value>Playback failed. Check the message on the bar and open Diagnostics.</value></data>
+  <data name="Notice.Elevated" xml:space="preserve"><value>Playback paused for an administrator window. Keys were released. You can start the input helper in Settings.</value></data>
+  <data name="Prefs.SaveFailed" xml:space="preserve"><value>Settings could not be saved. Changes only last until you close ReTasked. Check folder permissions.</value></data>
+  <data name="State.KeyMismatch" xml:space="preserve"><value>Playback blocked. A key differs from its scan code. Check the keyboard layout and the macro.</value></data>
+  <data name="State.MixedMoves" xml:space="preserve"><value>Keep desktop and game movements in separate macros.</value></data>
+  <data name="Editor.AtCursor" xml:space="preserve"><value>at cursor</value></data>
+  <data name="Editor.KeepDelta" xml:space="preserve"><value>Remove mouse button actions before deleting the last relative move.</value></data>
 </root>

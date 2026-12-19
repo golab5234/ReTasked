@@ -58,6 +58,7 @@ Check (Test-Path -LiteralPath (Join-Path $inst 'ReTasked.InputHelper.exe')) 'ReT
 Check (Test-Path -LiteralPath (Join-Path $inst 'Uninstall.exe')) 'Uninstall.exe written'
 Check (Test-Path -LiteralPath $lnk) 'Start Menu shortcut (current user)'
 Check (Test-Path -LiteralPath $unKey) 'uninstall entry in HKCU'
+Check ((Get-ItemProperty -LiteralPath $appKey -Name CheckUpdates).CheckUpdates -eq 0) 'silent install leaves update checks off'
 if (Test-Path -LiteralPath $unKey) {
   $u = Get-ItemProperty -LiteralPath $unKey
   Check ($u.DisplayVersion -match '^\d+\.\d+\.\d+$') 'uninstall entry has a DisplayVersion'

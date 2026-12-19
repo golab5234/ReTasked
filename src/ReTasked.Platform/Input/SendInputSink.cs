@@ -15,6 +15,34 @@ public sealed unsafe class SendInputSink(InputSignature signature) : IInputSink
     private const int VkPause = 0x13;
     private const int VkNumLock = 0x90;
 
+    private static bool ByVirtualKey(int vk, int scan) => vk is VkPause or VkNumLock || scan == 0;
+
+    /// <summary>Validate the preview and hotkey filter against the physical keys playback will actually send.</summary>
+    public static bool KeysMatchLayout(IReadOnlyList<MacroAction> actions, nint target)
+    {
+        var thread = target == 0 ? 0 : User32.GetWindowThreadProcessId(target, out _);
+        var layout = User32.GetKeyboardLayout(thread);
+        var seen = new HashSet<(int Vk, int Scan, bool Extended)>();
+        foreach (var action in actions)
+        {
+            if (action is not KeyAction k || ByVirtualKey(k.Vk, k.ScanCode) || !seen.Add((k.Vk, k.ScanCode, k.Extended)))
+            {
+                continue;
+            }
+
+            const uint scanToVkEx = 3;
+            var scan = (uint)(k.ScanCode | (k.Extended ? 0xE000 : 0));
+            var vk = User32.MapVirtualKeyExW(scan, scanToVkEx, layout);
+            // Some recorders store the generic Shift, Control or Alt key instead of left/right.
+            if (vk == 0 || (vk != k.Vk && !(vk is >= 0xA0 and <= 0xA5 && k.Vk == 0x10 + (vk - 0xA0) / 2)))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     public InputSignature Signature { get; } = signature;
 
     /// <summary>Win32 error of the last call that accepted fewer events than given (0 under UIPI: Windows does not report it).</summary>
@@ -62,7 +90,7 @@ public sealed unsafe class SendInputSink(InputSignature signature) : IInputSink
                     flags |= User32.KeyeventfExtendedKey;
                 }
 
-                var byVk = e.Vk is VkPause or VkNumLock || e.Scan == 0;
+                var byVk = ByVirtualKey(e.Vk, e.Scan);
                 if (!byVk)
                 {
                     flags |= User32.KeyeventfScanCode;

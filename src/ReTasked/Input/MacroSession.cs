@@ -365,6 +365,19 @@ public sealed class MacroSession : IDisposable
                 return;
             }
 
+            if (ActionTranslator.IsGameMode(macro.Actions) && macro.Actions.Any(a => a is MouseMoveAction))
+            {
+                Changed?.Invoke(Mode, "State.MixedMoves", null);
+                return;
+            }
+
+            var target = TargetWindow != 0 ? TargetWindow : KeyState.ForegroundWindow();
+            if (!SendInputSink.KeysMatchLayout(macro.Actions, target))
+            {
+                Changed?.Invoke(Mode, "State.KeyMismatch", null);
+                return;
+            }
+
             if (generated is null && !LastMacroTrusted)
             {
                 PreviewRequired?.Invoke(macro);
