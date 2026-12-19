@@ -89,6 +89,8 @@ public partial class App : Application
 
     protected override void OnExit(ExitEventArgs e)
     {
+        _updateTimer?.Stop();
+        _updateClient?.Dispose();
         _heartbeat?.Stop();
         _session?.Dispose();
         _hooks?.Dispose();
@@ -99,7 +101,7 @@ public partial class App : Application
 
     private void Start(string[] files, (int Seconds, string State, string File)? timing)
     {
-        _settings = AppSettings.Load(_paths.Settings);
+        _settings = AppSettings.Load(_paths.Settings, _instance is not null && InstallerOptIn());
         Loc.Culture = Appearance.ResolveCulture(_settings.Language, _systemCulture);
         Appearance.Apply(Resources, _settings, SystemParameters.HighContrast);
         // Every window gets a dark title bar in the dark theme (set when it loads; the bar has no title bar).
@@ -133,8 +135,10 @@ public partial class App : Application
         window.Show();
 
         _tray = new TrayHost();
-        var trayCreated = _tray.Create(Resources, Loc.Get("Tray.Tooltip"));
+        var trayCreated = _tray.Create(Resources, Loc.Get("Tray.Tooltip"), _settings.UpdateChannel == "beta", _instance is null);
         _tray.ShowRequested += (_, _) => ShowMainWindow();
+        _tray.PreferencesRequested += (_, _) => ShowPreferences();
+        _tray.StopRequested += (_, _) => _session?.Stop("Tray");
         _tray.ExitRequested += (_, _) => window.Close();
         if (!trayCreated)
         {
@@ -205,9 +209,17 @@ public partial class App : Application
             ];
             _smoke.Run(window, trayCreated, hooksInstalled);
         }
-        else if (!_settings.OnboardingDone)
+        else
         {
-            ShowOnboarding(session);
+            StartNotifications(window, session, _tray);
+            if (!_settings.OnboardingDone)
+            {
+                ShowOnboarding(session);
+            }
+            else
+            {
+                CheckUpdates();
+            }
         }
     }
 
@@ -443,6 +455,7 @@ public partial class App : Application
         Shell?.RefreshLanguage();
         _library?.Refresh();
         SaveSettings();
+        CheckUpdates();
     }
 
     private void ShowPreferences()
@@ -454,6 +467,9 @@ public partial class App : Application
         }
 
         _preferences = new Preferences.SettingsWindow(_settings, ApplySettings);
+        _preferences.OpenReleaseRequested += (_, _) => OpenRelease();
+        _preferences.RepairRequested += (_, _) => StartHelper(_preferences);
+        RefreshNotices();
         _preferences.Show();
     }
 
@@ -467,6 +483,7 @@ public partial class App : Application
             {
                 _settings.OnboardingDone = true;
                 SaveSettings();
+                CheckUpdates();
             }
         };
         window.Show();
@@ -486,14 +503,14 @@ public partial class App : Application
     }
 
     /// <summary>Consent at every start, then UAC; the helper connects to a fresh pipe with a one-time secret.</summary>
-    private void StartHelper()
+    private void StartHelper(Window? source = null)
     {
         if (_session is not { } session || _helperStarting || session.HelperConnected)
         {
             return;
         }
 
-        var owner = (Window?)_diagnostics ?? Shell;
+        var owner = source ?? (Window?)_diagnostics ?? Shell;
         if (MessageWindow.Show(owner!, Loc.Get("Helper.Consent"), Loc.Get("Helper.ConsentTitle"), MessageBoxButton.OKCancel, MessageBoxImage.Warning, MessageBoxResult.Cancel) != MessageBoxResult.OK)
         {
             return;
@@ -525,7 +542,10 @@ public partial class App : Application
         catch (Win32Exception e)
         {
             server.Dispose();
-            Shell?.ShowMessage("Helper.Failed", e.NativeErrorCode == 1223 ? "UAC" : e.Message);
+            if (e.NativeErrorCode != 1223)
+            {
+                Shell?.ShowMessage("Helper.Failed", e.Message);
+            }
             return;
         }
 
@@ -545,6 +565,8 @@ public partial class App : Application
 
                 session.AttachHelper(connection);
                 Shell?.ShowMessage("Helper.Connected");
+                _lastNotice = "Helper.Connected";
+                RefreshNotices();
                 _diagnostics?.Refresh();
             });
         })
@@ -559,15 +581,24 @@ public partial class App : Application
         }
     }
 
-    private void SaveSettings()
+    private bool SaveSettings()
     {
         try
         {
             _settings.Save(_paths.Settings);
+            return true;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            // settings stay in memory for this session
+            Shell?.ShowMessage("Prefs.SaveFailed");
+            foreach (Window window in Windows)
+            {
+                if (window.FindName("Appearance") is Preferences.AppearancePanel panel)
+                {
+                    panel.ShowSaveFailure();
+                }
+            }
+            return false;
         }
     }
 

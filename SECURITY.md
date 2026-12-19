@@ -17,5 +17,5 @@ Anything that lets a normal program or user gain more than they should: the elev
 - The main program never runs elevated. The input helper starts only after consent, at every start.
 - No kernel drivers and no hidden mode, ever.
 - Foreign macros are never played automatically.
-- The program makes no network connection in 0.1.0; later only a once-a-day release check that can be switched off.
+- Optional update checks request public release metadata once a day. Unsigned builds never fetch installers. See [Privacy](PRIVACY.md).
 - Releases are built by GitHub Actions on GitHub-hosted runners and carry a build attestation (`gh attestation verify`) and SHA256SUMS.

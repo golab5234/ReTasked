@@ -2,11 +2,13 @@ using System.IO;
 using System.Windows;
 using System.Windows.Threading;
 using ReTasked.Core.Safety;
+using ReTasked.Localization;
 using ReTasked.Platform.Safety;
 using ReTasked.Preferences;
 using ReTasked.Smoke;
 using ReTasked.Storage;
 using ReTasked.Themes;
+using ReTasked.Updates;
 using Xunit;
 
 namespace ReTasked.UiSnapshots;
@@ -25,6 +27,48 @@ public class PreferencesWindowTests
         window.Dispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
         window.UpdateLayout();
         Snapshot.SavePng(Snapshot.Render((FrameworkElement)System.Windows.Media.VisualTreeHelper.GetChild(window, 0)), Path.Combine(Repo.Artifacts("ui"), name));
+    }
+
+    [WpfTheory]
+    [InlineData(AppTheme.Dark)]
+    [InlineData(AppTheme.Light)]
+    [InlineData(AppTheme.HighContrast)]
+    public void M2_009_Channel_and_notifications_are_accessible_in_settings(AppTheme theme)
+    {
+        var previous = Loc.Culture;
+        Loc.Culture = System.Globalization.CultureInfo.GetCultureInfo(theme == AppTheme.Light ? "en" : "pl");
+        var settings = new AppSettings();
+        var window = new SettingsWindow(settings, () => { }, ThemeResources.Create(theme));
+        try
+        {
+            window.Show();
+            var panel = (AppearancePanel)window.FindName("Appearance");
+            var channel = (System.Windows.Controls.ComboBox)panel.FindName("ChannelBox");
+            channel.SelectedIndex = 2;
+            Assert.Equal("beta", settings.UpdateChannel);
+            var repaired = false;
+            window.RepairRequested += (_, _) => repaired = true;
+            window.ShowNotice("State.Blocked", true);
+            window.ShowRelease(new ReleaseNotice(new Version(1, 2, 3), "ReTasked 1.2.3 - Release notes"));
+            var opened = 0;
+            window.OpenReleaseRequested += (_, _) => opened++;
+            Snap(window, "notifications-" + theme + ".png");
+            Assert.Equal(0, opened);
+            var open = (System.Windows.Controls.Button)window.FindName("OpenReleaseButton");
+            open.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+            Assert.Equal(1, opened);
+            var button = (System.Windows.Controls.Button)window.FindName("RepairButton");
+            Assert.True(button.IsVisible);
+            button.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+            Assert.True(repaired);
+            window.ShowRelease(null);
+            Assert.False(((FrameworkElement)window.FindName("ReleasePanel")).IsVisible);
+        }
+        finally
+        {
+            window.Close();
+            Loc.Culture = previous;
+        }
     }
 
     [WpfTheory]

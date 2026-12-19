@@ -1,4 +1,5 @@
 using System.IO.Compression;
+using ReTasked.Core.Format;
 using ReTasked.Core.Model;
 using ReTasked.Core.Storage;
 using Xunit;
@@ -69,6 +70,48 @@ public class LibraryTests
         File.Delete(Path.Combine(macros, "a.retask"));
         backup.Restore(backup.List()[0]);
         Assert.True(File.Exists(Path.Combine(macros, "a.retask")));
+    }
+
+    [Fact]
+    public void M2_004_Restore_avoids_existing_and_reserved_names()
+    {
+        using var t = new TempFolder();
+        Put(t.Path, "a");
+        var service = new BackupService(t.Path, t.Sub("backups"));
+        var zip = service.Create(DateTime.Today);
+        service.Restore(zip);
+        service.Restore(zip);
+        Assert.Equal(3, Directory.GetFiles(t.Path, "*.retask").Length);
+    }
+
+    [Theory]
+    [InlineData("tool.exe")]
+    [InlineData("../outside.retask")]
+    [InlineData(@"..\outside.retask")]
+    [InlineData("nested/file.retask")]
+    [InlineData(@"C:\outside.retask")]
+    [InlineData("a:stream.retask")]
+    [InlineData("CON.retask")]
+    [InlineData("A.retask")]
+    [InlineData("too-large.retask")]
+    public void M2_004_Reject_unsafe_duplicate_and_oversized_entries_before_writing(string name)
+    {
+        using var t = new TempFolder();
+        var zip = t.Sub("unsafe.zip");
+        using (var z = ZipFile.Open(zip, ZipArchiveMode.Create))
+        {
+            foreach (var entry in new[] { "a.retask", name })
+            {
+                using var output = z.CreateEntry(entry).Open();
+                output.WriteByte(1);
+            }
+        }
+
+        var limits = new MacroLimits { MaxTotalBytes = name == "too-large.retask" ? 1 : 1000 };
+        var folder = t.Sub("macros");
+        var service = new BackupService(folder, t.Path);
+        Assert.Throws<InvalidDataException>(() => service.Restore(zip, limits));
+        Assert.False(Directory.Exists(folder));
     }
 
     [Fact]

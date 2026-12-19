@@ -156,6 +156,7 @@ Section "$(SecMain)" SecMain
 
   WriteRegStr HKCU "${APPKEY}" "InstallDir" "$INSTDIR"
   WriteRegStr HKCU "${APPKEY}" "Version" "${VERSION}"
+  WriteRegDWORD HKCU "${APPKEY}" "CheckUpdates" 0
 
   WriteRegStr HKCU "${UNKEY}" "DisplayName" "ReTasked"
   WriteRegStr HKCU "${UNKEY}" "DisplayVersion" "${VERSION}"
@@ -168,6 +169,10 @@ Section "$(SecMain)" SecMain
   WriteRegDWORD HKCU "${UNKEY}" "NoModify" 1
   WriteRegDWORD HKCU "${UNKEY}" "NoRepair" 1
   WriteRegDWORD HKCU "${UNKEY}" "EstimatedSize" 110000
+SectionEnd
+
+Section /o "$(SecUpdates)" SecUpdates
+  WriteRegDWORD HKCU "${APPKEY}" "CheckUpdates" 1
 SectionEnd
 
 Section "$(SecShortcut)" SecShortcut

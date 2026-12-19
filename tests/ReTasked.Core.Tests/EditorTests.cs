@@ -6,6 +6,28 @@ namespace ReTasked.Core.Tests;
 public class EditorTests
 {
     [Fact]
+    public void M2_017_Editing_cannot_silently_change_how_existing_clicks_are_positioned()
+    {
+        var target = MouseTarget.FromScreen(1, 2, new MonitorInfo("test", new PixelRect(0, 0, 100, 100), 96, true));
+        var click = new MouseButtonAction(0, MouseButton.Left, true, target);
+        var delta = new MouseDeltaAction(0, 0, 0);
+        var move = new MouseMoveAction(0, target);
+        var desktop = new MacroEditor(new Macro { Actions = { click } });
+        Assert.False(desktop.Insert(0, delta, 0));
+        Assert.True(desktop.Insert(0, move, 0));
+        Assert.False(desktop.Change(0, delta, 0));
+        var game = new MacroEditor(new Macro { Actions = { delta, click } });
+        Assert.False(game.Insert(0, move, 0));
+        Assert.False(game.Delete(0));
+        Assert.True(game.GameMode);
+        Assert.Contains("at cursor", MacroPreview.Describe(click, game.GameMode), StringComparison.Ordinal);
+        Assert.True(game.Delete(1));
+        Assert.True(game.Delete(0));
+        Assert.False(game.GameMode);
+        Assert.True(game.Insert(0, move, 0));
+    }
+
+    [Fact]
     public void M2_017_Unknown_actions_keep_their_original_timeline()
     {
         var source = new Macro();

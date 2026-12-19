@@ -61,14 +61,16 @@ public static class MacroPreview
         return new PreviewSummary(keys, clicks, moves, switches, unknown, critical, actions.Count == 0 ? 0 : actions[^1].TimeUs);
     }
 
-    public static string Describe(MacroAction action)
+    public static string Describe(MacroAction action) => Describe(action, false);
+
+    public static string Describe(MacroAction action, bool gameMode)
     {
         ArgumentNullException.ThrowIfNull(action);
         var t = (action.TimeUs / 1_000_000.0).ToString("0.000", CultureInfo.InvariantCulture) + " s  ";
         return t + action switch
         {
             KeyAction k => "key " + KeyName(k.Vk) + (k.Down ? " down" : " up"),
-            MouseButtonAction b => "mouse " + b.Button.ToString().ToLowerInvariant() + (b.Down ? " down" : " up") + " at " + Point(b.Target),
+            MouseButtonAction b => "mouse " + b.Button.ToString().ToLowerInvariant() + (b.Down ? " down" : " up") + " at " + (gameMode ? "cursor" : Point(b.Target)),
             MouseMoveAction m => "move to " + Point(m.Target),
             MouseDeltaAction d => string.Create(CultureInfo.InvariantCulture, $"move by {d.Dx}, {d.Dy} (game mode)"),
             WheelAction w => string.Create(CultureInfo.InvariantCulture, $"{(w.Horizontal ? "horizontal wheel" : "wheel")} {w.Delta}"),

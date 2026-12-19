@@ -13,13 +13,14 @@ public partial class EditorWindow : Window
     private readonly Func<Macro, bool> _apply;
     private static CultureInfo Culture => CultureInfo.CurrentCulture;
 
-    private sealed record Row(MacroAction Action)
+    private sealed record Row(MacroAction Action, bool GameMode)
     {
         public string Time => (Action.TimeUs / 1000m).ToString("0.###", Culture);
 
         public string Description => Action switch
         {
             KeyAction k => $"{Loc.Get("Editor.Key")} {MacroPreview.KeyName(k.Vk)} {State(k.Down)}",
+            MouseButtonAction b when GameMode => $"{Loc.Get("Editor." + b.Button)} {State(b.Down)} {Loc.Get("Editor.AtCursor")}",
             MouseButtonAction b => $"{Loc.Get("Editor." + b.Button)} {State(b.Down)} ({b.Target.X}, {b.Target.Y})",
             MouseMoveAction m => $"{Loc.Get("Editor.Move")} ({m.Target.X}, {m.Target.Y})",
             MouseDeltaAction d => $"{Loc.Get("Editor.Delta")} ({d.Dx}, {d.Dy})",
@@ -49,7 +50,8 @@ public partial class EditorWindow : Window
 
     private void Refresh(int index)
     {
-        Timeline.ItemsSource = _edit.Actions.Select(a => new Row(a)).ToArray();
+        var game = _edit.GameMode;
+        Timeline.ItemsSource = _edit.Actions.Select(a => new Row(a, game)).ToArray();
         Timeline.SelectedIndex = Math.Min(index, _edit.Actions.Count - 1);
         if (Timeline.SelectedItem is Row row)
         {
@@ -92,7 +94,9 @@ public partial class EditorWindow : Window
             MouseDeltaAction d => d.Dx,
             _ => target!.X,
         }).ToString(Culture);
-        Second.Visibility = SecondLabel.Visibility = a is KeyAction or WheelAction ? Visibility.Collapsed : Visibility.Visible;
+        var cursor = row.GameMode && a is MouseButtonAction;
+        First.Visibility = FirstLabel.Visibility = cursor ? Visibility.Collapsed : Visibility.Visible;
+        Second.Visibility = SecondLabel.Visibility = cursor || a is KeyAction or WheelAction ? Visibility.Collapsed : Visibility.Visible;
         SecondLabel.Text = a is MouseDeltaAction ? "dY" : "Y";
         Second.Text = (a is MouseDeltaAction delta ? delta.Dy : target?.Y ?? 0).ToString(Culture);
         ButtonChoice.Visibility = a is MouseButtonAction ? Visibility.Visible : Visibility.Collapsed;
@@ -186,6 +190,10 @@ public partial class EditorWindow : Window
             Refresh(index);
             Delay.Focus();
         }
+        else
+        {
+            Status.Text = Loc.Get("State.MixedMoves");
+        }
     }
 
     private void OnRemove(object sender, RoutedEventArgs e)
@@ -196,8 +204,14 @@ public partial class EditorWindow : Window
             return;
         }
 
-        _edit.Delete(index);
-        Refresh(index);
+        if (_edit.Delete(index))
+        {
+            Refresh(index);
+        }
+        else
+        {
+            Status.Text = Loc.Get("Editor.KeepDelta");
+        }
     }
 
     private void OnApply(object sender, RoutedEventArgs e)

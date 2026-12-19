@@ -13,6 +13,9 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
         <TextBlock Style="{DynamicResource Text.Label}" Text="{l:Tr Prefs.Size}" />
         <ComboBox x:Name="SizeBox" Grid.Column="1" MinWidth="220" HorizontalAlignment="Left" Margin="{DynamicResource Margin.Field}"
@@ -34,5 +37,16 @@
             <ComboBoxItem Tag="pl" Content="Polski" />
             <ComboBoxItem Tag="en" Content="English" />
         </ComboBox>
+        <TextBlock Grid.Row="3" Style="{DynamicResource Text.Label}" Text="{l:Tr Updates.Title}" />
+        <ComboBox x:Name="ChannelBox" Grid.Row="3" Grid.Column="1" MinWidth="220" HorizontalAlignment="Left" Margin="{DynamicResource Margin.Field}"
+                  SelectionChanged="OnChanged" AutomationProperties.Name="{l:Tr Updates.Title}" AutomationProperties.AutomationId="UpdateChannel">
+            <ComboBoxItem Tag="off" Content="{l:Tr Updates.Off}" />
+            <ComboBoxItem Tag="stable" Content="{l:Tr Updates.Stable}" />
+            <ComboBoxItem Tag="beta" Content="{l:Tr Updates.Beta}" />
+        </ComboBox>
+        <TextBlock Grid.Row="4" Grid.ColumnSpan="2" Style="{DynamicResource Text.Caption}" TextWrapping="Wrap"
+                   MaxWidth="{DynamicResource Notice.Width}" HorizontalAlignment="Left" Text="{l:Tr Updates.Hint}" />
+        <TextBlock x:Name="SaveFailure" Grid.Row="5" Grid.ColumnSpan="2" Visibility="Collapsed" AutomationProperties.LiveSetting="Assertive"
+                   Style="{DynamicResource Text.Body}" TextWrapping="Wrap" MaxWidth="{DynamicResource Notice.Width}" Text="{l:Tr Prefs.SaveFailed}" />
     </Grid>
 </UserControl>

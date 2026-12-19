@@ -4,8 +4,9 @@ namespace ReTasked.Platform.Shell;
 
 /// <summary>A notification-area icon through Shell_NotifyIcon (version 4). The owner window must be a hidden TOP-LEVEL window:
 /// the "TaskbarCreated" broadcast after an Explorer restart never reaches message-only windows. Call <see cref="Readd"/> on it.</summary>
-public sealed unsafe class NotifyIcon(nint ownerHwnd, uint id, uint callbackMessage) : IDisposable
+public sealed unsafe class NotifyIcon(nint ownerHwnd, uint id, uint callbackMessage, Guid identity = default) : IDisposable
 {
+    private Guid _identity = identity;
     private nint _icon;
     private string _tip = string.Empty;
 
@@ -23,6 +24,13 @@ public sealed unsafe class NotifyIcon(nint ownerHwnd, uint id, uint callbackMess
         _tip = tip;
         var data = Data(Shell32.NifMessage | Shell32.NifIcon | Shell32.NifTip | Shell32.NifShowTip);
         Visible = Shell32.Shell_NotifyIconW(Shell32.NimAdd, in data);
+        if (!Visible && _identity != Guid.Empty)
+        {
+            // Explorer may associate an unsigned icon's GUID with a different install path.
+            _identity = Guid.Empty;
+            data = Data(data.UFlags & ~Shell32.NifGuid);
+            Visible = Shell32.Shell_NotifyIconW(Shell32.NimAdd, in data);
+        }
         if (Visible)
         {
             data.UVersion = Shell32.NotifyIconVersion4;
@@ -35,8 +43,11 @@ public sealed unsafe class NotifyIcon(nint ownerHwnd, uint id, uint callbackMess
     /// <summary>Explorer restarted (TaskbarCreated): the old icon is gone, add it again.</summary>
     public bool Readd()
     {
-        var data = Data(0);
-        Shell32.Shell_NotifyIconW(Shell32.NimDelete, in data);
+        if (Visible)
+        {
+            var data = Data(0);
+            Shell32.Shell_NotifyIconW(Shell32.NimDelete, in data);
+        }
         ReaddCount++;
         return Add(_icon, _tip);
     }
@@ -51,6 +62,22 @@ public sealed unsafe class NotifyIcon(nint ownerHwnd, uint id, uint callbackMess
 
     /// <summary>The documented way to make a notification-area menu close on an outside click.</summary>
     public void BringOwnerToForeground() => User32.SetForegroundWindow(ownerHwnd);
+
+    public bool Balloon(string message)
+    {
+        var data = Data(Shell32.NifInfo);
+        const string title = "ReTasked";
+        for (var i = 0; i < title.Length; i++)
+        {
+            data.SzInfoTitle[i] = title[i];
+        }
+        for (var i = 0; i < Math.Min(message.Length, 255); i++)
+        {
+            data.SzInfo[i] = message[i];
+        }
+        data.DwInfoFlags = 0x01 | 0x80; // NIIF_INFO | NIIF_RESPECT_QUIET_TIME
+        return Visible && Shell32.Shell_NotifyIconW(Shell32.NimModify, in data);
+    }
 
     public void Dispose()
     {
@@ -69,11 +96,12 @@ public sealed unsafe class NotifyIcon(nint ownerHwnd, uint id, uint callbackMess
             CbSize = (uint)sizeof(NotifyIconData),
             HWnd = ownerHwnd,
             UId = id,
-            UFlags = flags,
+            UFlags = flags | (_identity == Guid.Empty ? 0 : Shell32.NifGuid),
+            GuidItem = _identity,
             UCallbackMessage = callbackMessage,
             HIcon = _icon,
         };
-        var n = Math.Min(_tip.Length, 127);
+        var n = Math.Min(_tip.Length, 60);
         for (var i = 0; i < n; i++)
         {
             d.SzTip[i] = _tip[i];

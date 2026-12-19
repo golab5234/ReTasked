@@ -113,31 +113,95 @@ public sealed class BackupService(string macrosFolder, string backupFolder, int 
             : [];
 
     /// <summary>Extracts macros; an existing file is kept as a copy with a suffix, never overwritten.</summary>
-    public void Restore(string zipPath)
+    public void Restore(string zipPath, MacroLimits? limits = null)
     {
-        var root = Path.GetFullPath(macrosFolder) + Path.DirectorySeparatorChar;
+        limits ??= MacroLimits.Default;
         using var z = ZipFile.OpenRead(zipPath);
+        if (z.Entries.Count > limits.MaxEntries)
+        {
+            throw new InvalidDataException("Too many files in backup.");
+        }
+
+        var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var remaining = limits.MaxTotalBytes;
         foreach (var e in z.Entries)
         {
-            var target = Path.GetFullPath(Path.Combine(macrosFolder, e.FullName));
-            if (!target.StartsWith(root, StringComparison.OrdinalIgnoreCase) || e.FullName.Contains('/') || e.FullName.Contains('\\'))
+            var name = Path.GetFileName(e.FullName);
+            if (name != e.FullName || name.Contains('\\') || name.Contains(':')
+                || name.Length > 255 || name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0
+                || !name.EndsWith(MacroLibrary.Extension, StringComparison.OrdinalIgnoreCase)
+                || string.IsNullOrWhiteSpace(Path.GetFileNameWithoutExtension(name))
+                || IsDevice(name) || !names.Add(name) || e.Length <= 0 || e.Length > remaining)
             {
-                throw new InvalidDataException("Unsafe entry in backup: " + e.FullName);
+                throw new InvalidDataException("Invalid macro entry in backup.");
+            }
+            remaining -= e.Length;
+        }
+
+        var root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(macrosFolder));
+        var targets = z.Entries.Select(e => RestorePath(root, Path.GetFileName(e.FullName), names)).ToArray();
+        Directory.CreateDirectory(macrosFolder);
+        var buffer = new byte[81920];
+        var created = new List<string>();
+        try
+        {
+            for (var i = 0; i < targets.Length; i++)
+            {
+                var entry = z.Entries[i];
+                using var input = entry.Open();
+                using var output = new FileStream(targets[i], FileMode.CreateNew, FileAccess.Write, FileShare.None);
+                created.Add(targets[i]);
+                var left = entry.Length;
+                while (left > 0)
+                {
+                    var count = input.Read(buffer, 0, (int)Math.Min(left, buffer.Length));
+                    if (count == 0)
+                    {
+                        throw new InvalidDataException("Truncated backup entry.");
+                    }
+                    output.Write(buffer, 0, count);
+                    left -= count;
+                }
+                if (input.ReadByte() != -1)
+                {
+                    throw new InvalidDataException("Oversized backup entry.");
+                }
             }
         }
-        Directory.CreateDirectory(macrosFolder);
-        foreach (var e in z.Entries.Where(e => e.Length > 0))
+        catch
         {
-            var name = Path.GetFileName(e.FullName);
-            var target = Path.Combine(macrosFolder, name);
-            if (File.Exists(target))
+            foreach (var path in created)
             {
-                target = Path.Combine(macrosFolder, Path.GetFileNameWithoutExtension(name) + " (restored)" + Path.GetExtension(name));
+                File.Delete(path);
             }
+            throw;
+        }
+    }
 
-            using var input = e.Open();
-            using var output = new FileStream(target, FileMode.CreateNew, FileAccess.Write, FileShare.None);
-            input.CopyTo(output);
+    private static bool IsDevice(string name)
+    {
+        var first = name[..name.IndexOf('.')].TrimEnd().ToUpperInvariant();
+        return first is "CON" or "PRN" or "AUX" or "NUL" or "CONIN$" or "CONOUT$"
+            || first.Length == 4 && first[..3] is "COM" or "LPT" && "0123456789\u00b9\u00b2\u00b3".Contains(first[3]);
+    }
+
+    private static string RestorePath(string root, string name, HashSet<string> reserved)
+    {
+        var stem = Path.GetFileNameWithoutExtension(name);
+        var candidate = name;
+        for (var i = 1; ; i++)
+        {
+            var path = Path.GetFullPath(Path.Combine(root, candidate));
+            if (!string.Equals(Path.GetDirectoryName(path), root, StringComparison.OrdinalIgnoreCase))
+            {
+                throw new InvalidDataException("Restore target outside macro folder.");
+            }
+            if (!Path.Exists(path) && (candidate == name || reserved.Add(candidate)))
+            {
+                return path;
+            }
+            var suffix = (i == 1 ? " (restored)" : $" (restored {i})") + MacroLibrary.Extension;
+            candidate = stem[..Math.Min(stem.Length, 255 - suffix.Length)] + suffix;
         }
     }
 }
