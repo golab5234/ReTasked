@@ -126,8 +126,9 @@ public sealed class BackupService(string macrosFolder, string backupFolder, int 
         var remaining = limits.MaxTotalBytes;
         foreach (var e in z.Entries)
         {
-            var name = e.FullName;
-            if (name.Length > 255 || name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0
+            var name = Path.GetFileName(e.FullName);
+            if (name != e.FullName || name.Contains('\\') || name.Contains(':')
+                || name.Length > 255 || name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0
                 || !name.EndsWith(MacroLibrary.Extension, StringComparison.OrdinalIgnoreCase)
                 || string.IsNullOrWhiteSpace(Path.GetFileNameWithoutExtension(name))
                 || IsDevice(name) || !names.Add(name) || e.Length <= 0 || e.Length > remaining)
@@ -137,7 +138,8 @@ public sealed class BackupService(string macrosFolder, string backupFolder, int 
             remaining -= e.Length;
         }
 
-        var targets = z.Entries.Select(e => RestorePath(e.FullName, names)).ToArray();
+        var root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(macrosFolder));
+        var targets = z.Entries.Select(e => RestorePath(root, Path.GetFileName(e.FullName), names)).ToArray();
         Directory.CreateDirectory(macrosFolder);
         var buffer = new byte[81920];
         var created = new List<string>();
@@ -183,13 +185,17 @@ public sealed class BackupService(string macrosFolder, string backupFolder, int 
             || first.Length == 4 && first[..3] is "COM" or "LPT" && "0123456789\u00b9\u00b2\u00b3".Contains(first[3]);
     }
 
-    private string RestorePath(string name, HashSet<string> reserved)
+    private static string RestorePath(string root, string name, HashSet<string> reserved)
     {
         var stem = Path.GetFileNameWithoutExtension(name);
         var candidate = name;
         for (var i = 1; ; i++)
         {
-            var path = Path.Combine(macrosFolder, candidate);
+            var path = Path.GetFullPath(Path.Combine(root, candidate));
+            if (!string.Equals(Path.GetDirectoryName(path), root, StringComparison.OrdinalIgnoreCase))
+            {
+                throw new InvalidDataException("Restore target outside macro folder.");
+            }
             if (!Path.Exists(path) && (candidate == name || reserved.Add(candidate)))
             {
                 return path;

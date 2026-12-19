@@ -86,6 +86,10 @@ public class LibraryTests
 
     [Theory]
     [InlineData("tool.exe")]
+    [InlineData("../outside.retask")]
+    [InlineData(@"..\outside.retask")]
+    [InlineData("nested/file.retask")]
+    [InlineData(@"C:\outside.retask")]
     [InlineData("a:stream.retask")]
     [InlineData("CON.retask")]
     [InlineData("A.retask")]
