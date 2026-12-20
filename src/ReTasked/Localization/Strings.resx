@@ -44,6 +44,7 @@
   <data name="Bar.ClicksOnly" xml:space="preserve"><value>Clicks only</value></data>
   <data name="Bar.CornerStop" xml:space="preserve"><value>Stop when mouse hits a corner</value></data>
   <data name="Bar.Diagnostics" xml:space="preserve"><value>Diagnostics</value></data>
+  <data name="Bar.Minimize" xml:space="preserve"><value>Minimize</value></data>
   <data name="Common.Close" xml:space="preserve"><value>Close</value></data>
   <data name="Common.Cancel" xml:space="preserve"><value>Cancel</value></data>
   <data name="Error.Title" xml:space="preserve"><value>ReTasked - something went wrong</value></data>
@@ -193,14 +194,19 @@ Choose another folder now?</value></data>
   <data name="Editor.Middle" xml:space="preserve"><value>Middle button</value></data>
   <data name="Editor.X1" xml:space="preserve"><value>X1</value></data>
   <data name="Editor.X2" xml:space="preserve"><value>X2</value></data>
-  <data name="Editor.Update" xml:space="preserve"><value>Update action</value></data>
+  <data name="Editor.Undo" xml:space="preserve"><value>Undo</value></data>
+  <data name="Editor.Redo" xml:space="preserve"><value>Redo</value></data>
+  <data name="Editor.Hold" xml:space="preserve"><value>Hold (ms)</value></data>
+  <data name="Editor.Capture" xml:space="preserve"><value>Press a key</value></data>
+  <data name="Editor.Listening" xml:space="preserve"><value>Press any key, including Esc or Tab. Capture ends after 6 seconds.</value></data>
+  <data name="Editor.Discard" xml:space="preserve"><value>Discard unapplied changes?</value></data>
+  <data name="Editor.Multiple" xml:space="preserve"><value>Delay for selected actions (ms)</value></data>
+  <data name="Editor.Hint" xml:space="preserve"><value>Enter saves a field. Esc restores it. Apply to update the macro.</value></data>
   <data name="Editor.Apply" xml:space="preserve"><value>Apply macro</value></data>
   <data name="Editor.Down" xml:space="preserve"><value>Pressed</value></data>
   <data name="Editor.Up" xml:space="preserve"><value>Released</value></data>
-  <data name="Editor.Vk" xml:space="preserve"><value>Key code (VK, 1-254)</value></data>
   <data name="Editor.Amount" xml:space="preserve"><value>Wheel delta</value></data>
   <data name="Editor.ReadOnly" xml:space="preserve"><value>Unknown actions. Read only.</value></data>
-  <data name="Editor.Hint" xml:space="preserve"><value>Update each action before selecting another. Save the macro from the bar.</value></data>
   <data name="Editor.Invalid" xml:space="preserve"><value>Check the values, screen position and delay (up to 3 decimal places).</value></data>
   <data name="Editor.Stale" xml:space="preserve"><value>Stop playback or recording. If the macro changed, reopen the editor.</value></data>
   <data name="RecImport.Title" xml:space="preserve"><value>Import a TinyTask recording</value></data>

@@ -226,7 +226,11 @@ public partial class App : Application
     private void WireSession(MainWindow window, MacroSession session)
     {
         session.BeforeRecording = () => Dispatcher.Invoke(BeforeRecording);
-        session.RecordingFinished += m => Dispatcher.BeginInvoke(() => _keeper?.RecordingFinished(m));
+        session.RecordingFinished += m =>
+        {
+            _completed.Enqueue(m);
+            Dispatcher.BeginInvoke(CommitRecordings);
+        };
         session.PreviewRequired += m => Dispatcher.BeginInvoke(() => Preview(m));
         window.SaveRequested += (_, _) => _keeper?.SaveAs();
         window.ClicksOnlyChanged += (_, on) =>
@@ -252,7 +256,8 @@ public partial class App : Application
         window.EditorRequested += (_, _) => ShowEditor();
         window.ExitRequested += (_, _) => window.Close();
         window.SettingsChanged += (_, _) => SaveSettings();
-        window.StateShown += (mode, text) => _tray?.SetTooltip(mode == SessionMode.Recording ? Loc.Get("Tray.Recording") : "ReTasked - " + text);
+        window.StateShown += (mode, text) => _tray?.SetState(mode,
+            mode == SessionMode.Recording ? Loc.Get("Tray.Recording") : "ReTasked - " + text, Resources);
     }
 
     /// <summary>Runs on the UI thread before every new recording: the unsaved-recording question, the one-time privacy warning and the
@@ -416,6 +421,9 @@ public partial class App : Application
             _keeper.RecordingFinished(edited);
             return true;
         });
+        var editor = _editor;
+        _editor.CaptureChanged += active => _session.CaptureShortcut = active
+            ? vk => Dispatcher.BeginInvoke(() => editor.CaptureShortcut(vk)) : null;
         _editor.Closed += (_, _) => _editor = null;
         _editor.Show();
     }
@@ -574,11 +582,29 @@ public partial class App : Application
         { IsBackground = true, Name = "ReTasked helper accept" }.Start();
     }
 
+    private readonly System.Collections.Concurrent.ConcurrentQueue<Macro> _completed = new();
+
+    private void CommitRecordings()
+    {
+        while (_completed.TryDequeue(out var recording))
+        {
+            _keeper?.RecordingFinished(recording);
+        }
+    }
+
     private void OnMainClosing(object? sender, CancelEventArgs e)
     {
+        _session?.Stop("Close");
+        CommitRecordings();
         if (_smoke is null && _keeper is not null && !_keeper.ConfirmReplace())
         {
             e.Cancel = true;
+            return;
+        }
+        if (_editor is { IsVisible: true } editor)
+        {
+            editor.Close();
+            e.Cancel = editor.IsVisible;
         }
     }
 

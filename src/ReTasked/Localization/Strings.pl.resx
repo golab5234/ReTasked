@@ -44,6 +44,7 @@
   <data name="Bar.ClicksOnly" xml:space="preserve"><value>Tylko kliknięcia</value></data>
   <data name="Bar.CornerStop" xml:space="preserve"><value>Zatrzymaj, gdy mysz w rogu ekranu</value></data>
   <data name="Bar.Diagnostics" xml:space="preserve"><value>Diagnostyka</value></data>
+  <data name="Bar.Minimize" xml:space="preserve"><value>Minimalizuj</value></data>
   <data name="Common.Close" xml:space="preserve"><value>Zamknij</value></data>
   <data name="Common.Cancel" xml:space="preserve"><value>Anuluj</value></data>
   <data name="Error.Title" xml:space="preserve"><value>ReTasked - coś poszło nie tak</value></data>
@@ -193,14 +194,19 @@ Wybrać teraz inny folder?</value></data>
   <data name="Editor.Middle" xml:space="preserve"><value>Środkowy przycisk</value></data>
   <data name="Editor.X1" xml:space="preserve"><value>X1</value></data>
   <data name="Editor.X2" xml:space="preserve"><value>X2</value></data>
-  <data name="Editor.Update" xml:space="preserve"><value>Zmień akcję</value></data>
+  <data name="Editor.Undo" xml:space="preserve"><value>Cofnij</value></data>
+  <data name="Editor.Redo" xml:space="preserve"><value>Ponów</value></data>
+  <data name="Editor.Hold" xml:space="preserve"><value>Przytrzymanie (ms)</value></data>
+  <data name="Editor.Capture" xml:space="preserve"><value>Naciśnij klawisz</value></data>
+  <data name="Editor.Listening" xml:space="preserve"><value>Naciśnij dowolny klawisz, także Esc lub Tab. Po 6 sekundach przechwytywanie się zakończy.</value></data>
+  <data name="Editor.Discard" xml:space="preserve"><value>Porzucić niezastosowane zmiany?</value></data>
+  <data name="Editor.Multiple" xml:space="preserve"><value>Opóźnienie zaznaczonych (ms)</value></data>
+  <data name="Editor.Hint" xml:space="preserve"><value>Enter zapisuje pole. Esc przywraca wartość. Zastosuj zmiany, aby zaktualizować makro.</value></data>
   <data name="Editor.Apply" xml:space="preserve"><value>Zastosuj makro</value></data>
   <data name="Editor.Down" xml:space="preserve"><value>Wciśnięty</value></data>
   <data name="Editor.Up" xml:space="preserve"><value>Zwolniony</value></data>
-  <data name="Editor.Vk" xml:space="preserve"><value>Kod klawisza (VK, 1-254)</value></data>
   <data name="Editor.Amount" xml:space="preserve"><value>Obrót kółka</value></data>
   <data name="Editor.ReadOnly" xml:space="preserve"><value>Nieznane akcje. Tylko do odczytu.</value></data>
-  <data name="Editor.Hint" xml:space="preserve"><value>Przed zmianą zaznaczenia kliknij „Zmień akcję”. Makro zapiszesz z paska.</value></data>
   <data name="Editor.Invalid" xml:space="preserve"><value>Sprawdź wartości, pozycję na ekranie i opóźnienie (do 3 miejsc po przecinku).</value></data>
   <data name="Editor.Stale" xml:space="preserve"><value>Zatrzymaj odtwarzanie lub nagrywanie. Po zmianie makra otwórz edytor ponownie.</value></data>
   <data name="RecImport.Title" xml:space="preserve"><value>Import nagrania z TinyTask</value></data>

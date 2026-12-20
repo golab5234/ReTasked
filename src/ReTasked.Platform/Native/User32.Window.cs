@@ -15,6 +15,15 @@ internal static partial class User32
     public const uint SwpNoActivate = 0x10;
     public const uint SwpFrameChanged = 0x20;
 
+    [LibraryImport("user32.dll")]
+    public static partial nint WindowFromPoint(Point point);
+
+    [LibraryImport("user32.dll")]
+    public static partial nint GetAncestor(nint hwnd, uint flags);
+
+    [LibraryImport("user32.dll")]
+    public static unsafe partial int GetClassNameW(nint hwnd, char* name, int capacity);
+
     [LibraryImport("user32.dll", EntryPoint = "GetWindowLongPtrW", SetLastError = true)]
     public static partial nint GetWindowLongPtr(nint hWnd, int nIndex);
 

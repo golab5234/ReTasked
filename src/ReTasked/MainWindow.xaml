@@ -7,7 +7,7 @@
         AutomationProperties.AutomationId="MainWindow"
         AutomationProperties.Name="{l:Tr Bar.Name}"
         SizeToContent="WidthAndHeight"
-        ResizeMode="NoResize"
+        ResizeMode="CanMinimize"
         WindowStyle="None"
         ShowActivated="False"
         ShowInTaskbar="True"
@@ -151,6 +151,14 @@
                                AutomationProperties.LiveSetting="Polite"
                                Text="{l:Tr State.Ready}" />
                 </StackPanel>
+                <Button x:Name="MinimizeButton" Style="{StaticResource BarButton}" Click="OnMinimize"
+                        AutomationProperties.AutomationId="MinimizeButton" AutomationProperties.Name="{l:Tr Bar.Minimize}" ToolTip="{l:Tr Bar.Minimize}">
+                    <t:IconView Style="{StaticResource BarIcon}" Data="{StaticResource Icon.Minimize}" />
+                </Button>
+                <Button x:Name="CloseButton" Style="{StaticResource BarButton}" Click="OnCloseBar"
+                        AutomationProperties.AutomationId="CloseButton" AutomationProperties.Name="{l:Tr Common.Close}" ToolTip="{l:Tr Common.Close}">
+                    <t:IconView Style="{StaticResource BarIcon}" Data="{StaticResource Icon.Close}" />
+                </Button>
             </StackPanel>
             <!-- Advanced panel: a card (Style Card) in two columns, label left and control right, sections with headers, every field 32 px high on an 8 px grid.
                  It opens with keyboard mode on, so its fields can be typed into. Its width follows the bar row. -->

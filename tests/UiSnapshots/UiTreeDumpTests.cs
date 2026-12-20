@@ -28,7 +28,7 @@ public class UiTreeDumpTests
             Dump(window, 0, dump);
             File.WriteAllText(Path.Combine(Repo.Artifacts("ui"), "main-window-tree.txt"), dump.ToString());
 
-            foreach (var id in new[] { "OpenButton", "SaveButton", "RecordButton", "PlayButton", "LoopButton", "SpeedButton", "SettingsButton", "EditorButton", "AdvancedButton", "StateIndicator" })
+            foreach (var id in new[] { "OpenButton", "SaveButton", "RecordButton", "PlayButton", "LoopButton", "SpeedButton", "SettingsButton", "EditorButton", "AdvancedButton", "StateIndicator", "MinimizeButton", "CloseButton" })
             {
                 var element = window.FindFirstDescendant(cf => cf.ByAutomationId(id));
                 Assert.True(element is not null, id + " not found");

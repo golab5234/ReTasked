@@ -75,6 +75,29 @@ public partial class AppTests
     }
 
     [WpfFact]
+    public void M2_019_Tray_activation_restores_the_minimized_bar_in_every_mode()
+    {
+        var resources = ThemeResources.Create(AppTheme.Dark);
+        using var tray = new TrayHost();
+        Assert.True(tray.Create(resources, "ReTasked test", temporary: true));
+        var bar = new MainWindow(resources);
+        bar.Show();
+        try
+        {
+            tray.ShowRequested += (_, _) => bar.WindowState = System.Windows.WindowState.Normal;
+            foreach (var mode in Enum.GetValues<Input.SessionMode>())
+            {
+                tray.SetState(mode, mode.ToString(), resources);
+                bar.WindowState = System.Windows.WindowState.Minimized;
+                SendMessageW(tray.Hwnd, 0x8001, 0, 0x0401);
+                Assert.Equal(System.Windows.WindowState.Normal, bar.WindowState);
+                Assert.True(tray.Visible);
+            }
+        }
+        finally { bar.Close(); }
+    }
+
+    [WpfFact]
     public void M2_005_TaskbarCreated_adds_the_tray_icon_again()
     {
         using var tray = new TrayHost();

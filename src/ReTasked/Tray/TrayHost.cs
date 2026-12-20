@@ -4,6 +4,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Interop;
 using System.Windows.Threading;
 using ReTasked.Localization;
+using ReTasked.Input;
 using ReTasked.Platform.Shell;
 
 namespace ReTasked.Tray;
@@ -64,7 +65,22 @@ public sealed class TrayHost : IDisposable
 
     public bool Balloon(string message) => _icon?.Balloon(message) == true;
 
-    public void SetTooltip(string tooltip) => _icon?.SetTip(tooltip);
+    private SessionMode _shown;
+
+    public void SetState(SessionMode mode, string tooltip, ResourceDictionary resources)
+    {
+        if (_shown == mode)
+        {
+            _icon?.SetTip(tooltip);
+            return;
+        }
+
+        var previous = _hicon;
+        _hicon = AppIcon.CreateHandle(resources, IconHandle.SmallIconSize, mode);
+        _icon?.SetTip(tooltip, _hicon.DangerousGetHandle());
+        _shown = mode;
+        previous?.Dispose();
+    }
 
     public void Dispose()
     {
