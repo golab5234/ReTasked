@@ -207,7 +207,7 @@ public sealed class ShellTests
         try
         {
             var connection = server.Accept(TimeSpan.FromSeconds(10));
-            Assert.True(connection is not null, server.RejectReason);
+            Assert.True(connection is not null, server.RejectReason + (helper.WaitForExit(2000) ? $"; helper exit code {helper.ExitCode}" : "; helper still running"));
             Assert.Equal(1, connection.ClientImpersonationLevel());
             Assert.True(connection.Ping());
             connection.Dispose();
