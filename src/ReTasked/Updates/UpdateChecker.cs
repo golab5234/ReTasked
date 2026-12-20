@@ -30,7 +30,8 @@ public static class UpdateChecker
     {
         var channel = settings.UpdateChannel;
         var last = settings.LastUpdateAttempt;
-        if (channel is not ("stable" or "beta") || now - last < TimeSpan.FromDays(1))
+        // A saved attempt in the future (the clock was wrong once) does not block checks until that date.
+        if (channel is not ("stable" or "beta") || (last <= now && now - last < TimeSpan.FromDays(1)))
         {
             return null;
         }

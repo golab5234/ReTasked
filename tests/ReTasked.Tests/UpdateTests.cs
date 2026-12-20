@@ -138,6 +138,18 @@ public sealed class UpdateTests
         }
     }
 
+    [Fact]
+    public async Task M2_039_A_last_check_date_in_the_future_does_not_stop_update_checks()
+    {
+        // The clock was wrong once (or the settings came from another PC): the saved attempt is a month ahead.
+        var settings = new AppSettings { UpdateChannel = "stable", LastUpdateAttempt = Now.AddDays(30) };
+        var channel = new Channel(Release("v1.0.0"));
+        using var client = new HttpClient(channel);
+        await Check(client, settings);
+        Assert.Single(channel.Requests);
+        Assert.Equal(Now, settings.LastUpdateAttempt);
+    }
+
     private static Task<ReleaseNotice?> Check(HttpClient client, AppSettings settings, int hours = 0) =>
         UpdateChecker.CheckAsync(client, settings, Current, Now.AddHours(hours), () => true, TestContext.Current.CancellationToken);
 }
