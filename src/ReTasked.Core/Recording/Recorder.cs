@@ -19,6 +19,7 @@ public sealed class Recorder(long frequency, long startQpc, MonitorLayout layout
     private const int RightShiftScan = 0x36;
     private readonly DeltaCoalescer _deltas = new(frequency, startQpc);
     private readonly AbsoluteToDelta _absolute = new();
+    private long _lastUs;
 
     public MouseRecordMode Mode { get; } = mode;
 
@@ -86,23 +87,23 @@ public sealed class Recorder(long frequency, long startQpc, MonitorLayout layout
         {
             // The LL hook reports right Shift (0x36) with the extended flag; it is not an E0 key and is replayed without it.
             var scan = r.Scan & 0xFF;
-            Actions.Add(new KeyAction(t, r.Vk & 0xFF, scan, r.IsExtended && scan != RightShiftScan, r.IsKeyDown));
+            Add(new KeyAction(t, r.Vk & 0xFF, scan, r.IsExtended && scan != RightShiftScan, r.IsKeyDown));
             return;
         }
 
         switch (r.Message)
         {
             case HookRecord.WmMouseMove when Mode == MouseRecordMode.Desktop:
-                Actions.Add(new MouseMoveAction(t, Target(r)));
+                Add(new MouseMoveAction(t, Target(r)));
                 break;
             case HookRecord.WmMouseWheel or HookRecord.WmMouseHWheel:
-                Actions.Add(new WheelAction(t, (short)(r.MouseData >> 16), r.Message == HookRecord.WmMouseHWheel));
+                Add(new WheelAction(t, (short)(r.MouseData >> 16), r.Message == HookRecord.WmMouseHWheel));
                 break;
             default:
                 if (Button(r.Message, r.MouseData) is { } b)
                 {
                     FlushDeltas(r.Qpc);
-                    Actions.Add(new MouseButtonAction(t, b.Button, b.Down, Target(r)));
+                    Add(new MouseButtonAction(t, b.Button, b.Down, Target(r)));
                 }
 
                 break;
@@ -120,7 +121,7 @@ public sealed class Recorder(long frequency, long startQpc, MonitorLayout layout
         var (dx, dy) = absolute ? _absolute.Convert(x, y, virtualDesktop ? layout.VirtualDesktop : layout.Primary.Bounds) : (x, y);
         if (_deltas.Add(qpc, dx, dy) is { } step)
         {
-            Actions.Add(step);
+            Add(step);
         }
     }
 
@@ -143,7 +144,7 @@ public sealed class Recorder(long frequency, long startQpc, MonitorLayout layout
     {
         if (_deltas.Flush(qpc) is { } step)
         {
-            Actions.Add(step);
+            Add(step);
         }
     }
 
@@ -153,5 +154,14 @@ public sealed class Recorder(long frequency, long startQpc, MonitorLayout layout
         return MouseTarget.FromScreen(r.X, r.Y, monitor);
     }
 
-    private long TimeUs(long qpc) => Math.Max(0, (long)((Int128)(qpc - startQpc) * 1_000_000 / frequency));
+    /// <summary>Hook and raw times come from two threads: an action is never stored before the previous one (the reader rejects that).</summary>
+    private void Add(MacroAction action) => Actions.Add(action.TimeUs < _lastUs ? action.AtTime(_lastUs, null) : Track(action));
+
+    private MacroAction Track(MacroAction action)
+    {
+        _lastUs = action.TimeUs;
+        return action;
+    }
+
+    private long TimeUs(long qpc) => Math.Max(_lastUs, Math.Max(0, (long)((Int128)(qpc - startQpc) * 1_000_000 / frequency)));
 }

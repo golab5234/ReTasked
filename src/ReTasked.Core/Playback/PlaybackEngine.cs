@@ -250,6 +250,13 @@ public sealed class PlaybackEngine(
         }
         while (Pauses?.PauseReason() is not null);
 
+        // Key releases made while the input desktop was away were not seen; a release Windows refused at the pause is retried now.
+        physical.ForgetHeld();
+        if (held.Count > 0)
+        {
+            held.ReleaseAll(sink, physical);
+        }
+
         scheduler.Resume(clock.Now);
         Resumed?.Invoke();
         return true;

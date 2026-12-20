@@ -27,6 +27,11 @@ public interface IWaiter
 public interface IPhysicalKeyState
 {
     bool IsPhysicallyDown(int vk);
+
+    /// <summary>The input desktop was away (lock, UAC, sleep, an elevated window): releases made there were not seen, so nothing counts as held.</summary>
+    void ForgetHeld()
+    {
+    }
 }
 
 /// <summary>A keep-awake request held only during playback.</summary>

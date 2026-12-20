@@ -37,6 +37,14 @@ public sealed class HookEventFilter(InputSignature signature) : Ports.IPhysicalK
 
     public bool IsPhysicallyDown(int vk) => vk is >= 0 and < 256 && Volatile.Read(ref _physical[vk]);
 
+    public void ForgetHeld()
+    {
+        for (var vk = 0; vk < 256; vk++)
+        {
+            Volatile.Write(ref _physical[vk], false);
+        }
+    }
+
     public FilterVerdict Classify(in HookRecord r)
     {
         if (r.Kind == HookKind.Mouse)

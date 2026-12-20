@@ -23,6 +23,9 @@
     <EmbeddedResource Update="Localization\Strings.resx" LogicalName="ReTasked.Localization.Strings.resources" />
   </ItemGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="ReTasked.Tests" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\ReTasked.Core\ReTasked.Core.csproj" />
     <ProjectReference Include="..\ReTasked.Platform\ReTasked.Platform.csproj" />
     <!-- The elevated input helper ships next to ReTasked.exe. -->

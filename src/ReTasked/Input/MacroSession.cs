@@ -55,7 +55,7 @@ public sealed class MacroSession : IDisposable
     private PrivacyGate? _privacy;
     private HelperConnection? _helper;
     private bool _draftFailed;
-    private bool _pauseHeld;
+    private readonly bool[] _keyHeld = new bool[256];
     private int _asking;
     private Thread? _player;
     private HotkeySettings _settings = HotkeySettings.Default;
@@ -532,24 +532,22 @@ public sealed class MacroSession : IDisposable
     }
 
     /// <summary>Consumer thread of the hook ring.</summary>
-    private void OnHook(HookRecord r)
+    internal void OnHook(HookRecord r)
     {
         HookTap?.Invoke(r);
-        if (r.Kind == HookKind.Key && r.Vk == PauseKeyboardVk && !r.IsKeyDown)
+        var repeat = false;
+        if (r.Kind == HookKind.Key && !r.IsInjected)
         {
-            _pauseHeld = false;
+            // A held key repeats its key down: only the first press is a command (the stop key may repeat).
+            var vk = r.Vk & 0xFF;
+            repeat = r.IsKeyDown && _keyHeld[vk];
+            _keyHeld[vk] = r.IsKeyDown;
         }
 
-        if (r.Kind == HookKind.Key && r.IsKeyDown && !r.IsInjected)
+        if (r.Kind == HookKind.Key && r.IsKeyDown && !r.IsInjected && (!repeat || r.Vk == _settings.EmergencyStop?.Vk))
         {
             if (r.Vk == PauseKeyboardVk)
             {
-                if (_pauseHeld)
-                {
-                    return; // autorepeat
-                }
-
-                _pauseHeld = true;
                 lock (_gate)
                 {
                     _privacy?.ToggleUserPause(Stopwatch.GetTimestamp());
