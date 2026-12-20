@@ -2,20 +2,25 @@
 
 Record a task once, edit individual clicks or keystrokes, then replay it at your own speed. ReTasked is free and open source. Your recordings stay on your PC.
 
-**[Download the Windows installer (EXE, 85 MB)](https://github.com/golab5234/ReTasked/releases/download/v0.2.0/ReTasked-0.2.0-setup-x64.exe)** &nbsp; | &nbsp; **[Portable ZIP (105 MB)](https://github.com/golab5234/ReTasked/releases/download/v0.2.0/ReTasked-0.2.0-portable-x64.zip)**
+| Windows 11 x64 | Installer | Portable ZIP |
+| --- | --- | --- |
+| **Full** - includes .NET | **[Download EXE (85 MB)](https://github.com/golab5234/ReTasked/releases/download/v0.2.5/ReTasked-0.2.5-setup-x64.exe)** | [Download ZIP (105 MB)](https://github.com/golab5234/ReTasked/releases/download/v0.2.5/ReTasked-0.2.5-portable-x64.zip) |
+| **Slim** - requires [.NET Desktop Runtime 10 x64](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) | **[Download EXE (4.2 MB)](https://github.com/golab5234/ReTasked/releases/download/v0.2.5/ReTasked-0.2.5-slim-setup-x64.exe)** | [Download ZIP (14 MB)](https://github.com/golab5234/ReTasked/releases/download/v0.2.5/ReTasked-0.2.5-slim-portable-x64.zip) |
 
-[Version 0.2.0](https://github.com/golab5234/ReTasked/releases/tag/v0.2.0) is **unsigned**. [Check your download and read about Windows warnings](#windows-warnings-and-smart-app-control).
+[Version 0.2.5](https://github.com/golab5234/ReTasked/releases/tag/v0.2.5) is **unsigned**. [Check your download and read about Windows warnings](#windows-warnings-and-smart-app-control).
 
 ![ReTasked toolbar with Record, Play, Loop, Speed and Actions. Default shortcuts are F10 to record, F9 to play and F12 to stop.](docs/screenshots/retasked.png)
 
 ## Download
 
-Both versions run on **Windows 11 x64 (25H2 or newer)** and include .NET. The interface is available in English and Polish.
+Choose **Full** if you are unsure. Choose **Slim** if you already have the Windows x64 .NET 10 Desktop Runtime installed. Both offer the same features in English and Polish on **Windows 11 x64 (25H2 or newer)**.
+
+Close ReTasked before upgrading. When switching from Full to Slim, uninstall Full first and keep your data, or extract the Slim ZIP into a new folder.
 
 - **Installer** - Choose this for a Start menu shortcut and a standard uninstall entry. It installs for your Windows account without administrator rights.
 - **Portable ZIP** - Extract the entire archive and open `ReTasked.exe` from the extracted folder. Keep the other files alongside it.
 
-[All releases](https://github.com/golab5234/ReTasked/releases) &nbsp; | &nbsp; [What's new](CHANGELOG.md) &nbsp; | &nbsp; [SHA256 checksums](https://github.com/golab5234/ReTasked/releases/download/v0.2.0/SHA256SUMS)
+[All releases](https://github.com/golab5234/ReTasked/releases) &nbsp; | &nbsp; [What's new](CHANGELOG.md) &nbsp; | &nbsp; [Full checksums](https://github.com/golab5234/ReTasked/releases/download/v0.2.5/SHA256SUMS) &nbsp; | &nbsp; [Slim checksums](https://github.com/golab5234/ReTasked/releases/download/v0.2.5/SHA256SUMS-slim)
 
 ## Try your first macro in Notepad
 
@@ -56,19 +61,20 @@ The installer and portable app are unsigned. SmartScreen may show a warning, and
 To check the installer, open PowerShell in your download folder and run
 
 ```powershell
-Get-FileHash .\ReTasked-0.2.0-setup-x64.exe -Algorithm SHA256
+Get-FileHash .\ReTasked-0.2.5-setup-x64.exe -Algorithm SHA256
 ```
 
-Compare the entire hash with the installer entry in [SHA256SUMS](https://github.com/golab5234/ReTasked/releases/download/v0.2.0/SHA256SUMS). For the ZIP, use `ReTasked-0.2.0-portable-x64.zip` instead. If the hashes differ, do not run the file.
+Use your downloaded file name in the command. Compare the entire hash with its entry in [SHA256SUMS](https://github.com/golab5234/ReTasked/releases/download/v0.2.5/SHA256SUMS) for Full or [SHA256SUMS-slim](https://github.com/golab5234/ReTasked/releases/download/v0.2.5/SHA256SUMS-slim) for Slim. If the hashes differ, do not run the file.
 
 <details>
 <summary>Verify build provenance with the GitHub CLI</summary>
 
 ```powershell
-gh attestation verify .\ReTasked-0.2.0-setup-x64.exe --repo golab5234/ReTasked --source-ref refs/tags/v0.2.0
+gh attestation verify .\ReTasked-0.2.5-setup-x64.exe --repo golab5234/ReTasked --source-ref refs/tags/v0.2.5
+gh attestation verify .\ReTasked-0.2.5-slim-setup-x64.exe --repo golab5234/ReTasked --signer-workflow golab5234/ReTasked/.github/workflows/slim.yml
 ```
 
-This checks that the file came from this project's build for the specified tag. It does not guarantee that the software is safe.
+Full builds come from the release tag. The Slim workflow checks that the application and installer sources match that tag before building. Attestations verify the origin of a file and do not guarantee its safety.
 
 </details>
 

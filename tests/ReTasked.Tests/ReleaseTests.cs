@@ -60,6 +60,27 @@ public partial class ReleaseTests : IClassFixture<ReleaseBuildFixture>
     }
 
     [Fact]
+    public void M1_023_Slim_installer_uses_the_desktop_runtime_and_a_single_helper()
+    {
+        Assert.True(_build.Code == 0, _build.Output);
+        var dir = Repo.Source("artifacts/slim-test");
+        var (code, log) = RunScript("tools/build-installer.ps1", ["-Slim", "-TestNames", "-OutDir", dir], 600, constrained: true);
+        Assert.True(code == 0, log);
+        var app = Path.Combine(dir, "app");
+        var config = File.ReadAllText(Path.Combine(app, "ReTasked.runtimeconfig.json"));
+        Assert.Contains("\"frameworks\"", config, StringComparison.Ordinal);
+        Assert.Contains("Microsoft.WindowsDesktop.App", config, StringComparison.Ordinal);
+        Assert.False(File.Exists(Path.Combine(app, "coreclr.dll")));
+        var helper = Assert.Single(Directory.GetFiles(app, "ReTasked.InputHelper.*"));
+        Assert.Equal("ReTasked.InputHelper.exe", Path.GetFileName(helper));
+        Assert.True(new FileInfo(helper).Length < new FileInfo(Repo.Source("artifacts/release/app/ReTasked.InputHelper.exe")).Length);
+        var setup = Path.Combine(dir, $"ReTasked-{typeof(App).Assembly.GetName().Version!.ToString(3)}-slim-setup-x64-TEST.exe");
+        Assert.True(File.Exists(setup), setup);
+        var (install, output) = RunScript("tools/installer-test.ps1", ["-Setup", setup, "-Smoke"], 300, constrained: true);
+        Assert.True(install == 0, output);
+    }
+
+    [Fact]
     public void M1_023_Signed_route_builds_a_pass_1_uninstaller_and_a_pass_2_installer_that_packs_it()
     {
         Assert.True(_build.Code == 0, "build-installer failed:" + Environment.NewLine + _build.Output);
