@@ -80,6 +80,7 @@ public sealed class DraftStore(string folder, Action<string, Macro>? write = nul
     private long _lastMs = long.MinValue;
     private Task _pending = Task.CompletedTask;
     private Exception? _failure;
+    private bool _clearAfterWrite;
     private int _writes;
 
     public string FilePath { get; } = Path.Combine(folder, "draft.retask");
@@ -116,11 +117,20 @@ public sealed class DraftStore(string folder, Action<string, Macro>? write = nul
                     _write(FilePath, macro);
                     Interlocked.Increment(ref _writes);
                 }
-                catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+                catch (Exception e) when (e is not OutOfMemoryException)
                 {
                     lock (_lock)
                     {
-                        _failure = e;
+                        _failure = e; // any error is reported by the next tick; the draft never stops silently
+                    }
+                }
+
+                lock (_lock)
+                {
+                    if (_clearAfterWrite)
+                    {
+                        _clearAfterWrite = false;
+                        DeleteDraft();
                     }
                 }
             });
@@ -174,12 +184,37 @@ public sealed class DraftStore(string folder, Action<string, Macro>? write = nul
         }
     }
 
+    /// <summary>The recording was kept: remove the draft. Never waits (it runs on the UI path): a write still running deletes the
+    /// draft when it ends, so it cannot bring the draft back.</summary>
     public void Clear()
     {
-        WaitIdle(); // a write still running would bring the draft back after the recording was kept
+        lock (_lock)
+        {
+            if (!_pending.IsCompleted)
+            {
+                _clearAfterWrite = true;
+                return;
+            }
+        }
+
         if (File.Exists(FilePath))
         {
             File.Delete(FilePath);
+        }
+    }
+
+    private void DeleteDraft()
+    {
+        try
+        {
+            if (File.Exists(FilePath))
+            {
+                File.Delete(FilePath);
+            }
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            // the draft stays; the next recording overwrites it
         }
     }
 }

@@ -13,6 +13,7 @@ namespace ReTasked.Core.Format;
 public static partial class MacroReader
 {
     private const string Damaged = "The file is damaged or is not a ReTasked macro.";
+    private const string TooLarge = "The file is too large to open on this computer.";
 
     public static Macro Read(Stream input, MacroLimits? limits = null)
     {
@@ -30,6 +31,11 @@ public static partial class MacroReader
             or ArgumentException or InvalidOperationException or FormatException or OverflowException or IndexOutOfRangeException)
         {
             throw new MacroFormatException(Damaged, e);
+        }
+        catch (OutOfMemoryException e)
+        {
+            // A file within the limits that still does not fit in memory (a hostile file or a small PC): refused, the program keeps running.
+            throw new MacroFormatException(TooLarge, e);
         }
     }
 

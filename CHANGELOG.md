@@ -26,6 +26,7 @@ Bug fixes only. Close ReTasked before upgrading.
 - A slow focus check from a previous recording can no longer let keys typed in a password field into a new recording.
 - A typed loop count counts at once, without leaving the field. Opening a file by a relative path while ReTasked runs opens the right file.
 - Update checks resume when the saved check date lies in the future.
+- A macro file too large for the memory of the computer is refused instead of closing the program. Keeping a recording no longer waits for the autosave, and autosave errors are always shown.
 
 ## [0.3.0]
 
