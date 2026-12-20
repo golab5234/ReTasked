@@ -560,7 +560,8 @@ public partial class MainWindow : Window
         var edge = BarPlacement.HideEdge(_anchor, area, BarNative.TaskbarRect() is { } tb ? [.. areas, tb] : areas);
         var cursor = BarNative.Cursor();
         var inside = BarNative.WindowRect(_hwnd).Contains(cursor.X, cursor.Y);
-        var hold = _keyboardMode || SettingsMenu.IsOpen || AdvancedPanel.IsVisible || IsMouseCaptured;
+        var hold = _keyboardMode || SettingsMenu.IsOpen || AdvancedPanel.IsVisible || IsMouseCaptured
+            || ComponentDispatcher.IsThreadModal || HasVisibleDialog();
         var v = _idle.Update(Environment.TickCount64, inside, edge != BarEdge.None, hold);
         if (v == _visual)
         {
@@ -578,6 +579,25 @@ public partial class MainWindow : Window
             _ => _anchor,
         };
         SlideTo(target);
+    }
+
+    private bool HasVisibleDialog()
+    {
+        if (Application.Current is not { } app)
+        {
+            return false;
+        }
+
+        foreach (Window window in app.Windows)
+        {
+            if (window != this && window is not Notifications.NoticeOverlay
+                && window.IsVisible && window.WindowState != WindowState.Minimized)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>Drift goes away from the edge the bar touches, so a snapped bar never leaves its screen.</summary>

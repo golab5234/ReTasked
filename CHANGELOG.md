@@ -4,6 +4,18 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+## [0.2.5]
+
+Close ReTasked before upgrading. Choose the setup EXE for a per-user installation or extract the entire portable ZIP.
+
+### Fixed
+- The compact toolbar keeps its own Windows taskbar button when you close other windows. Restoring it wakes the toolbar.
+- The toolbar stays bright while you use menus, dialogs and other visible ReTasked windows. Normal idle dimming resumes after you close them.
+- Resizing a dimmed toolbar restores its brightness and lets it receive clicks again.
+
+### Changed
+- New installations show labels under all nine toolbar icons. Existing preferences are preserved. To change this, open the three-dot menu and toggle **Show labels under icons**.
+
 ## [0.2.0]
 
 UNSIGNED pre-release.

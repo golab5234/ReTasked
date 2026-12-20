@@ -1,6 +1,7 @@
 using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Interop;
 using System.Windows.Threading;
 using ReTasked.Core.Bar;
 using ReTasked.Platform.Input;
@@ -32,6 +33,37 @@ public class BarWindowTests
         BarNative.MoveTo(window.Handle, cursor.X, cursor.Y + 100);
         Idle(window).Activity(Environment.TickCount64 - 6000);
         Poll(window);
+    }
+
+    [WpfFact]
+    public async Task M1_021_Dialog_holds_the_bar_awake_then_restarts_idle()
+    {
+        var window = new MainWindow(ThemeResources.Create(AppTheme.Dark));
+        window.Show();
+        try
+        {
+            await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+            ComponentDispatcher.PushModal();
+            try
+            {
+                SimulateIdle(window);
+                Assert.Equal(BarLook.Awake, window.Visual.Look);
+                Assert.Equal(0u, BarNative.ExStyle(window.Handle) & WsExTransparent);
+            }
+            finally
+            {
+                ComponentDispatcher.PopModal();
+            }
+
+            Poll(window);
+            Assert.Equal(BarLook.Awake, window.Visual.Look);
+            SimulateIdle(window);
+            Assert.Equal(BarLook.Dimmed, window.Visual.Look);
+        }
+        finally
+        {
+            window.Close();
+        }
     }
 
     [WpfFact]

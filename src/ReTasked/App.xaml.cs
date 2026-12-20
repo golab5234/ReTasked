@@ -605,7 +605,7 @@ public partial class App : Application
 
     private void ShowMainWindow()
     {
-        if (MainWindow is { } w)
+        if (Shell is { } w)
         {
             w.Show();
             if (w.WindowState == WindowState.Minimized)
@@ -613,6 +613,7 @@ public partial class App : Application
                 w.WindowState = WindowState.Normal;
             }
 
+            w.Wake();
             w.Activate();
         }
     }
