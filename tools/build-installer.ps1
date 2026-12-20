@@ -1,14 +1,16 @@
 # tools/build-installer.ps1 - publishes the program and builds the NSIS installer and the portable ZIP into artifacts/release.
 #   build-installer.ps1                       -> release publish + ReTasked-<version>-setup-x64.exe + ReTasked-<version>-portable-x64.zip
+#   -Slim                                     -> framework-dependent setup and ZIP in artifacts/slim (requires .NET Desktop Runtime 10 x64)
 #   -TestNames                                -> installer with test registry/shortcut names (tests never touch a real installation); no ZIP
 #   -ExportUninst <file>                      -> pass 1 of the signed route: also writes the unsigned uninstaller to <file>
 #   -ImportUninst <file>                      -> pass 2: packs the signed uninstaller (File) instead of generating one
 #   -SkipPublish [-AppDir <folder>]           -> reuse a published program folder (default <OutDir>/app) instead of publishing again
 # Windows PowerShell 5.1 and Constrained Language Mode safe (cmdlets, string and regex operators, [int]; no Add-Type, no .NET method calls on objects).
-param([switch]$TestNames, [string]$ExportUninst = '', [string]$ImportUninst = '', [switch]$SkipPublish, [string]$OutDir = '', [string]$AppDir = '')
+param([switch]$TestNames, [string]$ExportUninst = '', [string]$ImportUninst = '', [switch]$SkipPublish, [string]$OutDir = '', [string]$AppDir = '', [switch]$Slim)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location -LiteralPath $root
+if ($Slim -and -not $OutDir) { $OutDir = Join-Path $root 'artifacts/slim' }
 if (-not $OutDir) { $OutDir = Join-Path $root 'artifacts/release' }
 $app = Join-Path $OutDir 'app'
 if ($AppDir) { $app = $AppDir }
@@ -21,6 +23,17 @@ function Fail([string]$msg) { Write-Host ('build-installer: FAIL - ' + $msg) -Fo
 $props = Get-Content -LiteralPath (Join-Path $root 'Directory.Build.props') -Raw
 if ($props -notmatch '<VersionPrefix>(\d+\.\d+\.\d+)</VersionPrefix>') { Fail 'VersionPrefix not found in Directory.Build.props' }
 $version = $Matches[1]
+$package = 'ReTasked-' + $version
+$publishArgs = @()
+if ($Slim) {
+  $package += '-slim'
+  # Restore the normal locked graph, changing deployment mode only for publish.
+  if (-not $SkipPublish) {
+    & dotnet restore (Join-Path $root 'src/ReTasked/ReTasked.csproj') --locked-mode -v q
+    if ($LASTEXITCODE -ne 0) { Fail 'locked restore failed' }
+  }
+  $publishArgs = @('--no-restore', ('-p:DirectoryBuildTargetsPath=' + (Join-Path $PSScriptRoot 'slim.targets')))
+}
 
 # NSIS >= 3.12 (CVE-2026-42171 is fixed from 3.12); CI pins 3.13.0
 $makensis = ''
@@ -40,11 +53,11 @@ if ($plug.Count -gt 0) { Fail ('plugin call in an installer script: ' + $plug[0]
 
 if (-not $SkipPublish) {
   if (Test-Path -LiteralPath $app) { Remove-Item -LiteralPath $app -Recurse -Force }
-  & dotnet publish (Join-Path $root 'src/ReTasked/ReTasked.csproj') -c Release -o $app --nologo -v q
+  & dotnet publish (Join-Path $root 'src/ReTasked/ReTasked.csproj') -c Release -o $app --nologo -v q @publishArgs
   if ($LASTEXITCODE -ne 0) { Fail 'dotnet publish of the program failed' }
   $helperTmp = Join-Path $OutDir 'helper'
   if (Test-Path -LiteralPath $helperTmp) { Remove-Item -LiteralPath $helperTmp -Recurse -Force }
-  & (Join-Path $PSScriptRoot 'publish-helper.ps1') -Out $helperTmp
+  & (Join-Path $PSScriptRoot 'publish-helper.ps1') -Out $helperTmp -Slim:$Slim
   if ($LASTEXITCODE -ne 0) { Fail 'publish of the input helper failed' }
   Copy-Item -LiteralPath (Join-Path $helperTmp 'ReTasked.InputHelper.exe') -Destination $app -Force
   # symbols, and the helper's loose build files: the helper is the one single-file exe next to the program
@@ -59,6 +72,7 @@ if (-not $SkipPublish) {
   Copy-Item -LiteralPath (Join-Path $dn[0].FullName 'THIRD-PARTY-NOTICES.TXT') -Destination (Join-Path $app 'THIRD-PARTY-NOTICES-DOTNET.txt') -Force
 }
 if (-not (Test-Path -LiteralPath (Join-Path $app 'ReTasked.exe'))) { Fail 'artifacts/release/app has no ReTasked.exe' }
+if ($Slim -and (Test-Path -LiteralPath (Join-Path $app 'coreclr.dll'))) { Fail 'slim package contains the runtime' }
 
 # file lists for the installer and the uninstaller (the uninstaller removes exactly what was installed)
 $appFull = (Resolve-Path -LiteralPath $app).Path
@@ -86,8 +100,8 @@ $filesUninstall = Join-Path $gen 'files-uninstall.nsh'
 Set-Content -LiteralPath $filesInstall -Value $inst -Encoding ASCII
 Set-Content -LiteralPath $filesUninstall -Value $uninst -Encoding ASCII
 
-$name = 'ReTasked-' + $version + '-setup-x64.exe'
-if ($TestNames) { $name = 'ReTasked-' + $version + '-setup-x64-TEST.exe' }
+$name = $package + '-setup-x64.exe'
+if ($TestNames) { $name = $package + '-setup-x64-TEST.exe' }
 $args = @('/V2', ('/DVERSION=' + $version), ('/DSRCDIR=' + $appFull), ('/DFILES_INSTALL=' + $filesInstall), ('/DFILES_UNINSTALL=' + $filesUninstall), ('/DOUTDIR=' + $OutDir), ('/DOUTNAME=' + $name))
 if ($TestNames) { $args += '/DTEST_NAMES' }
 if ($ExportUninst) { $args += ('/DEXPORT_UNINST=' + $ExportUninst) }
@@ -99,7 +113,7 @@ $setup = Join-Path $OutDir $name
 if (-not (Test-Path -LiteralPath $setup)) { Fail ('installer not produced: ' + $setup) }
 
 if (-not $TestNames) {
-  $zip = Join-Path $OutDir ('ReTasked-' + $version + '-portable-x64.zip')
+  $zip = Join-Path $OutDir ($package + '-portable-x64.zip')
   if (Test-Path -LiteralPath $zip) { Remove-Item -LiteralPath $zip -Force }
   & (Join-Path $env:SystemRoot 'System32\tar.exe') -a -c -f $zip -C $appFull .
   if ($LASTEXITCODE -ne 0) { Fail 'portable zip failed' }

@@ -1,9 +1,11 @@
-# tools/publish-helper.ps1 <output folder> - publishes the elevated input helper as ONE self-contained exe (no side DLLs).
+# tools/publish-helper.ps1 <output folder> - publishes the elevated input helper as ONE exe (no side DLLs).
 # The release copies that single file next to ReTasked.exe instead of the loose build output (ReTasked.InputHelper.dll, .deps.json).
-param([Parameter(Mandatory = $true)][string]$Out)
+param([Parameter(Mandatory = $true)][string]$Out, [switch]$Slim)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
-& dotnet publish (Join-Path $root 'src/ReTasked.InputHelper/ReTasked.InputHelper.csproj') -c Release -o $Out --nologo -v q
+$publishArgs = @()
+if ($Slim) { $publishArgs = @('--no-restore', ('-p:DirectoryBuildTargetsPath=' + (Join-Path $PSScriptRoot 'slim.targets'))) }
+& dotnet publish (Join-Path $root 'src/ReTasked.InputHelper/ReTasked.InputHelper.csproj') -c Release -o $Out --nologo -v q @publishArgs
 if ($LASTEXITCODE -ne 0) { Write-Host 'publish-helper: dotnet publish failed' -ForegroundColor Red; exit 1 }
 Get-ChildItem -LiteralPath $Out -Filter *.pdb -File | Remove-Item -Force   # symbols of the referenced projects are not shipped
 $files = @(Get-ChildItem -LiteralPath $Out -File)

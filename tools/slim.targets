@@ -1,0 +1,8 @@
+<Project>
+  <!-- Apply the same publish mode to both executables, including project references. -->
+  <PropertyGroup Condition="'$(OutputType)' == 'WinExe'">
+    <SelfContained>false</SelfContained>
+    <EnableCompressionInSingleFile>false</EnableCompressionInSingleFile>
+    <AppHostDotNetSearch>Global</AppHostDotNetSearch>
+  </PropertyGroup>
+</Project>
