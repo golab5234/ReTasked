@@ -164,8 +164,9 @@ public partial class EditorWindow : Window
         var target = Target(action);
         if (target is not null && (x != target.X || y != target.Y))
         {
-            var monitor = target.Monitor.Bounds.Contains(x, y) ? target.Monitor :
-                Win32MonitorSource.Current().Monitors.FirstOrDefault(m => m.Bounds.Contains(x, y));
+            // Typed pixels are screen pixels of the monitors connected now; the recorded monitor only when none of them has the point.
+            var monitor = Win32MonitorSource.Current().Monitors.FirstOrDefault(m => m.Bounds.Contains(x, y))
+                ?? (target.Monitor.Bounds.Contains(x, y) ? target.Monitor : null);
             if (monitor is null) { return Invalid(); }
             target = MouseTarget.FromScreen(x, y, monitor);
         }

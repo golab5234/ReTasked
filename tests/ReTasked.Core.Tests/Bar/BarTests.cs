@@ -53,6 +53,27 @@ public class BarPlacementTests
     }
 
     [Fact]
+    public void M2_033_The_bar_never_hides_over_a_taskbar_or_into_a_neighbouring_screen()
+    {
+        // Two monitors, each with its own taskbar at the bottom; the primary one is the only one Windows reports by position.
+        var left = new PixelRect(0, 0, 1920, 1080);
+        var right = new PixelRect(1920, 0, 1920, 1440);
+        PixelRect[] monitors = [left, right];
+        var leftWork = new PixelRect(0, 0, 1920, 1032);
+        var rightWork = new PixelRect(1920, 0, 1920, 1392);
+        PixelRect[] work = [leftWork, rightWork];
+        var primaryTaskbar = new PixelRect(0, 1032, 1920, 48);
+
+        // At the bottom of the second monitor's work area: its taskbar is below, not the screen edge.
+        Assert.Equal(BarEdge.None, BarPlacement.HideEdge(new PixelRect(2500, 1352, 400, 40), rightWork, work, monitors, primaryTaskbar));
+        // At the left edge of the right monitor, below the left monitor's work area but beside its taskbar.
+        Assert.Equal(BarEdge.None, BarPlacement.HideEdge(new PixelRect(1920, 1036, 400, 40), rightWork, work, monitors, primaryTaskbar));
+        // A real outer edge still hides.
+        Assert.Equal(BarEdge.Top, BarPlacement.HideEdge(new PixelRect(2500, 0, 400, 40), rightWork, work, monitors, primaryTaskbar));
+        Assert.Equal(BarEdge.Bottom, BarPlacement.HideEdge(new PixelRect(2500, 1352, 400, 40), rightWork, work, [left, right with { Height = 1392 }], null));
+    }
+
+    [Fact]
     public void M1_021_Hidden_rect_leaves_a_peek_strip_at_the_edge()
     {
         var bar = new PixelRect(100, 0, 400, 40);

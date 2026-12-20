@@ -588,7 +588,7 @@ public partial class MainWindow : Window
         var (areas, primary) = UsableAreas();
         var area = AreaOf(_anchor, areas, primary);
         // The taskbar counts as occupied: the bar never hides over it.
-        var edge = BarPlacement.HideEdge(_anchor, area, BarNative.TaskbarRect() is { } tb ? [.. areas, tb] : areas);
+        var edge = BarPlacement.HideEdge(_anchor, area, areas, Win32MonitorSource.Current().Monitors.Select(m => m.Bounds).ToList(), BarNative.TaskbarRect());
         var cursor = BarNative.Cursor();
         var inside = BarNative.WindowRect(_hwnd).Contains(cursor.X, cursor.Y);
         var hold = _keyboardMode || SettingsMenu.IsOpen || AdvancedPanel.IsVisible || IsMouseCaptured

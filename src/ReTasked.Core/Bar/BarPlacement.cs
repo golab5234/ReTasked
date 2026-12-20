@@ -107,6 +107,34 @@ public static class BarPlacement
         return BarEdge.None;
     }
 
+    /// <summary>The edge the bar can hide behind on real screens: an edge of the work area that is also an edge of its monitor
+    /// (a taskbar edge is not), with no monitor and no taskbar beyond it (the bar never slides over a taskbar or into a neighbouring screen).</summary>
+    public static BarEdge HideEdge(PixelRect bar, PixelRect area, IReadOnlyList<PixelRect> workAreas, IReadOnlyList<PixelRect> monitors, PixelRect? taskbar)
+    {
+        ArgumentNullException.ThrowIfNull(workAreas);
+        ArgumentNullException.ThrowIfNull(monitors);
+        var cx = bar.X + (bar.Width / 2);
+        var cy = bar.Y + (bar.Height / 2);
+        var monitor = monitors.FirstOrDefault(m => m.Contains(cx, cy), area);
+        (BarEdge Edge, bool Touches, bool ScreenEdge, int Px, int Py)[] edges =
+        [
+            (BarEdge.Top, bar.Y <= area.Y, area.Y == monitor.Y, cx, area.Y - 1),
+            (BarEdge.Bottom, bar.Bottom >= area.Bottom, area.Bottom == monitor.Bottom, cx, area.Bottom),
+            (BarEdge.Left, bar.X <= area.X, area.X == monitor.X, area.X - 1, cy),
+            (BarEdge.Right, bar.Right >= area.Right, area.Right == monitor.Right, area.Right, cy),
+        ];
+        foreach (var (edge, touches, screenEdge, px, py) in edges)
+        {
+            if (touches && screenEdge && !monitors.Any(m => m.Contains(px, py)) && !workAreas.Any(a => a.Contains(px, py))
+                && taskbar?.Contains(px, py) != true)
+            {
+                return edge;
+            }
+        }
+
+        return BarEdge.None;
+    }
+
     /// <summary>The bar slid behind the edge so that only <paramref name="peek"/> pixels stay visible.</summary>
     public static PixelRect Hidden(PixelRect bar, PixelRect area, BarEdge edge, int peek) => edge switch
     {
