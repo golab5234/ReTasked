@@ -146,14 +146,35 @@ public sealed class MacroSession : IDisposable
 
     private IInputSink ActiveSink => _helper is { IsAlive: true } h ? h : _sink;
 
-    /// <summary>The macro to play next (a finished recording is trusted; an opened file is not until the preview is accepted).</summary>
-    public void SetMacro(Macro macro, bool trusted)
+    /// <summary>The macro to play next (a finished recording is trusted; an opened file is not until the preview is accepted).
+    /// False while recording or playing: the macro is never replaced under a running session.</summary>
+    public bool SetMacro(Macro macro, bool trusted)
     {
         lock (_gate)
         {
+            if (Mode != SessionMode.Idle)
+            {
+                return false;
+            }
+
             LastMacro = macro;
             LastMacroTrusted = trusted;
+            return true;
         }
+    }
+
+    /// <summary>True while a mouse or key message of our own playback is being handled (a macro that clicks the program's own buttons).</summary>
+    public bool HandlingOwnPlayback() => _signature.MatchesMouse(KeyState.CurrentMessageExtraInfo());
+
+    /// <summary>The bar's record button: the click that stops a recording is not part of it.</summary>
+    public void ToggleRecordFromWindow(PixelPoint cursor)
+    {
+        if (Mode == SessionMode.Recording)
+        {
+            ExcludeWindowClick(cursor);
+        }
+
+        ToggleRecord();
     }
 
     public bool TryApplyEdit(Macro original, Macro edited)

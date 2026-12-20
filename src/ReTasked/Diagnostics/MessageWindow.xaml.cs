@@ -11,8 +11,9 @@ public partial class MessageWindow : Window
     private MessageBoxResult _result = MessageBoxResult.None;
     private readonly MessageBoxResult _closeResult;
 
-    private MessageWindow(string text, string title, MessageBoxButton buttons, MessageBoxImage image, MessageBoxResult defaultResult)
+    private MessageWindow(string text, string title, MessageBoxButton buttons, MessageBoxImage image, MessageBoxResult defaultResult, ResourceDictionary? themeResources)
     {
+        if (themeResources is not null) { Resources.MergedDictionaries.Add(themeResources); }
         InitializeComponent();
         Title = title;
         BodyText.Text = text;
@@ -38,6 +39,7 @@ public partial class MessageWindow : Window
         };
 
         Button? focus = null;
+        var chosen = Array.Exists(set, s => s.Item1 == defaultResult) ? defaultResult : set[0].Item1;
         foreach (var (result, key) in set)
         {
             var affirmative = result is MessageBoxResult.OK or MessageBoxResult.Yes;
@@ -54,7 +56,7 @@ public partial class MessageWindow : Window
                 Close();
             };
             Buttons.Children.Add(button);
-            if (result == defaultResult || (focus is null && result == set[0].Item1))
+            if (result == chosen)
             {
                 focus = button;
                 button.IsDefault = true;
@@ -64,9 +66,9 @@ public partial class MessageWindow : Window
         ContentRendered += (_, _) => focus?.Focus();
     }
 
-    public static MessageBoxResult Show(Window? owner, string text, string title, MessageBoxButton buttons, MessageBoxImage image = MessageBoxImage.None, MessageBoxResult defaultResult = MessageBoxResult.None)
+    public static MessageBoxResult Show(Window? owner, string text, string title, MessageBoxButton buttons, MessageBoxImage image = MessageBoxImage.None, MessageBoxResult defaultResult = MessageBoxResult.None, ResourceDictionary? themeResources = null)
     {
-        var window = new MessageWindow(text, title, buttons, image, defaultResult);
+        var window = new MessageWindow(text, title, buttons, image, defaultResult, themeResources);
         if (owner is { IsVisible: true })
         {
             window.Owner = owner;

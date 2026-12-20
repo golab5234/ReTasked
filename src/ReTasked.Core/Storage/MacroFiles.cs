@@ -53,6 +53,18 @@ public static class AtomicFile
         return s.Length == 0 ? "Recording" : s;
     }
 
+    /// <summary>A macro name whose file does not exist yet in <paramref name="folder"/>: name, name (2), name (3)...</summary>
+    public static string UniqueName(string folder, string name)
+    {
+        var candidate = name;
+        for (var i = 2; File.Exists(Path.Combine(folder, candidate + Format.MacroFormat.FileExtension)); i++)
+        {
+            candidate = name + " (" + i.ToString(CultureInfo.InvariantCulture) + ")";
+        }
+
+        return candidate;
+    }
+
     internal const string StampFormat = "yyyyMMdd-HHmmss-fff";
 
     public static string Stamp(DateTime local) => local.ToString(StampFormat, CultureInfo.InvariantCulture);
@@ -119,7 +131,8 @@ public sealed class RecordingHistory(string folder, int keep = 20)
     {
         var path = Path.Combine(Folder, "rec-" + AtomicFile.Stamp(local) + ".retask");
         AtomicFile.WriteMacro(path, macro);
-        foreach (var old in List().Skip(Keep))
+        // The entry just written is never the one removed (with the clock set back its name sorts as the oldest).
+        foreach (var old in List().Where(p => !string.Equals(p, path, StringComparison.OrdinalIgnoreCase)).Skip(Keep - 1))
         {
             File.Delete(old);
         }

@@ -1,3 +1,5 @@
+using System.Diagnostics;
+using ReTasked.Core.Model;
 using ReTasked.Core.Recording;
 using ReTasked.Input;
 using ReTasked.Platform.Input;
@@ -30,5 +32,37 @@ public sealed class SessionTests
         Thread.Sleep(400);
         session.OnHook(HookRecord.Key(5, vk, 0x44, down: true));
         Assert.Equal(2, asked);
+    }
+
+    private static MacroSession Recording(HookThread hooks)
+    {
+        var session = new MacroSession(hooks) { RecordMouseMode = MouseRecordMode.Desktop };
+        session.ToggleRecord();
+        Assert.Equal(SessionMode.Recording, session.Mode);
+        return session;
+    }
+
+    [Fact]
+    public void M2_026_Opening_or_importing_a_macro_never_replaces_it_while_recording()
+    {
+        using var hooks = new HookThread();
+        using var session = Recording(hooks);
+        var before = session.LastMacro;
+        Assert.False(session.SetMacro(new Macro { Name = "opened", Actions = { new WheelAction(0, 120, false) } }, trusted: false));
+        Assert.Same(before, session.LastMacro);
+        session.Stop("test");
+        Assert.True(session.SetMacro(new Macro { Name = "opened" }, trusted: false));
+    }
+
+    [Fact]
+    public void M2_026_The_click_that_stops_a_recording_on_the_bar_is_not_recorded()
+    {
+        using var hooks = new HookThread();
+        using var session = Recording(hooks);
+        session.OnHook(HookRecord.Mouse(Stopwatch.GetTimestamp(), HookRecord.WmLButtonDown, 40, 60));
+        session.OnHook(HookRecord.Mouse(Stopwatch.GetTimestamp(), HookRecord.WmLButtonUp, 40, 60));
+        session.ToggleRecordFromWindow(new PixelPoint(40, 60));
+        Assert.Equal(SessionMode.Idle, session.Mode);
+        Assert.Empty(session.LastMacro!.Actions);
     }
 }

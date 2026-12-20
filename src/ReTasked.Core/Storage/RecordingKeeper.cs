@@ -49,32 +49,85 @@ public sealed class RecordingKeeper(ISaveDialogs dialogs, MacroSaver saver, Reco
     /// <summary>History write problem (the recording is still in memory and in the draft).</summary>
     public string? HistoryError { get; private set; }
 
-    /// <summary>Recording ended: the macro goes to the history first, then the working draft is removed.</summary>
-    public void RecordingFinished(Macro macro)
+    /// <summary>Recording ended: the macro goes to the history first, then the working draft is removed.
+    /// False = the history could not be written (the recording is still in memory and in the draft): tell the user.</summary>
+    public bool RecordingFinished(Macro macro)
     {
         ArgumentNullException.ThrowIfNull(macro);
         Current = macro;
         Unsaved = true;
         SavedPath = null;
+        _savedStamp = null;
         try
         {
             HistoryPath = history.Add(macro, now());
             HistoryError = null;
             draft.Clear();
+            return true;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
+            HistoryPath = null;
             HistoryError = e.GetType().Name; // the draft stays as the copy on disk
+            return false;
         }
     }
 
-    /// <summary>A macro opened from a file: nothing unsaved.</summary>
+    /// <summary>An edit of the current macro: unsaved, and it replaces the history entry of the macro it came from (an edit does not
+    /// push older recordings out of the history). An opened file or a macro without an entry gets a new one. False = history write failed.</summary>
+    public bool Edited(Macro macro)
+    {
+        ArgumentNullException.ThrowIfNull(macro);
+        if (HistoryPath is null)
+        {
+            return RecordingFinished(macro);
+        }
+
+        Current = macro;
+        Unsaved = true;
+        SavedPath = null;
+        _savedStamp = null;
+        try
+        {
+            AtomicFile.WriteMacro(HistoryPath, macro);
+            HistoryError = null;
+            return true;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            HistoryError = e.GetType().Name;
+            return false;
+        }
+    }
+
+    /// <summary>A macro opened from a file: nothing unsaved, and no history entry of its own.</summary>
     public void Opened(Macro macro, string path)
     {
         Current = macro;
         Unsaved = false;
         SavedPath = path;
+        _savedStamp = Stamp(path);
+        HistoryPath = null;
     }
+
+    private (DateTime, long)? _savedStamp;
+
+    private static (DateTime, long)? Stamp(string path)
+    {
+        try
+        {
+            var info = new FileInfo(path);
+            return info.Exists ? (info.LastWriteTimeUtc, info.Length) : null;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>The file at <paramref name="path"/> is the one this macro was last saved to or opened from, unchanged since.</summary>
+    private bool IsOwnFile(string path) =>
+        string.Equals(path, SavedPath, StringComparison.OrdinalIgnoreCase) && _savedStamp is { } s && Stamp(path) == s;
 
     /// <summary>Before a new recording or exit replaces the current one. False = the user cancelled: keep everything as it is.</summary>
     public bool ConfirmReplace()
@@ -108,7 +161,7 @@ public sealed class RecordingKeeper(ISaveDialogs dialogs, MacroSaver saver, Reco
                 return false;
             }
 
-            if (File.Exists(path) && !string.Equals(path, SavedPath, StringComparison.OrdinalIgnoreCase) && !dialogs.ConfirmOverwrite(path))
+            if (File.Exists(path) && !IsOwnFile(path) && !dialogs.ConfirmOverwrite(path))
             {
                 continue;
             }
@@ -118,6 +171,7 @@ public sealed class RecordingKeeper(ISaveDialogs dialogs, MacroSaver saver, Reco
             {
                 Unsaved = false;
                 SavedPath = path;
+                _savedStamp = Stamp(path);
                 return true;
             }
 

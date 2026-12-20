@@ -676,7 +676,14 @@ public partial class MainWindow : Window
 
     private void OnSave(object sender, RoutedEventArgs e) => RunCommand(HotkeyCommand.Save);
 
-    private void OnRecord(object sender, RoutedEventArgs e) => _session?.ToggleRecord();
+    private void OnRecord(object sender, RoutedEventArgs e)
+    {
+        // A macro that clicks this button never starts or stops a recording.
+        if (_session is { } s && !s.HandlingOwnPlayback())
+        {
+            s.ToggleRecordFromWindow(BarNative.Cursor());
+        }
+    }
 
     private void OnPlayStop(object sender, RoutedEventArgs e)
     {
@@ -689,9 +696,9 @@ public partial class MainWindow : Window
         {
             s.Stop("Stop button");
         }
-        else
+        else if (!s.HandlingOwnPlayback())
         {
-            s.Play();
+            s.Play(); // a macro that clicks Play as its last action does not restart itself
         }
     }
 

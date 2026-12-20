@@ -330,6 +330,12 @@ public partial class App : Application
             return;
         }
 
+        if (_session.Mode != SessionMode.Idle)
+        {
+            window.ShowMessage("State.Busy");
+            return;
+        }
+
         if (!_keeper.ConfirmReplace())
         {
             return;
@@ -366,6 +372,12 @@ public partial class App : Application
         }
 
         var name = Path.GetFileName(path);
+        if (_session.Mode != SessionMode.Idle)
+        {
+            window.ShowMessage("State.Busy");
+            return;
+        }
+
         byte[] data;
         try
         {
@@ -385,15 +397,15 @@ public partial class App : Application
 
         var primary = Platform.Monitors.Win32MonitorSource.Current().Primary;
         var dialog = new RecImportWindow(name, data, primary.Bounds.Width, primary.Bounds.Height, primary.Dpi * 100 / 96);
-        if (dialog.ShowDialog() != true || dialog.Result is not { } result || !_keeper.ConfirmReplace())
+        if (dialog.ShowDialog() != true || dialog.Result is not { } result || _session.Mode != SessionMode.Idle || !_keeper.ConfirmReplace())
         {
             return;
         }
 
         result.Macro.Name = Path.GetFileNameWithoutExtension(path);
-        _keeper.RecordingFinished(result.Macro); // not a .retask yet: unsaved, kept in the history
+        var kept = _keeper.RecordingFinished(result.Macro); // not a .retask yet: unsaved, kept in the history
         _session.SetMacro(result.Macro, trusted: false);
-        window.ShowMessage("State.Imported", name);
+        window.ShowMessage(kept ? "State.Imported" : "State.HistoryFailed", name);
     }
 
     private void ShowEditor()
@@ -418,7 +430,11 @@ public partial class App : Application
                 return false;
             }
 
-            _keeper.RecordingFinished(edited);
+            if (!_keeper.Edited(edited))
+            {
+                Shell?.ShowMessage("State.HistoryFailed");
+            }
+
             return true;
         });
         var editor = _editor;
@@ -588,7 +604,10 @@ public partial class App : Application
     {
         while (_completed.TryDequeue(out var recording))
         {
-            _keeper?.RecordingFinished(recording);
+            if (_keeper?.RecordingFinished(recording) == false)
+            {
+                Shell?.ShowMessage("State.HistoryFailed");
+            }
         }
     }
 
