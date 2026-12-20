@@ -34,7 +34,7 @@ public sealed unsafe class SendInputSink(InputSignature signature) : IInputSink
             var scan = (uint)(k.ScanCode | (k.Extended ? 0xE000 : 0));
             var vk = User32.MapVirtualKeyExW(scan, scanToVkEx, layout);
             // Some recorders store the generic Shift, Control or Alt key instead of left/right.
-            if (vk == 0 || (vk != k.Vk && !(vk is >= 0xA0 and <= 0xA5 && k.Vk == 0x10 + (vk - 0xA0) / 2)))
+            if (vk == 0 || (vk != k.Vk && !(vk is >= 0xA0 and <= 0xA5 && k.Vk == 0x10 + (vk - 0xA0) / 2) && !(!k.Extended && NumpadOf(vk) == k.Vk)))
             {
                 return false;
             }
@@ -42,6 +42,24 @@ public sealed unsafe class SendInputSink(InputSignature signature) : IInputSink
 
         return true;
     }
+
+    /// <summary>With NumLock on, a numpad key is reported as VK_NUMPAD0-9 or VK_DECIMAL while its scan code maps to the navigation key
+    /// (Insert, End, Down...); Windows turns the scan code back into the digit by the NumLock state. 0 = not a numpad navigation key.</summary>
+    private static uint NumpadOf(uint navigationVk) => navigationVk switch
+    {
+        0x2D => 0x60, // Insert -> 0
+        0x23 => 0x61, // End -> 1
+        0x28 => 0x62, // Down -> 2
+        0x22 => 0x63, // Page Down -> 3
+        0x25 => 0x64, // Left -> 4
+        0x0C => 0x65, // Clear -> 5
+        0x27 => 0x66, // Right -> 6
+        0x24 => 0x67, // Home -> 7
+        0x26 => 0x68, // Up -> 8
+        0x21 => 0x69, // Page Up -> 9
+        0x2E => 0x6E, // Delete -> decimal separator
+        _ => 0,
+    };
 
     public InputSignature Signature { get; } = signature;
 

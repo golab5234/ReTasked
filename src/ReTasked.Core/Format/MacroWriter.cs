@@ -18,8 +18,14 @@ public static class MacroWriter
     {
         ArgumentNullException.ThrowIfNull(macro);
         ArgumentNullException.ThrowIfNull(output);
+        var json = BuildMacroJson(macro);
+        if (json.Length > MacroLimits.Default.MaxMacroJsonBytes)
+        {
+            throw new IOException("The macro is too long to be saved as one file."); // never write what the reader refuses
+        }
+
         using var zip = new ZipArchive(output, ZipArchiveMode.Create, leaveOpen: true);
-        WriteEntry(zip, MacroFormat.MacroEntry, BuildMacroJson(macro), CompressionLevel.Optimal);
+        WriteEntry(zip, MacroFormat.MacroEntry, json, CompressionLevel.Optimal);
         foreach (var (name, data) in macro.Streams)
         {
             WriteEntry(zip, name, data, CompressionLevel.Optimal);

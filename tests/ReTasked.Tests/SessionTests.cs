@@ -65,4 +65,17 @@ public sealed class SessionTests
         Assert.Equal(SessionMode.Idle, session.Mode);
         Assert.Empty(session.LastMacro!.Actions);
     }
+
+    [Fact]
+    public void M2_029_Numpad_digits_recorded_with_NumLock_on_pass_the_layout_check()
+    {
+        // With NumLock on the hook reports VK_NUMPAD0..9 and VK_DECIMAL; their scan codes map back to the navigation keys.
+        int[] scans = [0x52, 0x4F, 0x50, 0x51, 0x4B, 0x4C, 0x4D, 0x47, 0x48, 0x49];
+        var actions = scans.SelectMany((scan, digit) => new MacroAction[] { new KeyAction(digit * 100, 0x60 + digit, scan, false, true), new KeyAction((digit * 100) + 50, 0x60 + digit, scan, false, false) }).ToList();
+        actions.Add(new KeyAction(2000, 0x6E, 0x53, false, true));
+        actions.Add(new KeyAction(2050, 0x6E, 0x53, false, false));
+        Assert.True(SendInputSink.KeysMatchLayout(actions, 0));
+        // An extended navigation key with a numpad virtual key is not a numpad key.
+        Assert.False(SendInputSink.KeysMatchLayout([new KeyAction(0, 0x61, 0x4F, true, true)], 0));
+    }
 }

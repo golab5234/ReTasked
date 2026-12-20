@@ -70,49 +70,113 @@ public static class AtomicFile
     public static string Stamp(DateTime local) => local.ToString(StampFormat, CultureInfo.InvariantCulture);
 }
 
-/// <summary>The working save of the recording in progress (LocalAppData), written every <see cref="IntervalMs"/>.
-/// Contains only what the privacy gate already committed.</summary>
-public sealed class DraftStore(string folder)
+/// <summary>The working save of the recording in progress (LocalAppData), written every <see cref="IntervalMs"/> on a worker thread
+/// (a long recording takes seconds to compress; the window must not stall). Contains only what the privacy gate already committed.</summary>
+public sealed class DraftStore(string folder, Action<string, Macro>? write = null)
 {
     public const long IntervalMs = 5000;
+    private readonly Action<string, Macro> _write = write ?? AtomicFile.WriteMacro;
+    private readonly Lock _lock = new();
     private long _lastMs = long.MinValue;
+    private Task _pending = Task.CompletedTask;
+    private Exception? _failure;
+    private int _writes;
 
     public string FilePath { get; } = Path.Combine(folder, "draft.retask");
 
-    public int Writes { get; private set; }
+    public int Writes => Volatile.Read(ref _writes);
 
-    /// <summary>Called often during recording; writes when <see cref="IntervalMs"/> passed since the last write. Returns true when written.</summary>
+    /// <summary>Why the last <see cref="TryRecover"/> found a draft it could not read (the file is kept as draft-damaged-*.retask); null otherwise.</summary>
+    public string? LastRecoveryError { get; private set; }
+
+    /// <summary>Called often during recording; starts a write when <see cref="IntervalMs"/> passed since the last one and none is running.
+    /// Returns true when a write was started. A failure of the previous write is thrown here (IOException or UnauthorizedAccessException).</summary>
     public bool Tick(long nowMs, Func<Macro> snapshot)
     {
         ArgumentNullException.ThrowIfNull(snapshot);
-        if (_lastMs != long.MinValue && nowMs - _lastMs < IntervalMs)
+        lock (_lock)
         {
-            return false;
-        }
+            if (_failure is { } failure)
+            {
+                _failure = null;
+                System.Runtime.ExceptionServices.ExceptionDispatchInfo.Throw(failure);
+            }
 
-        _lastMs = nowMs;
-        AtomicFile.WriteMacro(FilePath, snapshot());
-        Writes++;
-        return true;
+            if ((_lastMs != long.MinValue && nowMs - _lastMs < IntervalMs) || !_pending.IsCompleted)
+            {
+                return false;
+            }
+
+            _lastMs = nowMs;
+            var macro = snapshot();
+            _pending = Task.Run(() =>
+            {
+                try
+                {
+                    _write(FilePath, macro);
+                    Interlocked.Increment(ref _writes);
+                }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+                {
+                    lock (_lock)
+                    {
+                        _failure = e;
+                    }
+                }
+            });
+            return true;
+        }
     }
 
-    public void Reset() => _lastMs = long.MinValue;
+    /// <summary>Waits for a write that is still running.</summary>
+    public void WaitIdle()
+    {
+        Task pending;
+        lock (_lock)
+        {
+            pending = _pending;
+        }
 
-    /// <summary>A draft left by a crash or power loss, or null.</summary>
+        pending.Wait();
+    }
+
+    /// <summary>A new recording: the next tick writes at once. Never waits (it can run on the hook thread).</summary>
+    public void Reset()
+    {
+        lock (_lock)
+        {
+            _lastMs = long.MinValue;
+            _failure = null;
+        }
+    }
+
+    /// <summary>A draft left by a crash or power loss, or null. A draft that cannot be read is renamed, never overwritten by the next recording.</summary>
     public Macro? TryRecover()
     {
+        LastRecoveryError = null;
         try
         {
             return File.Exists(FilePath) ? AtomicFile.ReadMacro(FilePath) : null;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidDataException or MacroFormatException)
         {
+            LastRecoveryError = e.Message;
+            try
+            {
+                File.Move(FilePath, Path.Combine(folder, "draft-damaged-" + AtomicFile.Stamp(DateTime.Now) + ".retask"));
+            }
+            catch (Exception e2) when (e2 is IOException or UnauthorizedAccessException)
+            {
+                // the draft stays where it is
+            }
+
             return null;
         }
     }
 
     public void Clear()
     {
+        WaitIdle(); // a write still running would bring the draft back after the recording was kept
         if (File.Exists(FilePath))
         {
             File.Delete(FilePath);

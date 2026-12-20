@@ -63,6 +63,7 @@ public sealed class CanaryTests : IDisposable
         gate.Classified(10, FocusClass.Normal, 1);
         var t = Type(gate, "OK", 100);
         draft.Tick(t, Snapshot);
+        draft.WaitIdle();
         t += 500;
         int gen;
         if (race)
@@ -80,6 +81,7 @@ public sealed class CanaryTests : IDisposable
         }
 
         draft.Tick(t + DraftStore.IntervalMs, Snapshot);
+        draft.WaitIdle();
         gen = gate.FocusChanged(t + 6000);
         gate.Classified(t + 6010, FocusClass.Normal, gen);
         t = Type(gate, "X", t + 6100);
@@ -90,6 +92,7 @@ public sealed class CanaryTests : IDisposable
         var macroPath = _tmp.Sub("out.retask");
         AtomicFile.WriteMacro(macroPath, macro);
         draft.Tick(t + (3 * DraftStore.IntervalMs), Snapshot);
+        draft.WaitIdle();
         var historyPath = new RecordingHistory(_tmp.Sub("history")).Add(macro, DateTime.Now);
         var report = new DiagnosticReport();
         report.Add("Recording", "Last state", "keyboard paused: " + gate.CurrentPause);

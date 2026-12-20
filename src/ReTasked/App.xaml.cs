@@ -176,6 +176,10 @@ public partial class App : Application
             session.SetMacro(recovered, trusted: false);
             window.ShowMessage("State.Recovered");
         }
+        else if (draft.LastRecoveryError is not null)
+        {
+            window.ShowMessage("State.DraftDamaged");
+        }
 
         if (timing is { } t)
         {
