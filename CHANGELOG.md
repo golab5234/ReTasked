@@ -4,6 +4,29 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+## [0.3.1]
+
+Bug fixes only. Close ReTasked before upgrading.
+
+### Fixed
+- Keys typed before a recording starts (for example in the first-recording dialog) are no longer recorded. In Game mode, action times never go backwards.
+- Holding the record or play key no longer toggles it again and again. Keys released while playback was paused (lock screen, UAC, sleep) are released safely when it resumes, without pressing modifiers again.
+- The overwrite question defaults to No, and the suggested file name never matches an existing macro. Save As always asks before replacing a file that changed since you saved it. A name with a dot, such as "Farm v1.2", still gets the .retask extension.
+- The recording history never deletes the newest entry when the clock is set back, edits reuse their entry, and a history write error is shown.
+- Clicks on the toolbar that start or stop playback or recording are not recorded or replayed. Opening or importing a file during recording or playback is refused.
+- Long recordings (well over 64 MB of data) open again. A damaged autosave draft is kept beside the new one instead of being lost, and the autosave no longer stalls the toolbar.
+- Numpad digits recorded with NumLock on pass the keyboard layout check.
+- Playback, the screen-corner stop and recording follow monitor changes: an unplugged monitor, a new resolution or position. Clicks keep their place when Windows renumbers the monitors.
+- A macro that clicks in a screen corner no longer stops itself; moving the mouse into a corner yourself still stops playback.
+- TinyTask import: negative coordinates, points off the primary monitor, exact size at 175 percent scaling and clock steps back are handled.
+- The auto-hidden toolbar never slides over a taskbar or onto a neighbouring screen. The toolbar returns to its place after the Advanced panel closes, and the open panel stays on screen.
+- Coordinates typed in the editor use the monitors connected now.
+- A duplicate key or a briefly locked settings file no longer resets your settings, and a start error no longer leaves a hidden copy running.
+- The emergency stop key seen by the input helper now shows "Stopped", not "Windows blocked the input".
+- A slow focus check from a previous recording can no longer let keys typed in a password field into a new recording.
+- A typed loop count counts at once, without leaving the field. Opening a file by a relative path while ReTasked runs opens the right file.
+- Update checks resume when the saved check date lies in the future.
+
 ## [0.3.0]
 
 ### Added
