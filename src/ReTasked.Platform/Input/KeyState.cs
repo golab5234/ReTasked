@@ -9,4 +9,7 @@ public static class KeyState
     public static bool IsDown(int vk) => (User32.GetAsyncKeyState(vk) & 0x8000) != 0;
 
     public static nint ForegroundWindow() => User32.GetForegroundWindow();
+
+    /// <summary>dwExtraInfo of the input message being handled now (only meaningful inside a mouse or key message handler).</summary>
+    public static ulong CurrentMessageExtraInfo() => (ulong)User32.GetMessageExtraInfo();
 }

@@ -50,12 +50,15 @@ public sealed class MacroSession : IDisposable
     private readonly long[] _lastCommand = new long[3];
     private readonly FocusWatcher _focus = new();
     private readonly DraftStore? _draft;
+    private readonly PlaybackCursor _cursorOwner = new();
+    private volatile MonitorLayout? _playLayout;
     private HookGuard? _hookGuard;
     private Recorder? _recorder;
     private PrivacyGate? _privacy;
+    private int _nextFocusGeneration = 1;
     private HelperConnection? _helper;
     private bool _draftFailed;
-    private bool _pauseHeld;
+    private readonly bool[] _keyHeld = new bool[256];
     private int _asking;
     private Thread? _player;
     private HotkeySettings _settings = HotkeySettings.Default;
@@ -146,14 +149,35 @@ public sealed class MacroSession : IDisposable
 
     private IInputSink ActiveSink => _helper is { IsAlive: true } h ? h : _sink;
 
-    /// <summary>The macro to play next (a finished recording is trusted; an opened file is not until the preview is accepted).</summary>
-    public void SetMacro(Macro macro, bool trusted)
+    /// <summary>The macro to play next (a finished recording is trusted; an opened file is not until the preview is accepted).
+    /// False while recording or playing: the macro is never replaced under a running session.</summary>
+    public bool SetMacro(Macro macro, bool trusted)
     {
         lock (_gate)
         {
+            if (Mode != SessionMode.Idle)
+            {
+                return false;
+            }
+
             LastMacro = macro;
             LastMacroTrusted = trusted;
+            return true;
         }
+    }
+
+    /// <summary>True while a mouse or key message of our own playback is being handled (a macro that clicks the program's own buttons).</summary>
+    public bool HandlingOwnPlayback() => _signature.MatchesMouse(KeyState.CurrentMessageExtraInfo());
+
+    /// <summary>The bar's record button: the click that stops a recording is not part of it.</summary>
+    public void ToggleRecordFromWindow(PixelPoint cursor)
+    {
+        if (Mode == SessionMode.Recording)
+        {
+            ExcludeWindowClick(cursor);
+        }
+
+        ToggleRecord();
     }
 
     public bool TryApplyEdit(Macro original, Macro edited)
@@ -227,6 +251,9 @@ public sealed class MacroSession : IDisposable
         }
 
         _poller.Session = _session;
+        _poller.CursorOwnedByPlayback = _cursorOwner.Owns;
+        _poller.RefreshLayout = RefreshLayout;
+        _filter.UserMovedMouse += _cursorOwner.HumanMoved;
         _poller.StopVk = _settings.EmergencyStop?.Vk ?? 0;
         ApplyCorner();
         _poller.WatchUi = true; // a UI thread that stops answering for 5 s stops the playback (the UI heartbeat is sent every second)
@@ -250,6 +277,37 @@ public sealed class MacroSession : IDisposable
         _focus.Start(TimeSpan.FromSeconds(2)); // unavailable = keys are not recorded (fail-closed) and the UI says so
         return rawOk && hotkeysOk;
     }
+
+    /// <summary>Reads the monitors again (display change message, or every half second during playback from the safety poller):
+    /// playback maps to them, the corner rule and the recording use them.</summary>
+    public void RefreshLayout()
+    {
+        MonitorLayout now;
+        try
+        {
+            now = Win32MonitorSource.Current();
+        }
+        catch (ArgumentException)
+        {
+            return; // no monitor for a moment while the display changes: keep the last layout
+        }
+
+        if (_playLayout is { } play && !SameMonitors(play, now))
+        {
+            _playLayout = now;
+            _poller.Monitors = now.Monitors.Select(m => m.Bounds).ToList();
+        }
+
+        lock (_gate)
+        {
+            if (_recorder is { } r && !SameMonitors(r.Layout, now))
+            {
+                r.Layout = now;
+            }
+        }
+    }
+
+    private static bool SameMonitors(MonitorLayout a, MonitorLayout b) => a.Monitors.SequenceEqual(b.Monitors);
 
     /// <summary>UI thread heartbeat for the watchdog.</summary>
     public void Heartbeat()
@@ -339,7 +397,7 @@ public sealed class MacroSession : IDisposable
                 _recorder = recorder;
                 _draftFailed = false;
                 _draft?.Reset();
-                _privacy = new PrivacyGate(Stopwatch.Frequency, start)
+                _privacy = new PrivacyGate(Stopwatch.Frequency, start, _nextFocusGeneration)
                 {
                     ClicksOnly = ClicksOnly,
                     RequestFocusCheck = _focus.Request,
@@ -348,7 +406,7 @@ public sealed class MacroSession : IDisposable
                     PauseChanged = p => Changed?.Invoke(SessionMode.Recording, PauseKey(p, recorder.Mode), null),
                 };
                 SetMode(SessionMode.Recording, PauseKey(_privacy.ClicksOnly ? KeyboardPause.ClicksOnly : KeyboardPause.None, recorder.Mode));
-                _focus.Request(1); // the gate starts pending at generation 1
+                _focus.Request(_privacy.Generation); // the gate starts pending
             }
         }
     }
@@ -401,6 +459,8 @@ public sealed class MacroSession : IDisposable
 
             _session.TargetWindow = KeyState.ForegroundWindow();
             var layout = Win32MonitorSource.Current();
+            _playLayout = layout;
+            _cursorOwner.Reset();
             _poller.Monitors = layout.Monitors.Select(m => m.Bounds).ToList();
             SetMode(SessionMode.Playing, "State.Playing");
             var options = new PlaybackOptions { OwnHotkeyVks = OwnVks, Loops = loops ?? Loops, SpeedPermille = SpeedPermille, JitterUs = JitterUs };
@@ -452,6 +512,8 @@ public sealed class MacroSession : IDisposable
         var recorder = _recorder!;
         var now = Stopwatch.GetTimestamp();
         _privacy?.Finish(now);
+        // A slow focus answer for this recording must never count for the next one.
+        _nextFocusGeneration = (_privacy?.Generation ?? _nextFocusGeneration) + 1;
         recorder.Finish(now);
         var macro = new Macro { Name = "Recording" };
         macro.Actions.AddRange(recorder.Snapshot());
@@ -489,18 +551,21 @@ public sealed class MacroSession : IDisposable
                 engine.StopKeyProbe = () => KeyState.IsDown(stopKey.Vk);
             }
 
-            var vd = layout.VirtualDesktop;
             var translator = new ActionTranslator(
                 t =>
                 {
-                    var p = CoordinateMapper.Map(t, layout);
-                    return AbsoluteMapper.ToSendInput(p.X, p.Y, vd);
+                    // The layout is read again when monitors change during playback (RefreshLayout).
+                    var current = _playLayout ?? layout;
+                    var p = CoordinateMapper.Map(t, current);
+                    _cursorOwner.Placed(p);
+                    return AbsoluteMapper.ToSendInput(p.X, p.Y, current.VirtualDesktop);
                 },
                 ActionTranslator.IsGameMode(macro.Actions));
             result = engine.Run(macro.Actions, translator, options);
         }
 
         _poller.Disarm();
+        _cursorOwner.Reset();
         PowerThrottling.Restore();
         lock (_gate)
         {
@@ -532,24 +597,22 @@ public sealed class MacroSession : IDisposable
     }
 
     /// <summary>Consumer thread of the hook ring.</summary>
-    private void OnHook(HookRecord r)
+    internal void OnHook(HookRecord r)
     {
         HookTap?.Invoke(r);
-        if (r.Kind == HookKind.Key && r.Vk == PauseKeyboardVk && !r.IsKeyDown)
+        var repeat = false;
+        if (r.Kind == HookKind.Key && !r.IsInjected)
         {
-            _pauseHeld = false;
+            // A held key repeats its key down: only the first press is a command (the stop key may repeat).
+            var vk = r.Vk & 0xFF;
+            repeat = r.IsKeyDown && _keyHeld[vk];
+            _keyHeld[vk] = r.IsKeyDown;
         }
 
-        if (r.Kind == HookKind.Key && r.IsKeyDown && !r.IsInjected)
+        if (r.Kind == HookKind.Key && r.IsKeyDown && !r.IsInjected && (!repeat || r.Vk == _settings.EmergencyStop?.Vk))
         {
             if (r.Vk == PauseKeyboardVk)
             {
-                if (_pauseHeld)
-                {
-                    return; // autorepeat
-                }
-
-                _pauseHeld = true;
                 lock (_gate)
                 {
                     _privacy?.ToggleUserPause(Stopwatch.GetTimestamp());
@@ -585,6 +648,11 @@ public sealed class MacroSession : IDisposable
         if (r.ExtraInfo == _signature.Nonce)
         {
             return; // our own playback
+        }
+
+        if (r.X != 0 || r.Y != 0 || r.Absolute)
+        {
+            _cursorOwner.HumanMoved();
         }
 
         lock (_gate)

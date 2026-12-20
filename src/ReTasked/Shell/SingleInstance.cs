@@ -50,7 +50,8 @@ public sealed class SingleInstance : IDisposable
         {
             using var pipe = new NamedPipeClientStream(".", _pipeName, PipeDirection.Out, PipeOptions.CurrentUserOnly);
             pipe.Connect((int)timeout.TotalMilliseconds);
-            var bytes = Encoding.UTF8.GetBytes(string.Join('\n', args));
+            // The running copy has its own working folder: hand over full paths.
+            var bytes = Encoding.UTF8.GetBytes(string.Join('\n', args.Select(FullPath)));
             if (bytes.Length > MaxMessage)
             {
                 return false;
@@ -63,6 +64,23 @@ public sealed class SingleInstance : IDisposable
         catch (Exception e) when (e is TimeoutException or IOException or UnauthorizedAccessException)
         {
             return false;
+        }
+    }
+
+    private static string FullPath(string arg)
+    {
+        if (arg.StartsWith("--", StringComparison.Ordinal))
+        {
+            return arg;
+        }
+
+        try
+        {
+            return Path.GetFullPath(arg);
+        }
+        catch (Exception e) when (e is ArgumentException or NotSupportedException or PathTooLongException)
+        {
+            return arg;
         }
     }
 

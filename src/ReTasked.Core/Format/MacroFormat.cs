@@ -24,7 +24,7 @@ public sealed record MacroLimits
 
     public int MaxEntries { get; init; } = 10_000;
 
-    public long MaxMacroJsonBytes { get; init; } = 64L * 1024 * 1024;
+    public long MaxMacroJsonBytes { get; init; } = 1L * 1024 * 1024 * 1024;
 
     public long MaxStreamBytes { get; init; } = 2L * 1024 * 1024 * 1024;
 

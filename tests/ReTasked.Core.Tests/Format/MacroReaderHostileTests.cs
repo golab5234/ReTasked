@@ -81,14 +81,14 @@ public class MacroReaderHostileTests
     public void M1_014_Default_entry_limit_is_10000()
     {
         Assert.Equal(10_000, MacroLimits.Default.MaxEntries);
-        Assert.Equal(64L << 20, MacroLimits.Default.MaxMacroJsonBytes);
+        Assert.Equal(1L << 30, MacroLimits.Default.MaxMacroJsonBytes);
         Assert.Equal(2L << 30, MacroLimits.Default.MaxStreamBytes);
         Assert.Equal(16L << 20, MacroLimits.Default.MaxImageBytes);
         Assert.Equal(4L << 30, MacroLimits.Default.MaxTotalBytes);
     }
 
     [Theory]
-    [InlineData("macro.json", 64u * 1024 * 1024 + 1)]
+    [InlineData("macro.json", 1024u * 1024 * 1024 + 1)]
     [InlineData("streams/ev-0001.bin", 2u * 1024 * 1024 * 1024 + 1)]
     [InlineData("images/PNG", 16u * 1024 * 1024 + 1)]
     public void M1_014_Limits_checked_before_open(string entry, uint declared)

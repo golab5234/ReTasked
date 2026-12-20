@@ -42,6 +42,14 @@ public sealed class SafetyPoller : IDisposable
 
     public int Ticks { get; private set; }
 
+    /// <summary>True when the cursor stands where playback put it and nobody moved the mouse since: the corner rule is for a person.</summary>
+    public Func<int, int, bool>? CursorOwnedByPlayback { get; set; }
+
+    /// <summary>Called about every half second during playback to read the monitor layout again (unplugged monitor, new resolution).</summary>
+    public Action? RefreshLayout { get; set; }
+
+    private int _armedTicks;
+
     /// <summary>QPC of the last UI heartbeat (internal for tests).</summary>
     internal long LastUiHeartbeat { get => Interlocked.Read(ref _uiHeartbeat); set => Interlocked.Exchange(ref _uiHeartbeat, value); }
 
@@ -78,11 +86,16 @@ public sealed class SafetyPoller : IDisposable
         }
 
         Session?.Refresh();
+        if (++_armedTicks % 50 == 0)
+        {
+            RefreshLayout?.Invoke();
+        }
+
         if (StopVk != 0 && _keyDown(StopVk))
         {
             stop.Request(StopMode.Immediately, "Emergency stop key");
         }
-        else if (CornerEnabled && _cursor() is { } c && CornerRule.InCorner(c.X, c.Y, Monitors))
+        else if (CornerEnabled && _cursor() is { } c && CornerRule.InCorner(c.X, c.Y, Monitors) && CursorOwnedByPlayback?.Invoke(c.X, c.Y) != true)
         {
             stop.Request(StopMode.Immediately, "Mouse in a screen corner");
         }

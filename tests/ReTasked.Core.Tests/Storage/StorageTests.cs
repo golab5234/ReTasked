@@ -105,6 +105,8 @@ public sealed class StorageTests : IDisposable
             {
                 written.Add(t);
             }
+
+            draft.WaitIdle(); // the write runs on a worker thread
         }
 
         Assert.Equal([0L, 5000L, 10_000L, 15_000L], written);
@@ -116,6 +118,7 @@ public sealed class StorageTests : IDisposable
     {
         var draft = new DraftStore(_tmp.Sub("draft"));
         draft.Tick(0, () => Sample(keys: 5));
+        draft.WaitIdle();
         var after = new DraftStore(_tmp.Sub("draft")); // next start
         Assert.Equal(10, after.TryRecover()!.Actions.Count);
     }

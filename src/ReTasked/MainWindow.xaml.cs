@@ -34,6 +34,9 @@ public partial class MainWindow : Window
     private AppSettings _settings = new();
     private nint _hwnd;
     private PixelRect _anchor;
+
+    /// <summary>Where the owner put the bar; <see cref="_anchor"/> may sit higher while the advanced panel needs the room.</summary>
+    private PixelRect _home;
     private BarVisual _visual;
     private bool _keyboardMode;
     private bool _advancedKeyboard;
@@ -333,7 +336,8 @@ public partial class MainWindow : Window
     {
         base.OnContentRendered(e);
         PlaceInitially();
-        SizeChanged += (_, _) => KeepVisible();
+        // After the native window has its new size (SizeChanged comes first): the open advanced panel stays on screen.
+        SizeChanged += (_, _) => Dispatcher.BeginInvoke(DispatcherPriority.Background, KeepVisible);
         _poll.Start();
     }
 
@@ -380,6 +384,11 @@ public partial class MainWindow : Window
         if (msg is 0x007E or 0x02E0 or 0x001A && _hwnd != 0)
         {
             Dispatcher.BeginInvoke(DispatcherPriority.Background, PlaceInitially);
+        }
+
+        if (msg == 0x007E)
+        {
+            _session?.RefreshLayout(); // WM_DISPLAYCHANGE: recording and playback use the new monitors at once
         }
 
         return 0;
@@ -502,13 +511,19 @@ public partial class MainWindow : Window
 
         var (areas, primary) = UsableAreas();
         var size = BarNative.WindowRect(_hwnd);
-        var anchor = _anchor with { Width = size.Width, Height = size.Height };
-        SetAnchor(BarPlacement.EnsureVisible(anchor, areas, primary), save: false);
+        // From the owner's place, not from the last clamped one: closing the advanced panel brings the bar back.
+        var anchor = _home with { Width = size.Width, Height = size.Height };
+        SetAnchor(BarPlacement.EnsureVisible(anchor, areas, primary), save: false, home: false);
     }
 
-    private void SetAnchor(PixelRect rect, bool save)
+    private void SetAnchor(PixelRect rect, bool save, bool home = true)
     {
         _anchor = rect;
+        if (home)
+        {
+            _home = rect;
+        }
+
         _slide?.Stop();
         BarNative.MoveTo(_hwnd, rect.X, rect.Y);
         // Keep the previous visual until Poll has restored opacity and native hit testing.
@@ -583,7 +598,7 @@ public partial class MainWindow : Window
         var (areas, primary) = UsableAreas();
         var area = AreaOf(_anchor, areas, primary);
         // The taskbar counts as occupied: the bar never hides over it.
-        var edge = BarPlacement.HideEdge(_anchor, area, BarNative.TaskbarRect() is { } tb ? [.. areas, tb] : areas);
+        var edge = BarPlacement.HideEdge(_anchor, area, areas, Win32MonitorSource.Current().Monitors.Select(m => m.Bounds).ToList(), BarNative.TaskbarRect());
         var cursor = BarNative.Cursor();
         var inside = BarNative.WindowRect(_hwnd).Contains(cursor.X, cursor.Y);
         var hold = _keyboardMode || SettingsMenu.IsOpen || AdvancedPanel.IsVisible || IsMouseCaptured
@@ -676,7 +691,14 @@ public partial class MainWindow : Window
 
     private void OnSave(object sender, RoutedEventArgs e) => RunCommand(HotkeyCommand.Save);
 
-    private void OnRecord(object sender, RoutedEventArgs e) => _session?.ToggleRecord();
+    private void OnRecord(object sender, RoutedEventArgs e)
+    {
+        // A macro that clicks this button never starts or stops a recording.
+        if (_session is { } s && !s.HandlingOwnPlayback())
+        {
+            s.ToggleRecordFromWindow(BarNative.Cursor());
+        }
+    }
 
     private void OnPlayStop(object sender, RoutedEventArgs e)
     {
@@ -689,9 +711,9 @@ public partial class MainWindow : Window
         {
             s.Stop("Stop button");
         }
-        else
+        else if (!s.HandlingOwnPlayback())
         {
-            s.Play();
+            s.Play(); // a macro that clicks Play as its last action does not restart itself
         }
     }
 
@@ -842,7 +864,8 @@ public partial class MainWindow : Window
 
     private void OnAdvancedChanged(object sender, RoutedEventArgs e)
     {
-        if (_filling)
+        // Typed numbers count at once (TextChanged): Play or exit may come before the field loses focus.
+        if (_filling || !IsInitialized)
         {
             return;
         }

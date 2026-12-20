@@ -28,6 +28,7 @@ public enum KeyboardPause
 public sealed class PrivacyGate
 {
     private readonly long _frequency;
+    private readonly long _startQpc;
     private readonly List<Item> _buffer = [];
     private readonly HashSet<int> _keptDown = [];
     private readonly HashSet<int> _droppedDown = [];
@@ -39,14 +40,21 @@ public sealed class PrivacyGate
 
     /// <param name="frequency">Ticks per second of the timestamps (QPC).</param>
     /// <param name="startQpc">Recording start: the focus classification starts pending.</param>
-    public PrivacyGate(long frequency, long startQpc)
+    /// <param name="firstGeneration">The first focus generation. A recording after another starts past the earlier gate's last
+    /// generation, so that a slow answer meant for the earlier recording can never be taken for this one.</param>
+    public PrivacyGate(long frequency, long startQpc, int firstGeneration = 1)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(frequency);
         _frequency = frequency;
+        _startQpc = startQpc;
         HoldTicks = frequency * 150 / 1000;
         AnswerTimeoutTicks = frequency;
+        _generation = Math.Max(1, firstGeneration) - 1;
         FocusChanged(startQpc);
     }
+
+    /// <summary>The current focus generation (the one an answer must carry to count).</summary>
+    public int Generation => _generation;
 
     /// <summary>Committed hook records, in order.</summary>
     public Action<HookRecord>? HookOut { get; set; }
@@ -145,6 +153,18 @@ public sealed class PrivacyGate
 
     public void AddHook(HookRecord r, long nowQpc)
     {
+        if (r.Qpc < _startQpc)
+        {
+            // Typed before the start (for example into the pre-recording question while the hook consumer waited for it).
+            if (r.Kind == HookKind.Key)
+            {
+                Drop(r.Vk, r.IsKeyDown);
+            }
+
+            Pump(nowQpc);
+            return;
+        }
+
         if (r.Kind == HookKind.Mouse && r.Message is HookRecord.WmLButtonDown or HookRecord.WmRButtonDown or HookRecord.WmMButtonDown)
         {
             _clicked = true;
@@ -174,15 +194,15 @@ public sealed class PrivacyGate
             return;
         }
 
-        _buffer.Add(new Item(r, default, IsRaw: false));
+        Insert(new Item(r, default, IsRaw: false));
         Pump(nowQpc);
     }
 
     public void AddRaw(long qpc, int x, int y, bool absolute, bool virtualDesktop, long nowQpc)
     {
-        if (!ClicksOnly)
+        if (!ClicksOnly && qpc >= _startQpc)
         {
-            _buffer.Add(new Item(default, new Raw(qpc, x, y, absolute, virtualDesktop), IsRaw: true));
+            Insert(new Item(default, new Raw(qpc, x, y, absolute, virtualDesktop), IsRaw: true));
         }
 
         Pump(nowQpc);
@@ -212,6 +232,18 @@ public sealed class PrivacyGate
         }
 
         Commit(long.MaxValue);
+    }
+
+    /// <summary>Hook records and raw reports are stamped on different threads and may arrive out of order: keep the buffer in time order.</summary>
+    private void Insert(Item item)
+    {
+        var i = _buffer.Count;
+        while (i > 0 && Time(_buffer[i - 1]) > Time(item))
+        {
+            i--;
+        }
+
+        _buffer.Insert(i, item);
     }
 
     private static long Time(Item i) => i.IsRaw ? i.RawReport.Qpc : i.Hook.Qpc;

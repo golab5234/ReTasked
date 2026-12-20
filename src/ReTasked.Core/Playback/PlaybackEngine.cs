@@ -162,6 +162,11 @@ public sealed class PlaybackEngine(
                     var n = Filter(buffer[..translator.Translate(actions[i], buffer)], options.OwnHotkeyVks);
                     if (!held.Send(sink, buffer[..n], stop))
                     {
+                        if (stop.IsSet)
+                        {
+                            return Result(PlaybackOutcome.Stopped); // the elevated helper refused the batch because its stop key was pressed
+                        }
+
                         return Result(PlaybackOutcome.Blocked, "Windows blocked the input (a window with higher privileges?).");
                     }
 
@@ -249,6 +254,13 @@ public sealed class PlaybackEngine(
             }
         }
         while (Pauses?.PauseReason() is not null);
+
+        // Key releases made while the input desktop was away were not seen; a release Windows refused at the pause is retried now.
+        physical.ForgetHeld();
+        if (held.Count > 0)
+        {
+            held.ReleaseAll(sink, physical);
+        }
 
         scheduler.Resume(clock.Now);
         Resumed?.Invoke();

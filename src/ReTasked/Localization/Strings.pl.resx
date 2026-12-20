@@ -174,6 +174,9 @@ Wybrać teraz inny folder?</value></data>
   <data name="State.TargetGone" xml:space="preserve"><value>Okno docelowe już nie istnieje: wybierz inne</value></data>
   <data name="State.BadNumber" xml:space="preserve"><value>Wpisz liczby całkowite z dozwolonego zakresu</value></data>
   <data name="State.Imported" xml:space="preserve"><value>Zaimportowano {0}: Odtwórz najpierw pokaże podgląd</value></data>
+  <data name="State.HistoryFailed" xml:space="preserve"><value>Nagranie jest w pamięci, ale nie udało się zapisać go w historii: zapisz je</value></data>
+  <data name="State.DraftDamaged" xml:space="preserve"><value>Nie udało się odczytać nagrania z poprzedniej sesji; zostało zachowane jako draft-damaged w folderze szkiców</value></data>
+  <data name="State.Busy" xml:space="preserve"><value>Najpierw zatrzymaj nagrywanie lub odtwarzanie</value></data>
   <data name="Open.Filter" xml:space="preserve"><value>Makra (*.retask;*.rec)|*.retask;*.rec|Wszystkie pliki (*.*)|*.*</value></data>
   <data name="Open.FilterRec" xml:space="preserve"><value>Nagrania TinyTask (*.rec)|*.rec</value></data>
   <data name="Editor.Title" xml:space="preserve"><value>ReTasked - Edytor makra</value></data>

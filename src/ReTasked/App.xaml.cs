@@ -28,6 +28,7 @@ public partial class App : Application
     private MacroSession? _session;
     private DispatcherTimer? _heartbeat;
     private SingleInstance? _instance;
+    private ErrorHandling? _errors;
     private AppPaths _paths = AppPaths.Current();
     private AppSettings _settings = new();
     private RecordingKeeper? _keeper;
@@ -74,16 +75,28 @@ public partial class App : Application
                 return;
             }
 
-            new ErrorHandling(_paths.Logs).Install(this);
+            _errors = new ErrorHandling(_paths.Logs);
+            _errors.Install(this);
         }
 
-        try
+        if (_smoke is not null)
+        {
+            try
+            {
+                Start(files, timing);
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+                _smoke.Fail(ex);
+            }
+        }
+        else if (_errors is not null)
+        {
+            StartupGuard.Run(() => Start(files, timing), _errors.Show, Shutdown);
+        }
+        else
         {
             Start(files, timing);
-        }
-        catch (Exception ex) when (_smoke is not null)
-        {
-            _smoke.Fail(ex);
         }
     }
 
@@ -175,6 +188,10 @@ public partial class App : Application
             _keeper.RecordingFinished(recovered);
             session.SetMacro(recovered, trusted: false);
             window.ShowMessage("State.Recovered");
+        }
+        else if (draft.LastRecoveryError is not null)
+        {
+            window.ShowMessage("State.DraftDamaged");
         }
 
         if (timing is { } t)
@@ -330,6 +347,12 @@ public partial class App : Application
             return;
         }
 
+        if (_session.Mode != SessionMode.Idle)
+        {
+            window.ShowMessage("State.Busy");
+            return;
+        }
+
         if (!_keeper.ConfirmReplace())
         {
             return;
@@ -366,6 +389,12 @@ public partial class App : Application
         }
 
         var name = Path.GetFileName(path);
+        if (_session.Mode != SessionMode.Idle)
+        {
+            window.ShowMessage("State.Busy");
+            return;
+        }
+
         byte[] data;
         try
         {
@@ -385,15 +414,15 @@ public partial class App : Application
 
         var primary = Platform.Monitors.Win32MonitorSource.Current().Primary;
         var dialog = new RecImportWindow(name, data, primary.Bounds.Width, primary.Bounds.Height, primary.Dpi * 100 / 96);
-        if (dialog.ShowDialog() != true || dialog.Result is not { } result || !_keeper.ConfirmReplace())
+        if (dialog.ShowDialog() != true || dialog.Result is not { } result || _session.Mode != SessionMode.Idle || !_keeper.ConfirmReplace())
         {
             return;
         }
 
         result.Macro.Name = Path.GetFileNameWithoutExtension(path);
-        _keeper.RecordingFinished(result.Macro); // not a .retask yet: unsaved, kept in the history
+        var kept = _keeper.RecordingFinished(result.Macro); // not a .retask yet: unsaved, kept in the history
         _session.SetMacro(result.Macro, trusted: false);
-        window.ShowMessage("State.Imported", name);
+        window.ShowMessage(kept ? "State.Imported" : "State.HistoryFailed", name);
     }
 
     private void ShowEditor()
@@ -418,7 +447,11 @@ public partial class App : Application
                 return false;
             }
 
-            _keeper.RecordingFinished(edited);
+            if (!_keeper.Edited(edited))
+            {
+                Shell?.ShowMessage("State.HistoryFailed");
+            }
+
             return true;
         });
         var editor = _editor;
@@ -588,7 +621,10 @@ public partial class App : Application
     {
         while (_completed.TryDequeue(out var recording))
         {
-            _keeper?.RecordingFinished(recording);
+            if (_keeper?.RecordingFinished(recording) == false)
+            {
+                Shell?.ShowMessage("State.HistoryFailed");
+            }
         }
     }
 

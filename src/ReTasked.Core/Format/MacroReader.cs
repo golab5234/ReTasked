@@ -52,8 +52,9 @@ public static partial class MacroReader
 
         CheckNamesAndSizes(entries, limits);
 
-        var root = ParseRoot(ReadBounded(entries[0]));
-        var macro = BuildMacro(root);
+        var json = ReadBounded(entries[0]);
+        var (root, actions) = ParseRoot(json);
+        var macro = BuildMacro(root, json, actions);
         ReadBinaries(entries, root, macro, limits);
         return macro;
     }
@@ -92,10 +93,45 @@ public static partial class MacroReader
         }
     }
 
-    private static JsonObject ParseRoot(byte[] json)
+    private const int MaxDepth = 64;
+
+    /// <summary>The header keys become a small tree; the actions list stays as a byte range parsed one action at a time
+    /// (a tree of a long recording would need many times the file size in memory).</summary>
+    private static (JsonObject Root, Range Actions) ParseRoot(ReadOnlyMemory<byte> json)
     {
-        var root = JsonNode.Parse(json, documentOptions: new JsonDocumentOptions { MaxDepth = 64 }) as JsonObject
-            ?? throw new MacroFormatException("macro.json must contain an object.");
+        var reader = new Utf8JsonReader(json.Span, new JsonReaderOptions { MaxDepth = MaxDepth });
+        if (!reader.Read() || reader.TokenType != JsonTokenType.StartObject)
+        {
+            throw new MacroFormatException("macro.json must contain an object.");
+        }
+
+        var root = new JsonObject();
+        Range? actions = null;
+        while (reader.Read() && reader.TokenType == JsonTokenType.PropertyName)
+        {
+            var name = reader.GetString()!;
+            reader.Read();
+            if (name == "actions" && reader.TokenType == JsonTokenType.StartArray && actions is null && !root.ContainsKey(name))
+            {
+                var start = (int)reader.TokenStartIndex;
+                reader.Skip();
+                actions = start..(int)reader.BytesConsumed;
+            }
+            else if (name == "actions" && (actions is not null || root.ContainsKey(name)))
+            {
+                throw new MacroFormatException("macro.json: duplicate key actions.");
+            }
+            else
+            {
+                root.Add(name, JsonNode.Parse(ref reader)); // a duplicate key throws ArgumentException: a damaged file
+            }
+        }
+
+        if (reader.TokenType != JsonTokenType.EndObject || reader.Read())
+        {
+            throw new MacroFormatException(Damaged);
+        }
+
         if (MacroJson.TryString(root, "format") != MacroFormat.FormatName)
         {
             throw new MacroFormatException(Damaged);
@@ -107,11 +143,39 @@ public static partial class MacroReader
             throw new MacroFormatException($"This macro needs a newer version of ReTasked (format reader {minReader}).");
         }
 
+        if (actions is { } range && MacroJson.ReadInt(root, "formatVersion") < MacroFormat.CurrentVersion)
+        {
+            // An older format: migrations work on the whole tree.
+            root["actions"] = JsonNode.Parse(json.Span[range], documentOptions: new JsonDocumentOptions { MaxDepth = MaxDepth - 1 });
+            actions = null;
+        }
+
         MacroMigrations.Upgrade(root, MacroMigrations.Chain);
-        return root;
+        return (root, actions ?? default);
     }
 
-    private static Macro BuildMacro(JsonObject root)
+    /// <summary>Calls <paramref name="each"/> with every action of the list, each parsed as its own small tree.</summary>
+    private static void ForEachAction(JsonObject root, ReadOnlyMemory<byte> json, Range actions, Action<JsonNode?> each)
+    {
+        if (actions.Equals(default(Range)))
+        {
+            foreach (var a in MacroJson.ReadArray(root, "actions"))
+            {
+                each(a);
+            }
+
+            return;
+        }
+
+        var reader = new Utf8JsonReader(json.Span[actions], new JsonReaderOptions { MaxDepth = MaxDepth - 1 });
+        reader.Read(); // the list itself
+        while (reader.Read() && reader.TokenType != JsonTokenType.EndArray)
+        {
+            each(JsonNode.Parse(ref reader));
+        }
+    }
+
+    private static Macro BuildMacro(JsonObject root, ReadOnlyMemory<byte> json, Range actions)
     {
         var macro = new Macro { Name = root["name"] is null ? string.Empty : MacroJson.ReadString(root, "name") };
         foreach (var c in MacroJson.ArrayOrEmpty(root, "capabilities"))
@@ -120,7 +184,7 @@ public static partial class MacroReader
         }
 
         var monitors = MacroJson.ArrayOrEmpty(root, "monitors").Select(n => ReadMonitor(MacroJson.AsObject(n, "monitor"))).ToList();
-        foreach (var a in MacroJson.ReadArray(root, "actions"))
+        ForEachAction(root, json, actions, a =>
         {
             var action = ActionCodec.FromJson(MacroJson.AsObject(a, "action"), monitors);
             if (macro.Actions.Count > 0 && action.TimeUs < macro.Actions[^1].TimeUs)
@@ -129,7 +193,7 @@ public static partial class MacroReader
             }
 
             macro.Actions.Add(action);
-        }
+        });
 
         foreach (var (k, v) in root)
         {
@@ -179,7 +243,7 @@ public static partial class MacroReader
                 throw new MacroFormatException("The entry " + e.FullName + " is not listed in macro.json.");
             }
 
-            var data = ReadBounded(e);
+            var data = ReadBounded(e).ToArray();
             var isImage = e.FullName.StartsWith("images/", StringComparison.Ordinal);
             if (isImage)
             {
@@ -228,7 +292,7 @@ public static partial class MacroReader
     }
 
     /// <summary>Reads an entry, never more than its declared size, growing the buffer only with real data.</summary>
-    private static byte[] ReadBounded(ZipArchiveEntry e)
+    private static ReadOnlyMemory<byte> ReadBounded(ZipArchiveEntry e)
     {
         var declared = e.Length;
         using var s = e.Open();
@@ -252,7 +316,7 @@ public static partial class MacroReader
             throw new MacroFormatException("The entry " + e.FullName + " is shorter than declared: the file is damaged.");
         }
 
-        return ms.ToArray();
+        return ms.GetBuffer().AsMemory(0, (int)ms.Length); // no second copy of a large macro.json
     }
 
     private static string Printable(string s) => new([.. s.Take(80).Select(c => c is >= ' ' and <= '~' ? c : '?')]);
