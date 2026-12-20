@@ -291,14 +291,40 @@ public partial class MainWindow : Window
     protected override void OnActivated(EventArgs e)
     {
         base.OnActivated(e);
+        CheckTaskbarClick();
         Wake();
+    }
+
+    private void CheckTaskbarClick()
+    {
+        var point = BarNative.Cursor();
+        if (_session?.Mode == SessionMode.Recording && BarNative.IsTaskbar(point))
+        {
+            _session.ExcludeWindowClick(point);
+        }
+    }
+
+    private void OnMinimize(object sender, RoutedEventArgs e)
+    {
+        _session?.ExcludeWindowClick(BarNative.Cursor());
+        BarNative.Minimize(_hwnd);
+    }
+
+    private void OnCloseBar(object sender, RoutedEventArgs e)
+    {
+        _session?.ExcludeWindowClick(BarNative.Cursor());
+        Close();
     }
 
     protected override void OnStateChanged(EventArgs e)
     {
         base.OnStateChanged(e);
+        CheckTaskbarClick();
+        _slide?.Stop();
         if (WindowState == WindowState.Normal)
         {
+            BarNative.MoveTo(_hwnd, _anchor.X, _anchor.Y);
+            ExcludedFromCapture = BarNative.ExcludeFromCapture(_hwnd);
             Wake();
         }
     }
@@ -469,7 +495,7 @@ public partial class MainWindow : Window
 
     private void KeepVisible()
     {
-        if (_hwnd == 0 || _dragging || WindowState == WindowState.Minimized)
+        if (_hwnd == 0 || _dragging || WindowState == WindowState.Minimized || ActualWidth <= 0 || ActualHeight <= 0)
         {
             return;
         }

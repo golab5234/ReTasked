@@ -36,6 +36,40 @@ public class BarWindowTests
     }
 
     [WpfFact]
+    public async Task M2_019_Window_buttons_work_without_labels_and_restore_the_bar()
+    {
+        var window = new MainWindow(ThemeResources.Create(AppTheme.Dark));
+        window.Bind(new Storage.AppSettings { BarLabels = false });
+        window.Show();
+        try
+        {
+            await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+            var before = BarNative.WindowRect(window.Handle);
+            var minimize = Assert.IsType<Button>(window.FindName("MinimizeButton"));
+            var close = Assert.IsType<Button>(window.FindName("CloseButton"));
+            Assert.True(minimize.IsVisible && close.IsVisible);
+            Assert.Equal(ResizeMode.CanMinimize, window.ResizeMode);
+            minimize.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Assert.Equal(WindowState.Minimized, window.WindowState);
+            window.WindowState = WindowState.Normal;
+            await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+            Assert.Equal(before, BarNative.WindowRect(window.Handle));
+            Assert.Equal(BarLook.Awake, window.Visual.Look);
+            Assert.True(window.Topmost);
+            Assert.Equal(WdaExcludeFromCapture, BarNative.DisplayAffinity(window.Handle));
+            Assert.Equal(0u, BarNative.ExStyle(window.Handle) & WsExTransparent);
+            bool closing = false;
+            window.Closing += (_, e) => { e.Cancel = !closing; closing = true; };
+            close.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Assert.True(closing && window.IsVisible);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [WpfFact]
     public async Task M1_021_Dialog_holds_the_bar_awake_then_restarts_idle()
     {
         var window = new MainWindow(ThemeResources.Create(AppTheme.Dark));

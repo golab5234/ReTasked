@@ -4,6 +4,19 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+## [0.3.0]
+
+### Added
+- Minimize and Close are always visible on the toolbar. Minimize keeps the current app in focus. Restore the toolbar from the taskbar or the notification area.
+- The tray icon shows recording, playback and pause states.
+- Undo and redo edits with Ctrl+Z and Ctrl+Y. Select several actions with Ctrl or Shift to delete them or set a common delay in one step.
+- Pick a key by name or press it. Simple presses and clicks show a separate hold time. Shortcuts and drags keep their individual events.
+
+### Fixed
+- Moving to another action saves valid field edits. Invalid values stay visible for correction. Apply updates the macro, and closing with pending changes asks for confirmation.
+- Closing during recording stops the recorder before asking about unsaved changes. Window control clicks are filtered from recordings.
+- Simultaneous reports of a global shortcut no longer trigger the command twice.
+
 ## [0.2.5]
 
 Close ReTasked before upgrading. Choose the setup EXE for a per-user installation or extract the entire portable ZIP.

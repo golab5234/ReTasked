@@ -24,6 +24,61 @@ public sealed class Recorder(long frequency, long startQpc, MonitorLayout layout
 
     public List<MacroAction> Actions { get; } = [];
 
+    private readonly List<(long Time, PixelPoint Point)> _windowClicks = [];
+
+    // The UI can receive the command before the privacy buffer releases the button events.
+    public void ExcludeClick(long qpc, PixelPoint point) => _windowClicks.Add((TimeUs(qpc), point));
+
+    public IEnumerable<MacroAction> Snapshot()
+    {
+        if (_windowClicks.Count == 0)
+        {
+            return Actions;
+        }
+
+        var omit = new HashSet<int>();
+        int next = 0, down = -1, up = -1;
+        foreach (var (time, point) in _windowClicks)
+        {
+            while (next < Actions.Count && Actions[next].TimeUs <= time)
+            {
+                if (Actions[next] is MouseButtonAction { Button: MouseButton.Left } button)
+                {
+                    if (button.Down)
+                    {
+                        down = next;
+                        up = -1;
+                    }
+                    else
+                    {
+                        up = next;
+                    }
+                }
+                next++;
+            }
+
+            var last = up >= 0 ? up : down;
+            if (last < 0 || Actions[last] is not MouseButtonAction click || time - click.TimeUs > 500000
+                || Math.Abs((long)click.Target.X - point.X) > 4 || Math.Abs((long)click.Target.Y - point.Y) > 4)
+            {
+                continue;
+            }
+            if (down >= 0) { omit.Add(down); }
+            if (up >= 0) { omit.Add(up); }
+            else
+            {
+                // Activation can arrive before the corresponding release.
+                for (int i = next; i < Actions.Count; i++)
+                {
+                    if (Actions[i] is not MouseButtonAction { Button: MouseButton.Left } edge) { continue; }
+                    if (!edge.Down) { omit.Add(i); }
+                    break;
+                }
+            }
+        }
+        return Actions.Where((_, i) => !omit.Contains(i));
+    }
+
     public void AddHook(in HookRecord r)
     {
         var t = TimeUs(r.Qpc);

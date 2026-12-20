@@ -14,6 +14,31 @@ public sealed class RecordingTests
     private static HookEventFilter Filter(params int[] hotkeys) => new(Sig) { OwnHotkeyVks = hotkeys.ToHashSet() };
 
     [Fact]
+    public void M2_019_Taskbar_activation_on_button_down_does_not_leave_an_orphan_release()
+    {
+        var r = new Recorder(F, 0, Layout, MouseRecordMode.Desktop);
+        r.AddHook(HookRecord.Mouse(F, HookRecord.WmLButtonDown, 40, 60));
+        r.ExcludeClick(F, new PixelPoint(40, 60));
+        r.AddHook(HookRecord.Mouse(2 * F, HookRecord.WmLButtonUp, 45, 60));
+        Assert.Empty(r.Snapshot());
+    }
+
+    [Fact]
+    public void M2_019_Window_commands_filter_only_the_matching_click_even_if_the_hook_arrives_late()
+    {
+        var r = new Recorder(F, 0, Layout, MouseRecordMode.Desktop);
+        r.AddHook(HookRecord.Mouse(10, HookRecord.WmLButtonDown, 5, 5));
+        r.AddHook(HookRecord.Mouse(20, HookRecord.WmLButtonUp, 5, 5));
+        r.AddHook(HookRecord.Mouse(F, HookRecord.WmLButtonDown, 40, 60));
+        r.ExcludeClick(2 * F, new PixelPoint(40, 60));
+        r.AddHook(HookRecord.Mouse(2 * F - 1, HookRecord.WmLButtonUp, 40, 60));
+        r.AddHook(HookRecord.Mouse(3 * F, HookRecord.WmLButtonDown, 40, 60));
+        r.AddHook(HookRecord.Mouse(4 * F, HookRecord.WmLButtonUp, 40, 60));
+        r.ExcludeClick(4 * F, new PixelPoint(50, 80));
+        Assert.Equal([1L, 2L, 3000000L, 4000000L], r.Snapshot().Select(a => a.TimeUs));
+    }
+
+    [Fact]
     public void M1_029_Own_playback_is_recognised_by_the_signature()
     {
         var f = Filter();

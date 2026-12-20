@@ -113,6 +113,13 @@ public sealed class MacroSession : IDisposable
 
     public HotkeySettings Hotkeys => _settings;
 
+    private Action<int>? _captureShortcut;
+    public Action<int>? CaptureShortcut
+    {
+        get => Volatile.Read(ref _captureShortcut);
+        set => Volatile.Write(ref _captureShortcut, value);
+    }
+
     /// <summary>A bar command from its global hotkey (registrar thread); never raised while a macro plays.</summary>
     public event Action<HotkeyCommand>? BarCommand;
 
@@ -272,7 +279,7 @@ public sealed class MacroSession : IDisposable
             if (!_draftFailed)
             {
                 snapshot = new Macro { Name = "Recording" };
-                snapshot.Actions.AddRange(_recorder.Actions);
+                snapshot.Actions.AddRange(_recorder.Snapshot());
             }
         }
 
@@ -432,6 +439,14 @@ public sealed class MacroSession : IDisposable
         _stop.Dispose();
     }
 
+    public void ExcludeWindowClick(PixelPoint point)
+    {
+        lock (_gate)
+        {
+            _recorder?.ExcludeClick(Stopwatch.GetTimestamp(), point);
+        }
+    }
+
     private void StopRecording()
     {
         var recorder = _recorder!;
@@ -439,7 +454,7 @@ public sealed class MacroSession : IDisposable
         _privacy?.Finish(now);
         recorder.Finish(now);
         var macro = new Macro { Name = "Recording" };
-        macro.Actions.AddRange(recorder.Actions);
+        macro.Actions.AddRange(recorder.Snapshot());
         LastMacro = macro;
         LastMacroTrusted = true;
         _recorder = null;
@@ -581,6 +596,12 @@ public sealed class MacroSession : IDisposable
     /// <summary>The hook and RegisterHotKey both report a press; the second report within 300 ms is the same press.</summary>
     private void Command(HotkeyCommand command)
     {
+        var capture = CaptureShortcut;
+        if (capture is not null && _settings.KeyOf(command) is { } shortcut)
+        {
+            capture(shortcut.Vk);
+            if (command > HotkeyCommand.EmergencyStop) { return; }
+        }
         if (command > HotkeyCommand.EmergencyStop)
         {
             if (Mode is not (SessionMode.Playing or SessionMode.Paused))
@@ -593,12 +614,13 @@ public sealed class MacroSession : IDisposable
 
         var now = Environment.TickCount64;
         var i = (int)command;
-        if (now - Interlocked.Read(ref _lastCommand[i]) < DebounceMs)
+        var previous = Interlocked.Read(ref _lastCommand[i]);
+        if (now - previous < DebounceMs || Interlocked.CompareExchange(ref _lastCommand[i], now, previous) != previous)
         {
             return;
         }
 
-        Interlocked.Exchange(ref _lastCommand[i], now);
+        if (capture is not null && command != HotkeyCommand.EmergencyStop) { return; }
         switch (command)
         {
             case HotkeyCommand.Record:

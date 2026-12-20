@@ -77,6 +77,7 @@ public class MainWindowSnapshotTests
     [InlineData(AppTheme.Light, "pl")]
     [InlineData(AppTheme.Light, "en")]
     [InlineData(AppTheme.HighContrast, "pl")]
+    [InlineData(AppTheme.HighContrast, "en")]
     public void M1_020_Bar_renders_at_each_scale_and_theme(AppTheme theme, string language)
     {
         var previous = Loc.Culture;

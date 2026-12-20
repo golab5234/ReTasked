@@ -3,6 +3,8 @@
     <!-- Own vector icons (MIT, this project), 16 x 16 grid, drawn by IconView with ONE stroke width (1.3 units) and round caps.
          Solid icons (Record, Play, Stop, Dot, Menu) are set Filled="True". Meaning: Open = open folder, Save = arrow into a tray,
          Loop = two repeat arrows, Speed = clock, Actions = list with a pencil, Gear = Advanced, Menu = three dots. -->
+    <Geometry x:Key="Icon.Minimize">M 3,10 L 13,10</Geometry>
+    <Geometry x:Key="Icon.Close">M 3,3 L 13,13 M 13,3 L 3,13</Geometry>
     <Geometry x:Key="Icon.Record">M 8,2.5 A 5.5,5.5 0 1 1 7.99,2.5 Z</Geometry>
     <Geometry x:Key="Icon.Play">M 5,3 L 13,8 L 5,13 Z</Geometry>
     <Geometry x:Key="Icon.Stop">M 4.5,4.5 L 11.5,4.5 L 11.5,11.5 L 4.5,11.5 Z</Geometry>

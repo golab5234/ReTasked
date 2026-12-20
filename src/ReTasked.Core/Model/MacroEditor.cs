@@ -1,98 +1,192 @@
+using System.Collections.Immutable;
 using ReTasked.Core.Format;
 
 namespace ReTasked.Core.Model;
 
-/// <summary>Edits a private timeline. Each action owns the delay immediately before it.</summary>
-public sealed class MacroEditor(Macro source)
+/// <summary>History shares unchanged actions and delays. Absolute offsets are materialized only for display and export.</summary>
+public sealed class MacroEditor
 {
-    private readonly List<MacroAction> _actions = [.. source.Actions];
+    public readonly record struct Row(int Index, bool Paired);
+    private readonly record struct Step(MacroAction Action, long Delay);
+    private readonly Macro source;
+    private ImmutableList<Step> _steps;
+    private readonly Stack<ImmutableList<Step>> _undo = new();
+    private readonly Stack<ImmutableList<Step>> _redo = new();
+    private List<MacroAction>? _timeline;
+    private List<Row>? _rows;
 
-    public IReadOnlyList<MacroAction> Actions => _actions;
-
-    public bool ReadOnly { get; } = source.Actions.Any(a => a is UnknownAction);
-
-    public bool GameMode => Playback.ActionTranslator.IsGameMode(_actions);
-
-    private long Before(int index) => index == 0 ? 0 : _actions[index - 1].TimeUs;
-
-    public long Delay(int index) => _actions[index].TimeUs - Before(index);
-
-    public bool Change(int index, MacroAction action, long delay) => Write(index, action, delay, false);
-
-    public bool Insert(int index, MacroAction action, long delay) => Write(index, action, delay, true);
-
-    private bool Write(int index, MacroAction action, long delay, bool insert)
+    public MacroEditor(Macro source)
     {
-        if (ReadOnly || action is UnknownAction || delay < 0 || delay > ActionCodec.MaxTimeUs)
+        this.source = source;
+        ReadOnly = source.Actions.Any(a => a is UnknownAction);
+        long previous = 0;
+        var steps = ImmutableList.CreateBuilder<Step>();
+        foreach (var a in source.Actions)
         {
-            return false;
+            steps.Add(new Step(a, a.TimeUs - previous));
+            previous = a.TimeUs;
         }
+        _steps = steps.ToImmutable();
+    }
 
-        if ((!insert && action.GetType() != _actions[index].GetType())
-            || (insert && action is MouseMoveAction && GameMode)
-            || (insert && action is MouseDeltaAction && !GameMode && _actions.Any(a => a is MouseMoveAction or MouseButtonAction)))
-        {
-            return false;
-        }
+    public bool CanUndo => _undo.Count != 0;
+    public bool CanRedo => _redo.Count != 0;
+    public bool Undo() => Restore(_undo, _redo);
+    public bool Redo() => Restore(_redo, _undo);
+    public bool ReadOnly { get; }
+    public bool GameMode => Playback.ActionTranslator.IsGameMode(Actions);
+    public long Delay(int index) => _steps[index].Delay;
+    public IReadOnlyList<Row> Rows => _rows ??= Group();
+    public IReadOnlyList<MacroAction> Actions => _timeline ??= Timeline();
 
-        long shift = delay - (insert ? 0 : Delay(index));
-        if (Before(_actions.Count) + shift > ActionCodec.MaxTimeUs)
+    private List<MacroAction> Timeline()
+    {
+        var result = new List<MacroAction>(_steps.Count);
+        long time = 0;
+        foreach (var (a, delay) in _steps)
         {
-            return false;
+            time += delay;
+            result.Add(a.TimeUs == time ? a : a.AtTime(time, a.Extra));
         }
+        return result;
+    }
 
-        var updated = action.AtTime(Before(index) + delay, insert ? action.Extra : _actions[index].Extra);
-        if (insert)
+    private List<Row> Group()
+    {
+        var actions = Actions;
+        var result = new List<Row>(actions.Count);
+        var held = new HashSet<(int Vk, int Scan, bool Extended)>();
+        var buttons = new HashSet<MouseButton>();
+        for (int i = 0; i < actions.Count; i++)
         {
-            _actions.Insert(index, updated);
+            var a = actions[i];
+            bool pair = held.Count == 0 && buttons.Count == 0 && i + 1 < actions.Count
+                && (a, actions[i + 1]) switch
+                {
+                    (KeyAction { Down: true } k, KeyAction { Down: false } u) =>
+                        k.Vk == u.Vk && k.ScanCode == u.ScanCode && k.Extended == u.Extended,
+                    (MouseButtonAction { Down: true } b, MouseButtonAction { Down: false } u) =>
+                        b.Button == u.Button && b.Target == u.Target,
+                    _ => false,
+                };
+            result.Add(new Row(i, pair));
+            if (pair) { i++; }
+            else if (a is KeyAction key)
+            {
+                var id = (key.Vk, key.ScanCode, key.Extended);
+                if (key.Down) { held.Add(id); } else { held.Remove(id); }
+            }
+            else if (a is MouseButtonAction button)
+            {
+                if (button.Down) { buttons.Add(button.Button); } else { buttons.Remove(button.Button); }
+            }
         }
-        else
-        {
-            _actions[index] = updated;
-        }
+        return result;
+    }
 
-        Shift(index + 1, shift);
+    private bool Restore(Stack<ImmutableList<Step>> from, Stack<ImmutableList<Step>> to)
+    {
+        if (!from.TryPop(out var previous)) { return false; }
+        to.Push(_steps);
+        Reset(previous);
         return true;
     }
 
-    public bool Delete(int index)
+    private void Reset(ImmutableList<Step> steps)
     {
-        if (ReadOnly)
-        {
-            throw new InvalidOperationException("Unknown actions cannot be retimed.");
-        }
+        _steps = steps;
+        _timeline = null;
+        _rows = null;
+    }
 
-        // The last relative move determines whether clicks use the cursor or the stored coordinates.
-        if (_actions[index] is MouseDeltaAction && _actions.Count(a => a is MouseDeltaAction) == 1
-            && _actions.Any(a => a is MouseButtonAction))
+    private bool Commit(ImmutableList<Step> steps)
+    {
+        if (ReadOnly) { return false; }
+        long remaining = ActionCodec.MaxTimeUs;
+        foreach (var step in steps)
         {
-            return false;
+            if (step.Delay < 0 || step.Delay > remaining) { return false; }
+            remaining -= step.Delay;
         }
-
-        long delay = Delay(index);
-        _actions.RemoveAt(index);
-        Shift(index, -delay);
+        if (steps == _steps) { return true; }
+        _undo.Push(_steps);
+        _redo.Clear();
+        Reset(steps);
         return true;
     }
 
-    private void Shift(int start, long offset)
+    public bool Insert(int index, MacroAction action, long delay)
     {
-        if (offset == 0)
+        if (ReadOnly || action is UnknownAction || (action is MouseMoveAction && GameMode)
+            || (action is MouseDeltaAction && !GameMode && Actions.Any(a => a is MouseMoveAction or MouseButtonAction)))
         {
-            return;
+            return false;
         }
+        return Commit(_steps.Insert(index, new Step(action, delay)));
+    }
 
-        for (int i = start; i < _actions.Count; i++)
+    private Step Replace(int index, MacroAction action, long delay)
+        => new(action.AtTime(0, _steps[index].Action.Extra), delay);
+
+    public bool Change(int index, MacroAction action, long delay)
+        => !ReadOnly && action.GetType() == _steps[index].Action.GetType()
+            && Commit(_steps.SetItem(index, Replace(index, action, delay)));
+
+    public bool EditRow(int row, MacroAction action, long delay, long hold)
+    {
+        var (i, paired) = Rows[row];
+        if (!paired) { return Change(i, action, delay); }
+        if (action.GetType() != _steps[i].Action.GetType()) { return false; }
+        MacroAction? release = action switch
         {
-            var a = _actions[i];
-            _actions[i] = a.AtTime(a.TimeUs + offset, a.Extra);
+            KeyAction { Down: true } k => new KeyAction(0, k.Vk, k.ScanCode, k.Extended, false),
+            MouseButtonAction { Down: true } b => new MouseButtonAction(0, b.Button, false, b.Target),
+            _ => null,
+        };
+        return release is not null && Commit(_steps.SetItem(i, Replace(i, action, delay))
+            .SetItem(i + 1, Replace(i + 1, release, hold)));
+    }
+
+    public bool SetDelays(IEnumerable<int> rows, long delay)
+    {
+        var steps = _steps.ToBuilder();
+        foreach (var row in rows)
+        {
+            int i = Rows[row].Index;
+            if (steps[i].Delay != delay) { steps[i] = steps[i] with { Delay = delay }; }
         }
+        return Commit(steps.ToImmutable());
+    }
+
+    public bool DeleteRows(IEnumerable<int> rows)
+    {
+        var remove = new HashSet<int>();
+        foreach (var row in rows)
+        {
+            var (i, paired) = Rows[row];
+            remove.Add(i);
+            if (paired) { remove.Add(i + 1); }
+        }
+        return Remove(remove);
+    }
+
+    public bool Delete(int index) => Remove([index]);
+
+    private bool Remove(HashSet<int> indices)
+    {
+        if (ReadOnly) { throw new InvalidOperationException("Unknown actions cannot be retimed."); }
+        var steps = _steps.Where((_, i) => !indices.Contains(i)).ToImmutableList();
+        if (GameMode && !steps.Any(s => s.Action is MouseDeltaAction) && steps.Any(s => s.Action is MouseButtonAction))
+        {
+            return false;
+        }
+        return Commit(steps);
     }
 
     public Macro Build()
     {
         var result = new Macro { Name = source.Name };
-        result.Actions.AddRange(_actions);
+        result.Actions.AddRange(Actions);
         result.Capabilities.AddRange(source.Capabilities);
         foreach (var pair in source.Extra)
         {

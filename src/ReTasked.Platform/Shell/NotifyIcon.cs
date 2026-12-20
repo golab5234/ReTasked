@@ -53,10 +53,11 @@ public sealed unsafe class NotifyIcon(nint ownerHwnd, uint id, uint callbackMess
     }
 
     /// <summary>Changes the tooltip (the recording indicator in the notification area).</summary>
-    public bool SetTip(string tip)
+    public bool SetTip(string tip, nint icon = 0)
     {
         _tip = tip ?? string.Empty;
-        var data = Data(Shell32.NifTip | Shell32.NifShowTip);
+        if (icon != 0) { _icon = icon; }
+        var data = Data(Shell32.NifTip | Shell32.NifShowTip | Shell32.NifIcon);
         return Visible && Shell32.Shell_NotifyIconW(Shell32.NimModify, in data);
     }
 

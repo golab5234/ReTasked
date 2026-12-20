@@ -10,6 +10,8 @@ public static unsafe class BarNative
     public const int WmMouseActivate = 0x0021;
     public const int MaNoActivate = 3;
 
+    public static void Minimize(nint hwnd) => User32.ShowWindow(hwnd, 7); // SW_SHOWMINNOACTIVE
+
     public static uint ExStyle(nint hwnd) => (uint)User32.GetWindowLongPtr(hwnd, User32.GwlExStyle);
 
     /// <summary>WS_EX_APPWINDOW keeps a taskbar button even with WS_EX_NOACTIVATE.
@@ -60,6 +62,17 @@ public static unsafe class BarNative
         User32.SetWindowPos(hwnd, 0, x, y, 0, 0, User32.SwpNoSize | User32.SwpNoZOrder | User32.SwpNoActivate);
 
     public static PixelPoint Cursor() => User32.GetCursorPos(out var p) ? new PixelPoint(p.X, p.Y) : new PixelPoint(int.MinValue, int.MinValue);
+
+    public static bool IsTaskbar(PixelPoint point)
+    {
+        // ABM_GETTASKBARPOS alone misses the taskbar on a secondary display.
+        var hit = User32.WindowFromPoint(new Point { X = point.X, Y = point.Y });
+        var root = User32.GetAncestor(hit, 2); // GA_ROOT
+        char* name = stackalloc char[64];
+        int length = User32.GetClassNameW(root, name, 64);
+        return new string(name, 0, length) is "Shell_TrayWnd" or "Shell_SecondaryTrayWnd"
+            || TaskbarRect()?.Contains(point.X, point.Y) == true;
+    }
 
     /// <summary>The taskbar rectangle (ABM_GETTASKBARPOS; any side, any size), or null.</summary>
     public static PixelRect? TaskbarRect()
