@@ -34,6 +34,9 @@ public partial class MainWindow : Window
     private AppSettings _settings = new();
     private nint _hwnd;
     private PixelRect _anchor;
+
+    /// <summary>Where the owner put the bar; <see cref="_anchor"/> may sit higher while the advanced panel needs the room.</summary>
+    private PixelRect _home;
     private BarVisual _visual;
     private bool _keyboardMode;
     private bool _advancedKeyboard;
@@ -333,7 +336,8 @@ public partial class MainWindow : Window
     {
         base.OnContentRendered(e);
         PlaceInitially();
-        SizeChanged += (_, _) => KeepVisible();
+        // After the native window has its new size (SizeChanged comes first): the open advanced panel stays on screen.
+        SizeChanged += (_, _) => Dispatcher.BeginInvoke(DispatcherPriority.Background, KeepVisible);
         _poll.Start();
     }
 
@@ -507,13 +511,19 @@ public partial class MainWindow : Window
 
         var (areas, primary) = UsableAreas();
         var size = BarNative.WindowRect(_hwnd);
-        var anchor = _anchor with { Width = size.Width, Height = size.Height };
-        SetAnchor(BarPlacement.EnsureVisible(anchor, areas, primary), save: false);
+        // From the owner's place, not from the last clamped one: closing the advanced panel brings the bar back.
+        var anchor = _home with { Width = size.Width, Height = size.Height };
+        SetAnchor(BarPlacement.EnsureVisible(anchor, areas, primary), save: false, home: false);
     }
 
-    private void SetAnchor(PixelRect rect, bool save)
+    private void SetAnchor(PixelRect rect, bool save, bool home = true)
     {
         _anchor = rect;
+        if (home)
+        {
+            _home = rect;
+        }
+
         _slide?.Stop();
         BarNative.MoveTo(_hwnd, rect.X, rect.Y);
         // Keep the previous visual until Poll has restored opacity and native hit testing.
@@ -854,7 +864,8 @@ public partial class MainWindow : Window
 
     private void OnAdvancedChanged(object sender, RoutedEventArgs e)
     {
-        if (_filling)
+        // Typed numbers count at once (TextChanged): Play or exit may come before the field loses focus.
+        if (_filling || !IsInitialized)
         {
             return;
         }

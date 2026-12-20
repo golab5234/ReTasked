@@ -192,7 +192,7 @@
                     <TextBlock Grid.Row="0" Grid.ColumnSpan="2" Style="{StaticResource Text.Section}" Margin="0,0,0,2" Text="{l:Tr Adv.Section.Playback}" />
                     <TextBlock Grid.Row="1" Style="{StaticResource Text.Label}" Text="{l:Tr Adv.Loops}" />
                     <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal">
-                        <TextBox x:Name="LoopsBox" Style="{StaticResource NumberBox}" Text="1" LostFocus="OnAdvancedChanged" ToolTip="{l:Tr Adv.Tip.Loops}"
+                        <TextBox x:Name="LoopsBox" Style="{StaticResource NumberBox}" Text="1" LostFocus="OnAdvancedChanged" TextChanged="OnAdvancedChanged" ToolTip="{l:Tr Adv.Tip.Loops}"
                                  AutomationProperties.Name="{l:Tr Adv.Loops}" AutomationProperties.AutomationId="LoopsBox" />
                         <TextBlock Style="{StaticResource Text.Caption}" Text="{l:Tr Adv.LoopsHint}" />
                     </StackPanel>
@@ -206,7 +206,7 @@
                     <TextBlock Grid.Row="4" Grid.ColumnSpan="2" Style="{StaticResource Text.Section}" Text="{l:Tr Adv.Random}" />
                     <StackPanel Grid.Row="5" Grid.Column="1" Orientation="Horizontal">
                         <CheckBox x:Name="RandomBox" Content="{l:Tr Adv.RandomOn}" Click="OnAdvancedChanged" AutomationProperties.AutomationId="RandomBox" />
-                        <TextBox x:Name="RandomMsBox" Style="{StaticResource NumberBox}" Text="20" LostFocus="OnAdvancedChanged" ToolTip="{l:Tr Adv.Tip.RandomMs}"
+                        <TextBox x:Name="RandomMsBox" Style="{StaticResource NumberBox}" Text="20" LostFocus="OnAdvancedChanged" TextChanged="OnAdvancedChanged" ToolTip="{l:Tr Adv.Tip.RandomMs}"
                                  AutomationProperties.Name="{l:Tr Adv.RandomMs}" />
                         <TextBlock Style="{StaticResource Text.Caption}" Text="{l:Tr Adv.Unit.Ms}" />
                     </StackPanel>

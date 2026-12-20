@@ -61,6 +61,19 @@ public sealed class SaveSafetyTests : IDisposable
     }
 
     [Fact]
+    public void M2_038_A_name_with_a_dot_still_gets_the_macro_extension()
+    {
+        var keeper = NewKeeper();
+        keeper.RecordingFinished(Sample());
+        var typed = _tmp.Sub("Farm v1.2"); // the dialog takes ".2" for an extension and adds nothing
+        _dialogs.Paths.Enqueue(typed);
+        Assert.True(keeper.SaveAs());
+        Assert.Equal(typed + ".retask", keeper.SavedPath);
+        Assert.True(File.Exists(typed + ".retask"));
+        Assert.False(File.Exists(typed));
+    }
+
+    [Fact]
     public void M2_025_Saving_the_same_file_again_does_not_ask()
     {
         var keeper = NewKeeper();

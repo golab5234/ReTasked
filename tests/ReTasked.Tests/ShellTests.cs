@@ -14,6 +14,27 @@ namespace ReTasked.Tests;
 public sealed class ShellTests
 {
     [Fact]
+    public void M2_038_A_relative_path_reaches_the_first_instance_as_a_full_path()
+    {
+        var id = "ReTasked-test-" + Guid.NewGuid().ToString("N");
+        using var first = new SingleInstance(id);
+        string[]? got = null;
+        using var arrived = new ManualResetEventSlim();
+        first.Received += a =>
+        {
+            got = a;
+            arrived.Set();
+        };
+        first.StartListening();
+
+        // "ReTasked.exe macros\a.retask" typed in a console: the running copy has another working folder.
+        using var second = new SingleInstance(id);
+        Assert.True(second.SendToFirst([@"macros\a.retask", "--show"], TimeSpan.FromSeconds(3)));
+        Assert.True(arrived.Wait(TimeSpan.FromSeconds(3), TestContext.Current.CancellationToken));
+        Assert.Equal([Path.GetFullPath(@"macros\a.retask"), "--show"], got!);
+    }
+
+    [Fact]
     public void M1_037_Second_instance_hands_its_file_to_the_first()
     {
         var id = "ReTasked-test-" + Guid.NewGuid().ToString("N");

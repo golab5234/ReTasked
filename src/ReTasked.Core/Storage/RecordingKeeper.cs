@@ -1,3 +1,4 @@
+using ReTasked.Core.Format;
 using ReTasked.Core.Model;
 
 namespace ReTasked.Core.Storage;
@@ -159,6 +160,12 @@ public sealed class RecordingKeeper(ISaveDialogs dialogs, MacroSaver saver, Reco
             if (path is null)
             {
                 return false;
+            }
+
+            // "Farm v1.2": the dialog takes ".2" for an extension and adds nothing; the file must still open as a macro.
+            if (!string.Equals(Path.GetExtension(path), MacroFormat.FileExtension, StringComparison.OrdinalIgnoreCase))
+            {
+                path += MacroFormat.FileExtension;
             }
 
             if (File.Exists(path) && !IsOwnFile(path) && !dialogs.ConfirmOverwrite(path))
