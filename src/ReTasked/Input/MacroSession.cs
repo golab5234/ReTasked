@@ -55,6 +55,7 @@ public sealed class MacroSession : IDisposable
     private HookGuard? _hookGuard;
     private Recorder? _recorder;
     private PrivacyGate? _privacy;
+    private int _nextFocusGeneration = 1;
     private HelperConnection? _helper;
     private bool _draftFailed;
     private readonly bool[] _keyHeld = new bool[256];
@@ -396,7 +397,7 @@ public sealed class MacroSession : IDisposable
                 _recorder = recorder;
                 _draftFailed = false;
                 _draft?.Reset();
-                _privacy = new PrivacyGate(Stopwatch.Frequency, start)
+                _privacy = new PrivacyGate(Stopwatch.Frequency, start, _nextFocusGeneration)
                 {
                     ClicksOnly = ClicksOnly,
                     RequestFocusCheck = _focus.Request,
@@ -405,7 +406,7 @@ public sealed class MacroSession : IDisposable
                     PauseChanged = p => Changed?.Invoke(SessionMode.Recording, PauseKey(p, recorder.Mode), null),
                 };
                 SetMode(SessionMode.Recording, PauseKey(_privacy.ClicksOnly ? KeyboardPause.ClicksOnly : KeyboardPause.None, recorder.Mode));
-                _focus.Request(1); // the gate starts pending at generation 1
+                _focus.Request(_privacy.Generation); // the gate starts pending
             }
         }
     }
@@ -511,6 +512,8 @@ public sealed class MacroSession : IDisposable
         var recorder = _recorder!;
         var now = Stopwatch.GetTimestamp();
         _privacy?.Finish(now);
+        // A slow focus answer for this recording must never count for the next one.
+        _nextFocusGeneration = (_privacy?.Generation ?? _nextFocusGeneration) + 1;
         recorder.Finish(now);
         var macro = new Macro { Name = "Recording" };
         macro.Actions.AddRange(recorder.Snapshot());

@@ -162,6 +162,11 @@ public sealed class PlaybackEngine(
                     var n = Filter(buffer[..translator.Translate(actions[i], buffer)], options.OwnHotkeyVks);
                     if (!held.Send(sink, buffer[..n], stop))
                     {
+                        if (stop.IsSet)
+                        {
+                            return Result(PlaybackOutcome.Stopped); // the elevated helper refused the batch because its stop key was pressed
+                        }
+
                         return Result(PlaybackOutcome.Blocked, "Windows blocked the input (a window with higher privileges?).");
                     }
 

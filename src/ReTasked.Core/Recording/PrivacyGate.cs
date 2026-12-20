@@ -40,15 +40,21 @@ public sealed class PrivacyGate
 
     /// <param name="frequency">Ticks per second of the timestamps (QPC).</param>
     /// <param name="startQpc">Recording start: the focus classification starts pending.</param>
-    public PrivacyGate(long frequency, long startQpc)
+    /// <param name="firstGeneration">The first focus generation. A recording after another starts past the earlier gate's last
+    /// generation, so that a slow answer meant for the earlier recording can never be taken for this one.</param>
+    public PrivacyGate(long frequency, long startQpc, int firstGeneration = 1)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(frequency);
         _frequency = frequency;
         _startQpc = startQpc;
         HoldTicks = frequency * 150 / 1000;
         AnswerTimeoutTicks = frequency;
+        _generation = Math.Max(1, firstGeneration) - 1;
         FocusChanged(startQpc);
     }
+
+    /// <summary>The current focus generation (the one an answer must carry to count).</summary>
+    public int Generation => _generation;
 
     /// <summary>Committed hook records, in order.</summary>
     public Action<HookRecord>? HookOut { get; set; }
