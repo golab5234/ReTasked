@@ -382,6 +382,11 @@ public partial class MainWindow : Window
             Dispatcher.BeginInvoke(DispatcherPriority.Background, PlaceInitially);
         }
 
+        if (msg == 0x007E)
+        {
+            _session?.RefreshLayout(); // WM_DISPLAYCHANGE: recording and playback use the new monitors at once
+        }
+
         return 0;
     }
 

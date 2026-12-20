@@ -45,7 +45,7 @@ public partial class RecImportWindow : Window
         var scale = RecImporter.ScaleSteps[ScaleBox.SelectedIndex];
         try
         {
-            Result = RecImporter.Import(_data, new RecImportOptions(RecImporter.LogicalSize(w, scale), RecImporter.LogicalSize(h, scale), scale));
+            Result = RecImporter.Import(_data, new RecImportOptions(RecImporter.LogicalSize(w, scale), RecImporter.LogicalSize(h, scale), scale, PhysicalWidth: w, PhysicalHeight: h));
             DialogResult = true;
         }
         catch (MacroFormatException ex)

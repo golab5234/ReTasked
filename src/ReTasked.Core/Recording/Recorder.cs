@@ -23,6 +23,9 @@ public sealed class Recorder(long frequency, long startQpc, MonitorLayout layout
 
     public MouseRecordMode Mode { get; } = mode;
 
+    /// <summary>The monitors now; replaced when the display layout changes during the recording.</summary>
+    public MonitorLayout Layout { get; set; } = layout;
+
     public List<MacroAction> Actions { get; } = [];
 
     private readonly List<(long Time, PixelPoint Point)> _windowClicks = [];
@@ -118,7 +121,7 @@ public sealed class Recorder(long frequency, long startQpc, MonitorLayout layout
             return;
         }
 
-        var (dx, dy) = absolute ? _absolute.Convert(x, y, virtualDesktop ? layout.VirtualDesktop : layout.Primary.Bounds) : (x, y);
+        var (dx, dy) = absolute ? _absolute.Convert(x, y, virtualDesktop ? Layout.VirtualDesktop : Layout.Primary.Bounds) : (x, y);
         if (_deltas.Add(qpc, dx, dy) is { } step)
         {
             Add(step);
@@ -150,7 +153,8 @@ public sealed class Recorder(long frequency, long startQpc, MonitorLayout layout
 
     private MouseTarget Target(HookRecord r)
     {
-        var monitor = layout.Monitors.FirstOrDefault(m => m.Bounds.Contains(r.X, r.Y)) ?? layout.Primary;
+        var current = Layout;
+        var monitor = current.Monitors.FirstOrDefault(m => m.Bounds.Contains(r.X, r.Y)) ?? current.Primary;
         return MouseTarget.FromScreen(r.X, r.Y, monitor);
     }
 

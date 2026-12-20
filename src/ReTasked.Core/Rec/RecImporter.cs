@@ -9,7 +9,9 @@ namespace ReTasked.Core.Rec;
 /// <param name="LogicalHeight">Logical height of the recording screen.</param>
 /// <param name="ScalePercent">Windows scaling at recording time, 100-500.</param>
 /// <param name="MonitorId">Monitor id stored in the imported macro; the mapper falls back to the primary monitor when it is not present.</param>
-public sealed record RecImportOptions(int LogicalWidth, int LogicalHeight, int ScalePercent = 100, string MonitorId = "rec-import");
+/// <param name="PhysicalWidth">Physical width of the recording screen when known (the logical size does not round-trip at every scale); 0 = from the logical size.</param>
+/// <param name="PhysicalHeight">Physical height of the recording screen when known; 0 = from the logical size.</param>
+public sealed record RecImportOptions(int LogicalWidth, int LogicalHeight, int ScalePercent = 100, string MonitorId = "rec-import", int PhysicalWidth = 0, int PhysicalHeight = 0);
 
 public sealed record RecImportResult(Macro Macro, int RecordCount, bool OrphanKeyDownRemoved);
 
@@ -45,7 +47,11 @@ public static class RecImporter
         var scale = options.ScalePercent;
         var monitor = new MonitorInfo(
             options.MonitorId,
-            new PixelRect(0, 0, RecCoordinates.ToPhysical(options.LogicalWidth - 1, scale) + 1, RecCoordinates.ToPhysical(options.LogicalHeight - 1, scale) + 1),
+            new PixelRect(
+                0,
+                0,
+                options.PhysicalWidth > 0 ? options.PhysicalWidth : RecCoordinates.ToPhysical(options.LogicalWidth - 1, scale) + 1,
+                options.PhysicalHeight > 0 ? options.PhysicalHeight : RecCoordinates.ToPhysical(options.LogicalHeight - 1, scale) + 1),
             96 * scale / 100,
             true);
 
@@ -65,7 +71,9 @@ public static class RecImporter
                 previous = time;
             }
 
-            elapsedMs += unchecked(time - previous); // DWORD tick: unsigned difference survives the 49.7-day wrap
+            // DWORD tick: the unsigned difference survives the 49.7-day wrap; a step back (a clock change) is a huge difference and counts as 0.
+            var step = unchecked(time - previous);
+            elapsedMs += step > int.MaxValue ? 0 : step;
             previous = time;
             macro.Actions.Add(ToAction(i, msg, pL, pH, elapsedMs * 1000, monitor, scale));
         }
@@ -95,8 +103,9 @@ public static class RecImporter
             var msg = BinaryPrimitives.ReadUInt32LittleEndian(data[i..]);
             if (msg is >= WmMouseMove and <= WmMButtonUp)
             {
-                maxX = Math.Max(maxX, (int)Math.Clamp(BinaryPrimitives.ReadUInt32LittleEndian(data[(i + 4)..]), 0u, short.MaxValue));
-                maxY = Math.Max(maxY, (int)Math.Clamp(BinaryPrimitives.ReadUInt32LittleEndian(data[(i + 8)..]), 0u, short.MaxValue));
+                // Signed: a point on a monitor left of or above the primary is negative and says nothing about the scale.
+                maxX = Math.Max(maxX, Math.Clamp(BinaryPrimitives.ReadInt32LittleEndian(data[(i + 4)..]), 0, short.MaxValue));
+                maxY = Math.Max(maxY, Math.Clamp(BinaryPrimitives.ReadInt32LittleEndian(data[(i + 8)..]), 0, short.MaxValue));
             }
         }
 
