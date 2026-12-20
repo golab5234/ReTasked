@@ -93,7 +93,7 @@
     <Thickness x:Key="Bar.GroupMargin">3,0,3,0</Thickness>
     <Thickness x:Key="Bar.ButtonMargin">1</Thickness>
     <Visibility x:Key="Bar.SeparatorVisibility">Collapsed</Visibility>
-    <Visibility x:Key="Bar.LabelVisibility">Collapsed</Visibility>
+    <Visibility x:Key="Bar.LabelVisibility">Visible</Visibility>
     <!-- Idle bar: content opacity when dimmed (OLED), visible strip in DIP when hidden at an edge. -->
     <sys:Double x:Key="Bar.DimOpacity">0.35</sys:Double>
     <sys:Double x:Key="Bar.Peek">4</sys:Double>

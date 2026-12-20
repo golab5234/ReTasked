@@ -28,7 +28,7 @@ Both versions run on **Windows 11 x64 (25H2 or newer)** and include .NET. The in
 
 ## Fix a pause without recording again
 
-Click the pencil icon (**Actions**) and select **Key T Pressed**. To see the button names shown above, open the three-dot menu and select **Show labels under icons**.
+Click the pencil icon (**Actions**) and select **Key T Pressed**. To show or hide button names, open the three-dot menu and toggle **Show labels under icons**.
 
 In this example the pause before the T is 750 ms. Change **Delay (ms)** to `100`, click **Update action**, then **Apply macro**. Replay it in Notepad to see the shorter pause. Use **Save** on the toolbar to keep the edited macro.
 

@@ -91,6 +91,32 @@ public class BarWindowTests
     }
 
     [WpfFact]
+    public void M1_020_Toolbar_labels_follow_the_menu_checkmark()
+    {
+        var window = new MainWindow(ThemeResources.Create(AppTheme.Dark));
+        try
+        {
+            var settings = new Storage.AppSettings();
+            var item = (MenuItem)window.FindName("LabelsItem");
+            var label = (TextBlock)window.FindName("RecordLabel");
+            window.Bind(settings);
+            Assert.True(item.IsChecked);
+            Assert.Equal(Visibility.Visible, label.Visibility);
+            foreach (var show in new[] { false, true })
+            {
+                item.IsChecked = show;
+                item.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+                Assert.Equal(show, settings.BarLabels);
+                Assert.Equal(show ? Visibility.Visible : Visibility.Collapsed, label.Visibility);
+            }
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [WpfFact]
     public async Task M1_020_Taskbar_activation_wakes_the_idle_bar()
     {
         var window = new MainWindow(ThemeResources.Create(AppTheme.Dark));
