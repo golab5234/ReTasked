@@ -361,8 +361,14 @@ public partial class App : Application
         try
         {
             var macro = AtomicFile.ReadMacro(path);
+            // A hotkey may have started recording or playback while the question was open.
+            if (!_session.SetMacro(macro, trusted: false))
+            {
+                window.ShowMessage("State.Busy");
+                return;
+            }
+
             _keeper.Opened(macro, path);
-            _session.SetMacro(macro, trusted: false);
             window.ShowMessage("State.Opened", name);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidDataException or MacroFormatException)
@@ -420,8 +426,14 @@ public partial class App : Application
         }
 
         result.Macro.Name = Path.GetFileNameWithoutExtension(path);
+        // A hotkey may have started recording or playback while the question was open.
+        if (!_session.SetMacro(result.Macro, trusted: false))
+        {
+            window.ShowMessage("State.Busy");
+            return;
+        }
+
         var kept = _keeper.RecordingFinished(result.Macro); // not a .retask yet: unsaved, kept in the history
-        _session.SetMacro(result.Macro, trusted: false);
         window.ShowMessage(kept ? "State.Imported" : "State.HistoryFailed", name);
     }
 

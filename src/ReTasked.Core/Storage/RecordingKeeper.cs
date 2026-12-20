@@ -63,8 +63,6 @@ public sealed class RecordingKeeper(ISaveDialogs dialogs, MacroSaver saver, Reco
         {
             HistoryPath = history.Add(macro, now());
             HistoryError = null;
-            draft.Clear();
-            return true;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
@@ -72,6 +70,17 @@ public sealed class RecordingKeeper(ISaveDialogs dialogs, MacroSaver saver, Reco
             HistoryError = e.GetType().Name; // the draft stays as the copy on disk
             return false;
         }
+
+        try
+        {
+            draft.Clear();
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            // the history has the recording; a leftover draft is overwritten by the next recording
+        }
+
+        return true;
     }
 
     /// <summary>An edit of the current macro: unsaved, and it replaces the history entry of the macro it came from (an edit does not
