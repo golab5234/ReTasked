@@ -60,6 +60,30 @@ public sealed class AppSettings
 
     public bool RecoveredFromCorruption { get; private set; }
 
+    /// <summary>The file exists but could not be read (locked by another program, no rights): defaults are used and
+    /// <see cref="Save"/> leaves the file alone, so the owner's settings are never replaced by defaults.</summary>
+    public bool Unreadable { get; private set; }
+
+    private static string? ReadWithRetry(string path)
+    {
+        for (var attempt = 0; ; attempt++)
+        {
+            try
+            {
+                return File.ReadAllText(path);
+            }
+            catch (Exception e) when (e is IOException and not FileNotFoundException and not DirectoryNotFoundException or UnauthorizedAccessException)
+            {
+                if (attempt >= 10)
+                {
+                    return null;
+                }
+
+                Thread.Sleep(100); // an antivirus scan or a sync tool holds the file for a moment
+            }
+        }
+    }
+
     private static string Pick(string? value, string fallback, params string[] allowed) =>
         value is not null && allowed.Contains(value, StringComparer.Ordinal) ? value : fallback;
 
@@ -71,9 +95,14 @@ public sealed class AppSettings
             return s;
         }
 
+        if (ReadWithRetry(path) is not { } text)
+        {
+            return new AppSettings { UpdateChannel = s.UpdateChannel, Unreadable = true };
+        }
+
         try
         {
-            var node = JsonNode.Parse(File.ReadAllText(path)) as JsonObject ?? throw new JsonException("not an object");
+            var node = JsonNode.Parse(text) as JsonObject ?? throw new JsonException("not an object");
             s._raw = node;
             s.FirstRecordingWarningShown = node["firstRecordingWarningShown"]?.GetValue<bool>() ?? false;
             s.ClicksOnly = node["clicksOnly"]?.GetValue<bool>() ?? false;
@@ -108,7 +137,7 @@ public sealed class AppSettings
                 }
             }
         }
-        catch (Exception e) when (e is JsonException or InvalidOperationException or FormatException or IOException or UnauthorizedAccessException)
+        catch (Exception e) when (e is JsonException or InvalidOperationException or FormatException or ArgumentException)
         {
             try
             {
@@ -127,6 +156,11 @@ public sealed class AppSettings
 
     public void Save(string path)
     {
+        if (Unreadable)
+        {
+            return;
+        }
+
         _raw["schemaVersion"] = SchemaVersion;
         _raw["firstRecordingWarningShown"] = FirstRecordingWarningShown;
         _raw["clicksOnly"] = ClicksOnly;

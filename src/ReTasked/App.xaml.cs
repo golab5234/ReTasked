@@ -28,6 +28,7 @@ public partial class App : Application
     private MacroSession? _session;
     private DispatcherTimer? _heartbeat;
     private SingleInstance? _instance;
+    private ErrorHandling? _errors;
     private AppPaths _paths = AppPaths.Current();
     private AppSettings _settings = new();
     private RecordingKeeper? _keeper;
@@ -74,16 +75,28 @@ public partial class App : Application
                 return;
             }
 
-            new ErrorHandling(_paths.Logs).Install(this);
+            _errors = new ErrorHandling(_paths.Logs);
+            _errors.Install(this);
         }
 
-        try
+        if (_smoke is not null)
+        {
+            try
+            {
+                Start(files, timing);
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+                _smoke.Fail(ex);
+            }
+        }
+        else if (_errors is not null)
+        {
+            StartupGuard.Run(() => Start(files, timing), _errors.Show, Shutdown);
+        }
+        else
         {
             Start(files, timing);
-        }
-        catch (Exception ex) when (_smoke is not null)
-        {
-            _smoke.Fail(ex);
         }
     }
 

@@ -65,7 +65,8 @@ public sealed class ErrorHandling
         return report;
     }
 
-    private void Show(Exception e)
+    /// <summary>Logs the error and shows the error window (one at a time).</summary>
+    public void Show(Exception e)
     {
         var report = Log(e);
         if (Interlocked.Exchange(ref _showing, 1) == 1)
