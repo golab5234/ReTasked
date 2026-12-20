@@ -25,7 +25,7 @@ public sealed class SettingsSafetyTests
     }
 
     [Fact]
-    public async Task M2_035_A_briefly_locked_file_is_not_replaced_by_defaults()
+    public void M2_035_A_briefly_locked_file_is_not_replaced_by_defaults()
     {
         var path = Path.Combine(Path.GetTempPath(), "retasked-lock-" + Guid.NewGuid().ToString("N") + ".json");
         try
@@ -34,10 +34,15 @@ public sealed class SettingsSafetyTests
             AppSettings s;
             using (var held = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.None))
             {
-                var ct = TestContext.Current.CancellationToken;
-                var unlock = Task.Run(async () => { await Task.Delay(150, ct); held.Dispose(); }, ct);
+                // A dedicated thread: a busy thread pool on a build machine must not keep the file locked longer.
+                var unlock = new Thread(() =>
+                {
+                    Thread.Sleep(150);
+                    held.Dispose();
+                });
+                unlock.Start();
                 s = AppSettings.Load(path);
-                await unlock;
+                unlock.Join();
             }
 
             Assert.Equal(7, s.Loops);
