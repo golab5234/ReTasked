@@ -19,6 +19,7 @@
                 <ComboBoxItem Content="{l:Tr Editor.Button}"/>
                 <ComboBoxItem Content="{l:Tr Editor.Delta}"/>
                 <ComboBoxItem Content="{l:Tr Editor.Wheel}"/>
+                <ComboBoxItem Content="{l:Tr Editor.PixelWait}"/>
             </ComboBox>
             <Button x:Name="Insert" Style="{StaticResource TextButton}" Content="{l:Tr Editor.Insert}" Click="OnInsert"/>
             <Button x:Name="Remove" Style="{StaticResource TextButton}" Content="{l:Tr Library.Delete}" Click="OnRemove"/>
@@ -92,6 +93,31 @@
                         <ComboBoxItem Content="{l:Tr Editor.X2}"/>
                     </ComboBox>
                     <CheckBox x:Name="Flag" MinHeight="28" Click="OnChoice"/>
+                    <StackPanel x:Name="PixelPanel" Visibility="Collapsed">
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                            <Button x:Name="PickButton" Style="{StaticResource TextButton}" Content="{l:Tr Editor.Pixel.Pick}" Click="OnPick"
+                                    AutomationProperties.AutomationId="PixelPick"/>
+                            <Button x:Name="TestButton" Style="{StaticResource TextButton}" Content="{l:Tr Editor.Pixel.Test}" Click="OnTest"
+                                    AutomationProperties.AutomationId="PixelTest"/>
+                        </StackPanel>
+                        <TextBlock x:Name="ColorLabel" Style="{StaticResource Text.Body}" Text="{l:Tr Editor.Pixel.Color}"/>
+                        <DockPanel Margin="0,4,0,12">
+                            <Border x:Name="Swatch" DockPanel.Dock="Left" Width="28" Height="28" Margin="0,0,8,0" BorderThickness="1"
+                                    BorderBrush="{DynamicResource Brush.Text.Primary}" AutomationProperties.Name="{l:Tr Editor.Pixel.Color}"/>
+                            <TextBox x:Name="ColorBox" AutomationProperties.LabeledBy="{Binding ElementName=ColorLabel}" TextChanged="OnColorText"/>
+                        </DockPanel>
+                        <TextBlock x:Name="ToleranceLabel" Style="{StaticResource Text.Body}" Text="{l:Tr Editor.Pixel.Tolerance}"/>
+                        <TextBox x:Name="ToleranceBox" AutomationProperties.LabeledBy="{Binding ElementName=ToleranceLabel}" Margin="0,4,0,12"/>
+                        <TextBlock x:Name="TimeoutLabel" Style="{StaticResource Text.Body}" Text="{l:Tr Editor.Pixel.Timeout}"/>
+                        <TextBox x:Name="TimeoutBox" AutomationProperties.LabeledBy="{Binding ElementName=TimeoutLabel}" Margin="0,4,0,12"/>
+                        <TextBlock x:Name="OnTimeoutLabel" Style="{StaticResource Text.Body}" Text="{l:Tr Editor.Pixel.OnTimeout}"/>
+                        <ComboBox x:Name="OnTimeoutChoice" SelectionChanged="OnChoice" AutomationProperties.LabeledBy="{Binding ElementName=OnTimeoutLabel}" Margin="0,4,0,12">
+                            <ComboBoxItem Content="{l:Tr Editor.Pixel.Stop}"/>
+                            <ComboBoxItem Content="{l:Tr Editor.Pixel.Continue}"/>
+                        </ComboBox>
+                        <TextBlock x:Name="PixelInfo" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"
+                                   AutomationProperties.AutomationId="PixelInfo"/>
+                    </StackPanel>
                 </StackPanel>
             </ScrollViewer>
         </Grid>

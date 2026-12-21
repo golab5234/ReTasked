@@ -1,0 +1,25 @@
+<UserControl x:Class="ReTasked.Preferences.HotkeysPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:ReTasked.Localization">
+    <!-- Every shortcut of the program. A row button starts typing a new shortcut (global shortcuts are paused meanwhile). -->
+    <StackPanel HorizontalAlignment="Left">
+        <TextBlock Style="{DynamicResource Text.Caption}" TextWrapping="Wrap" Text="{l:Tr Hotkeys.Hint}" Margin="0,0,0,8"
+                   MaxWidth="{DynamicResource Notice.Width}" HorizontalAlignment="Left" />
+        <Grid x:Name="Rows">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" MinWidth="150" />
+                <ColumnDefinition Width="Auto" MinWidth="160" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+        </Grid>
+        <TextBlock x:Name="Warnings" Style="{DynamicResource Text.Body}" TextWrapping="Wrap" Margin="0,8,0,0" Visibility="Collapsed"
+                   MaxWidth="{DynamicResource Notice.Width}" HorizontalAlignment="Left"
+                   AutomationProperties.AutomationId="HotkeyWarnings" />
+        <TextBlock x:Name="Message" Style="{DynamicResource Text.Body}" TextWrapping="Wrap" Margin="0,8,0,0" Visibility="Collapsed"
+                   MaxWidth="{DynamicResource Notice.Width}" HorizontalAlignment="Left"
+                   AutomationProperties.LiveSetting="Assertive" AutomationProperties.AutomationId="HotkeyMessage" />
+        <Button x:Name="ResetAllButton" Style="{DynamicResource TextButton}" HorizontalAlignment="Left" Margin="0,8,0,0"
+                Content="{l:Tr Hotkeys.ResetAll}" Click="OnResetAll" AutomationProperties.AutomationId="HotkeysResetAll" />
+    </StackPanel>
+</UserControl>

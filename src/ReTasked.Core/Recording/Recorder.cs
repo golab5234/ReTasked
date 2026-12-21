@@ -33,14 +33,28 @@ public sealed class Recorder(long frequency, long startQpc, MonitorLayout layout
     // The UI can receive the command before the privacy buffer releases the button events.
     public void ExcludeClick(long qpc, PixelPoint point) => _windowClicks.Add((TimeUs(qpc), point));
 
+    private readonly List<(long Time, int[] Vks)> _chords = [];
+
+    /// <summary>A shortcut with modifiers fired at <paramref name="qpc"/> while these modifier keys were held (also the record shortcut
+    /// at the start and at the end): their press before it and their release after it are left out of the recording.</summary>
+    public void ExcludeChord(long qpc, IReadOnlyCollection<int> modifierVks)
+    {
+        ArgumentNullException.ThrowIfNull(modifierVks);
+        if (modifierVks.Count > 0)
+        {
+            _chords.Add((TimeUs(qpc), [.. modifierVks]));
+        }
+    }
+
     public IEnumerable<MacroAction> Snapshot()
     {
-        if (_windowClicks.Count == 0)
+        if (_windowClicks.Count == 0 && _chords.Count == 0)
         {
             return Actions;
         }
 
         var omit = new HashSet<int>();
+        OmitChordModifiers(omit);
         int next = 0, down = -1, up = -1;
         foreach (var (time, point) in _windowClicks)
         {
@@ -81,6 +95,52 @@ public sealed class Recorder(long frequency, long startQpc, MonitorLayout layout
             }
         }
         return Actions.Where((_, i) => !omit.Contains(i));
+    }
+
+    private void OmitChordModifiers(HashSet<int> omit)
+    {
+        foreach (var (time, vks) in _chords)
+        {
+            foreach (var vk in vks)
+            {
+                var down = -1;
+                var after = Actions.Count;
+                for (var i = 0; i < Actions.Count; i++)
+                {
+                    if (Actions[i] is not KeyAction k || k.Vk != vk)
+                    {
+                        continue;
+                    }
+
+                    if (k.TimeUs > time)
+                    {
+                        after = i;
+                        break;
+                    }
+
+                    down = k.Down ? i : -1;
+                }
+
+                if (down >= 0)
+                {
+                    omit.Add(down);
+                }
+
+                for (var i = after; i < Actions.Count; i++)
+                {
+                    if (Actions[i] is KeyAction { Down: false } u && u.Vk == vk)
+                    {
+                        omit.Add(i);
+                        break;
+                    }
+
+                    if (Actions[i] is KeyAction { Down: true } again && again.Vk == vk)
+                    {
+                        break;
+                    }
+                }
+            }
+        }
     }
 
     public void AddHook(in HookRecord r)

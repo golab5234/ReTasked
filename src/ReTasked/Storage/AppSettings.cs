@@ -1,6 +1,8 @@
 using System.IO;
+using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using ReTasked.Core.Safety;
 
 namespace ReTasked.Storage;
 
@@ -57,6 +59,12 @@ public sealed class AppSettings
     public bool RandomOn { get; set; }
 
     public int RandomMs { get; set; } = 20;
+
+    /// <summary>Record, play, stop and the bar commands. Stored as the "hotkeys" object; read on its own, so a bad entry never resets other settings.</summary>
+    public HotkeySettings Hotkeys { get; set; } = HotkeySettings.Default;
+
+    /// <summary>The stored hotkeys could not be used as they were (an unreadable entry or a set that breaks the rules).</summary>
+    public bool HotkeysRepaired { get; set; }
 
     public bool RecoveredFromCorruption { get; private set; }
 
@@ -126,6 +134,11 @@ public sealed class AppSettings
             s.SpeedPermille = Math.Clamp(node["speedPermille"]?.GetValue<int>() ?? 1000, 100, 10_000);
             s.RandomOn = node["randomOn"]?.GetValue<bool>() ?? false;
             s.RandomMs = Math.Clamp(node["randomMs"]?.GetValue<int>() ?? 20, 1, 1000);
+            if (node.TryGetPropertyValue("hotkeys", out var hotkeys))
+            {
+                (s.Hotkeys, s.HotkeysRepaired) = hotkeys is JsonObject h ? HotkeyStore.FromJson(h) : (HotkeySettings.Default, hotkeys is not null);
+            }
+
             if (node["barPositions"] is JsonObject positions)
             {
                 foreach (var (key, value) in positions)
@@ -180,6 +193,7 @@ public sealed class AppSettings
         _raw["speedPermille"] = SpeedPermille;
         _raw["randomOn"] = RandomOn;
         _raw["randomMs"] = RandomMs;
+        _raw["hotkeys"] = HotkeyStore.ToJson(Hotkeys);
         var positions = new JsonObject();
         foreach (var (key, (x, y)) in BarPositions)
         {
@@ -189,7 +203,7 @@ public sealed class AppSettings
         _raw["barPositions"] = positions;
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         var tmp = path + ".tmp";
-        File.WriteAllText(tmp, _raw.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
+        File.WriteAllText(tmp, _raw.ToJsonString(new JsonSerializerOptions { WriteIndented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping }));
         File.Move(tmp, path, overwrite: true);
     }
 }

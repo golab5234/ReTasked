@@ -24,6 +24,10 @@ public partial class PreviewWindow : Window
             s.WindowSwitchKeys,
             s.UnknownActions,
             (s.DurationUs / 1_000_000.0).ToString("0.0", CultureInfo.CurrentCulture));
+        if (s.PixelWaits > 0)
+        {
+            SummaryText.Text += Environment.NewLine + string.Format(CultureInfo.CurrentCulture, Loc.Get("Preview.PixelWaits"), s.PixelWaits);
+        }
         var game = Core.Playback.ActionTranslator.IsGameMode(macro.Actions);
         Actions.ItemsSource = macro.Actions.Select(action => MacroPreview.Describe(action, game)).ToList();
         if (s.HasCriticalUnknown)

@@ -4,6 +4,10 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Added
+- A Shortcuts page in the settings: change Record, Play, the emergency stop and every toolbar command by pressing the new keys. Shortcuts are saved and kept after a restart, apply at once and are checked against Windows shortcuts, typing keys and each other. With Ctrl, Shift or Alt shortcuts the modifiers are not recorded and playback waits until you release them.
+- A "Wait for colour" action in the editor: playback waits until a screen pixel has a colour (with a tolerance and a time limit), with Point and Test buttons. Older versions refuse to play macros that contain it.
+
 ## [0.3.1]
 
 Bug fixes only. Close ReTasked before upgrading.

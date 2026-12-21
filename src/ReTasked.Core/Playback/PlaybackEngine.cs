@@ -1,5 +1,7 @@
+using ReTasked.Core.Mapping;
 using ReTasked.Core.Model;
 using ReTasked.Core.Ports;
+using ReTasked.Core.Safety;
 
 namespace ReTasked.Core.Playback;
 
@@ -24,6 +26,12 @@ public sealed class PlaybackOptions
     /// <summary>Virtual keys of the program's own hotkeys: never replayed, even from an imported recording.</summary>
     public IReadOnlySet<int> OwnHotkeyVks { get; init; } = new HashSet<int>();
 
+    /// <summary>Shortcuts with modifiers: a key press that would complete one of them with the modifiers the playback holds is not replayed.</summary>
+    public IReadOnlySet<Hotkey> OwnChords { get; init; } = new HashSet<Hotkey>();
+
+    /// <summary>Wait until the user lets go of Ctrl, Shift, Alt and Win before the first action (they still hold the play shortcut).</summary>
+    public bool WaitForModifierRelease { get; init; }
+
     public static long NextJitterUs(Random rng, int maxUs)
     {
         ArgumentNullException.ThrowIfNull(rng);
@@ -42,7 +50,8 @@ public enum PlaybackOutcome
     Failed,
 }
 
-public sealed record PlaybackResult(PlaybackOutcome Outcome, int Iterations, int Stalls, string Reason, Exception? Error = null);
+/// <param name="MessageKey">A localisation key that explains the end better than the outcome (a pixel wait that timed out...).</param>
+public sealed record PlaybackResult(PlaybackOutcome Outcome, int Iterations, int Stalls, string Reason, Exception? Error = null, string? MessageKey = null);
 
 /// <summary>Why playback must wait (an elevated foreground window, the secure desktop...). Null = go on.</summary>
 public interface IPauseSource
@@ -76,6 +85,19 @@ public sealed class PlaybackEngine(
     /// <summary>Called with the send time of every action (tests and the timing histogram).</summary>
     public Action<long>? Sent { get; set; }
 
+    /// <summary>Re-read interval of a pixel wait, in milliseconds (real time, independent of the playback speed).</summary>
+    public const int PixelPollMs = 50;
+
+    public const string PixelTimeoutKey = "State.PixelTimeout";
+    public const string PixelReadFailedKey = "State.PixelReadFailed";
+    public const string ReleaseKeysKey = "Pause.ReleaseKeys";
+
+    /// <summary>Reads screen pixels for pixel waits; null = a macro with a pixel wait fails.</summary>
+    public IPixelSource? Pixels { get; set; }
+
+    /// <summary>Where a pixel wait reads now (the monitors may have changed); default: the stored point.</summary>
+    public Func<PixelWaitAction, (PixelPoint? Point, string? ProblemKey)>? ResolvePixel { get; set; }
+
     public PlaybackResult Run(IReadOnlyList<MacroAction> actions, IActionTranslator translator, PlaybackOptions options)
     {
         var scheduler = new Scheduler(clock.Frequency, options.SpeedPermille);
@@ -90,15 +112,23 @@ public sealed class PlaybackEngine(
             }
 
             var duration = Math.Max(actions.Count > 0 ? actions[^1].TimeUs : 0, 1000);
+            var pollTicks = Math.Max(1, clock.Frequency * PausePollMs / 1000);
+            if (options.WaitForModifierRelease && !WaitForModifiersReleased(pollTicks))
+            {
+                return Result(PlaybackOutcome.Stopped);
+            }
+
             scheduler.Start(clock.Now);
             var deadline = options.MaxDurationUs > 0
                 ? (long)Int128.Min(long.MaxValue, scheduler.T0 + (Int128)options.MaxDurationUs * clock.Frequency / 1_000_000)
                 : long.MaxValue;
-            var pollTicks = Math.Max(1, clock.Frequency * PausePollMs / 1000);
             Span<InputEvent> buffer = stackalloc InputEvent[4];
             long iterationBase = 0;
+            var hasPixelWait = actions.Any(a => a is PixelWaitAction);
+            var repeatGap = Math.Max(1, clock.Frequency * PixelPollMs / 1000);
             while (options.Loops == 0 || iterations < options.Loops)
             {
+                var iterationStart = clock.Now;
                 for (var i = 0; i < actions.Count; i++)
                 {
                     if (CheckStop())
@@ -159,7 +189,17 @@ public sealed class PlaybackEngine(
 
                     scheduler.Observe(now, due);
 
-                    var n = Filter(buffer[..translator.Translate(actions[i], buffer)], options.OwnHotkeyVks);
+                    if (actions[i] is PixelWaitAction wait)
+                    {
+                        if (WaitForPixel(wait, scheduler, deadline, pollTicks) is { } end)
+                        {
+                            return end with { Iterations = iterations, Stalls = scheduler.Stalls };
+                        }
+
+                        continue;
+                    }
+
+                    var n = Filter(buffer[..translator.Translate(actions[i], buffer)], options.OwnHotkeyVks, options.OwnChords);
                     if (!held.Send(sink, buffer[..n], stop))
                     {
                         if (stop.IsSet)
@@ -178,6 +218,19 @@ public sealed class PlaybackEngine(
                 if (stop.FinishIterationRequested)
                 {
                     return Result(PlaybackOutcome.Stopped);
+                }
+
+                // A repeat of a macro with a colour wait starts at least one poll after the previous one: a colour that matches at once
+                // never turns a short loop into a busy loop (reads and clicks as fast as possible). The schedule moves with the gap.
+                if (hasPixelWait && (options.Loops == 0 || iterations < options.Loops) && clock.Now < iterationStart + repeatGap)
+                {
+                    scheduler.Pause(clock.Now);
+                    if (!waiter.WaitUntil(Math.Min(deadline, iterationStart + repeatGap)) || CheckStop())
+                    {
+                        return Result(PlaybackOutcome.Stopped);
+                    }
+
+                    scheduler.Resume(clock.Now);
                 }
             }
 
@@ -204,9 +257,9 @@ public sealed class PlaybackEngine(
             new(outcome, iterations, scheduler.Stalls, reason ?? stop.Reason);
     }
 
-    private static int Filter(Span<InputEvent> events, IReadOnlySet<int> ownHotkeys)
+    private int Filter(Span<InputEvent> events, IReadOnlySet<int> ownHotkeys, IReadOnlySet<Hotkey> ownChords)
     {
-        if (ownHotkeys.Count == 0)
+        if (ownHotkeys.Count == 0 && ownChords.Count == 0)
         {
             return events.Length;
         }
@@ -214,7 +267,7 @@ public sealed class PlaybackEngine(
         var n = 0;
         foreach (var e in events)
         {
-            if (e.Kind == InputKind.Key && ownHotkeys.Contains(e.Vk))
+            if (e.Kind == InputKind.Key && (ownHotkeys.Contains(e.Vk) || (e.Down && ownChords.Count > 0 && ownChords.Contains(new Hotkey(e.Vk, held.HeldModifiers())))))
             {
                 continue;
             }
@@ -223,6 +276,119 @@ public sealed class PlaybackEngine(
         }
 
         return n;
+    }
+
+    /// <summary>The play shortcut may still be held: start only after Ctrl, Shift, Alt and Win are up. False = stopped meanwhile.</summary>
+    private bool WaitForModifiersReleased(long pollTicks)
+    {
+        var told = false;
+        while (ModifierHeld())
+        {
+            if (!told)
+            {
+                Paused?.Invoke(ReleaseKeysKey);
+                told = true;
+            }
+
+            if (!waiter.WaitUntil(clock.Now + pollTicks) || CheckStop())
+            {
+                return false;
+            }
+        }
+
+        if (told)
+        {
+            Resumed?.Invoke();
+        }
+
+        return true;
+
+        bool ModifierHeld()
+        {
+            foreach (var vk in (ReadOnlySpan<int>)[0xA0, 0xA1, 0xA2, 0xA3, 0xA4, 0xA5, 0x5B, 0x5C])
+            {
+                if (physical.IsPhysicallyDown(vk))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+    }
+
+    /// <summary>A pixel wait: the schedule stands still, the pixel is read every <see cref="PixelPollMs"/> ms of real time, paused time
+    /// (lock screen, UAC) neither reads nor counts towards the limit, and afterwards the schedule moves by the whole wait, so the next
+    /// actions keep their spacing. Null = go on; otherwise how the playback ends.</summary>
+    private PlaybackResult? WaitForPixel(PixelWaitAction wait, Scheduler scheduler, long deadline, long pausePollTicks)
+    {
+        scheduler.Pause(clock.Now);
+        var poll = Math.Max(1, clock.Frequency * PixelPollMs / 1000);
+        var limit = (long)((Int128)wait.TimeoutMs * clock.Frequency / 1000);
+        long active = 0;
+        var mark = clock.Now;
+        while (true)
+        {
+            if (CheckStop())
+            {
+                return Ended(PlaybackOutcome.Stopped, stop.Reason);
+            }
+
+            if (Pauses?.PauseReason() is { } reason)
+            {
+                if (!WaitWhilePaused(scheduler, reason, deadline, pausePollTicks, moveSchedule: false))
+                {
+                    return Ended(PlaybackOutcome.Stopped, stop.Reason);
+                }
+
+                mark = clock.Now;
+                continue;
+            }
+
+            var now = clock.Now;
+            if (now >= deadline)
+            {
+                return Ended(PlaybackOutcome.LimitReached, "The time limit was reached.");
+            }
+
+            active += now - mark;
+            mark = now;
+            var (point, problem) = ResolvePixel?.Invoke(wait) ?? (new PixelPoint(wait.X, wait.Y), null);
+            if (problem is not null || point is not { } p)
+            {
+                return Ended(PlaybackOutcome.Failed, "The monitor of a pixel wait is missing or changed.", problem ?? PixelMapper.MonitorMissing);
+            }
+
+            if (Pixels is null || !Pixels.TryRead(p.X, p.Y, out var rgb))
+            {
+                return Ended(PlaybackOutcome.Failed, "The screen pixel could not be read.", PixelReadFailedKey);
+            }
+
+            if (wait.Matches(rgb))
+            {
+                break;
+            }
+
+            if (active >= limit)
+            {
+                if (wait.OnTimeout == PixelTimeoutAction.Stop)
+                {
+                    return Ended(PlaybackOutcome.Stopped, "A pixel wait reached its time limit.", PixelTimeoutKey);
+                }
+
+                break;
+            }
+
+            if (!waiter.WaitUntil(Math.Min(deadline, clock.Now + Math.Min(poll, limit - active))) || CheckStop())
+            {
+                return Ended(PlaybackOutcome.Stopped, stop.Reason);
+            }
+        }
+
+        scheduler.Resume(clock.Now);
+        return null;
+
+        static PlaybackResult Ended(PlaybackOutcome outcome, string reason, string? key = null) => new(outcome, 0, 0, reason, null, key);
     }
 
     private bool CheckStop()
@@ -236,10 +402,14 @@ public sealed class PlaybackEngine(
     }
 
     /// <summary>Pause: release what we hold, move t0 by the pause length, never press again what was held. False = stopped while paused.</summary>
-    private bool WaitWhilePaused(Scheduler scheduler, string reason, long deadline, long pollTicks)
+    private bool WaitWhilePaused(Scheduler scheduler, string reason, long deadline, long pollTicks, bool moveSchedule = true)
     {
         held.ReleaseAll(sink, physical);
-        scheduler.Pause(clock.Now);
+        if (moveSchedule)
+        {
+            scheduler.Pause(clock.Now);
+        }
+
         Paused?.Invoke(reason);
         do
         {
@@ -262,7 +432,11 @@ public sealed class PlaybackEngine(
             held.ReleaseAll(sink, physical);
         }
 
-        scheduler.Resume(clock.Now);
+        if (moveSchedule)
+        {
+            scheduler.Resume(clock.Now);
+        }
+
         Resumed?.Invoke();
         return true;
     }

@@ -22,6 +22,34 @@ public partial class SettingsWindow : Window
 
         InitializeComponent();
         Appearance.Bind(settings, apply);
+        // The shortcut page fits the screen: it scrolls on small work areas and at large sizes.
+        HotkeysPage.MaxHeight = Math.Max(240, SystemParameters.WorkArea.Height * 0.7);
+        Deactivated += (_, _) => Hotkeys.EndCapture();
+        Closing += (_, _) => Hotkeys.EndCapture();
+    }
+
+    /// <summary>The Shortcuts page, connected to the running program (see <see cref="HotkeysPanel.Bind"/>).</summary>
+    public void BindHotkeys(Core.Safety.HotkeySettings keys, bool repaired, Func<Core.Safety.HotkeySettings, IReadOnlyList<Platform.Safety.HotkeyRegistration>?> apply,
+        Action<bool> suspend, Func<bool> idle) => Hotkeys.Bind(keys, repaired, apply, suspend, idle);
+
+    /// <summary>Opens a page: false = appearance, true = shortcuts.</summary>
+    public void ShowPage(bool hotkeys)
+    {
+        HotkeysTab.IsChecked = hotkeys;
+        AppearanceTab.IsChecked = !hotkeys;
+    }
+
+    private void OnPage(object sender, RoutedEventArgs e)
+    {
+        if (HotkeysPage is null || AppearancePage is null)
+        {
+            return; // during InitializeComponent
+        }
+
+        var hotkeys = HotkeysTab.IsChecked == true;
+        Hotkeys.EndCapture();
+        HotkeysPage.Visibility = hotkeys ? Visibility.Visible : Visibility.Collapsed;
+        AppearancePage.Visibility = hotkeys ? Visibility.Collapsed : Visibility.Visible;
     }
 
     public void ShowRelease(ReleaseNotice? notice)

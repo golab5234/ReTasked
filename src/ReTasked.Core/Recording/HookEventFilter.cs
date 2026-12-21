@@ -103,6 +103,21 @@ public sealed class HookEventFilter(InputSignature signature) : Ports.IPhysicalK
         _down[vk] = down;
         return FilterVerdict.Record;
     }
+    /// <summary>The left and right Shift, Ctrl and Alt keys the real keyboard holds now.</summary>
+    public IReadOnlyList<int> PhysicalModifierKeys()
+    {
+        var keys = new List<int>(2);
+        for (var vk = 0xA0; vk <= 0xA5; vk++)
+        {
+            if (IsPhysicallyDown(vk))
+            {
+                keys.Add(vk);
+            }
+        }
+
+        return keys;
+    }
+
     /// <summary>Ctrl, Shift and Alt as the real keyboard holds them now (from the hook stream).</summary>
     public HotkeyModifiers PhysicalModifiers()
     {

@@ -31,7 +31,7 @@
   <data name="State.Blocked" xml:space="preserve"><value>Zatrzymano: Windows zablokował wejście (okno z wyższymi uprawnieniami?)</value></data>
   <data name="State.Limit" xml:space="preserve"><value>Zatrzymano: osiągnięto limit czasu</value></data>
   <data name="State.Failed" xml:space="preserve"><value>Błąd odtwarzania: {0}</value></data>
-  <data name="State.NothingToPlay" xml:space="preserve"><value>Nie ma czego odtworzyć: najpierw nagraj (F10)</value></data>
+  <data name="State.NothingToPlay" xml:space="preserve"><value>Nie ma czego odtworzyć: najpierw nagraj{0}</value></data>
   <data name="Pause.Elevated" xml:space="preserve"><value>z przodu jest okno z prawami administratora; klawisze zostały zwolnione</value></data>
   <data name="Pause.SecureDesktop" xml:space="preserve"><value>widać bezpieczny pulpit (UAC, blokada lub ekran logowania)</value></data>
   <data name="Pause.ScreenSaver" xml:space="preserve"><value>działa wygaszacz ekranu</value></data>
@@ -56,7 +56,7 @@
   <data name="Privacy.UserPaused" xml:space="preserve"><value>Nagrywanie: klawiatura wstrzymana (klawisz Pause)</value></data>
   <data name="Privacy.ClicksOnly" xml:space="preserve"><value>Nagrywanie tylko kliknięć</value></data>
   <data name="Privacy.FirstWarningTitle" xml:space="preserve"><value>Przed pierwszym nagraniem</value></data>
-  <data name="Privacy.FirstWarning" xml:space="preserve"><value>Gdy nagrywanie jest włączone (F10 włącza i wyłącza), ReTasked zapisuje każdy naciśnięty klawisz. Klawisze wpisywane w polach hasła nie są nagrywane, ale gry i niektóre programy nie zgłaszają pól hasła: naciśnij Pause, aby wstrzymać klawiaturę, albo użyj &quot;Tylko kliknięcia&quot;. Nagrania zostają na tym komputerze.</value></data>
+  <data name="Privacy.FirstWarning" xml:space="preserve"><value>Gdy nagrywanie jest włączone ({0} włącza i wyłącza), ReTasked zapisuje każdy naciśnięty klawisz. Klawisze wpisywane w polach hasła nie są nagrywane, ale gry i niektóre programy nie zgłaszają pól hasła: naciśnij Pause, aby wstrzymać klawiaturę, albo użyj &quot;Tylko kliknięcia&quot;. Nagrania zostają na tym komputerze.</value></data>
   <data name="Privacy.Unavailable" xml:space="preserve"><value>Klawisze nie będą nagrywane: ułatwienia dostępu Windows (UI Automation) nie uruchomiły się, więc nie da się wykryć pól hasła.</value></data>
   <data name="Draft.Failed" xml:space="preserve"><value>Nie udało się zapisać kopii roboczej nagrania; nagranie jest nadal w pamięci.</value></data>
   <data name="Helper.Start" xml:space="preserve"><value>Uruchom pomocnika wejścia (administrator)</value></data>
@@ -297,4 +297,62 @@ Wybrać teraz inny folder?</value></data>
   <data name="State.MixedMoves" xml:space="preserve"><value>Ruchy pulpitu i gry muszą być w osobnych makrach.</value></data>
   <data name="Editor.AtCursor" xml:space="preserve"><value>w miejscu kursora</value></data>
   <data name="Editor.KeepDelta" xml:space="preserve"><value>Przed usunięciem ostatniego ruchu względnego usuń akcje przycisków myszy.</value></data>
+  <data name="Prefs.Hotkeys" xml:space="preserve"><value>Skróty</value></data>
+  <data name="Hotkeys.Hint" xml:space="preserve"><value>Kliknij skrót i naciśnij nowe klawisze. Esc anuluje, Delete lub Backspace wyłącza skrót. Pause zawsze wstrzymuje nagrywanie klawiatury.</value></data>
+  <data name="Hotkeys.Press" xml:space="preserve"><value>Naciśnij nowy skrót...</value></data>
+  <data name="Hotkeys.Off" xml:space="preserve"><value>Wyłączony</value></data>
+  <data name="Hotkeys.Reset" xml:space="preserve"><value>Przywróć</value></data>
+  <data name="Hotkeys.ResetAll" xml:space="preserve"><value>Przywróć wszystkie skróty</value></data>
+  <data name="Hotkeys.NotIdle" xml:space="preserve"><value>Skróty można zmieniać tylko wtedy, gdy nic się nie nagrywa ani nie odtwarza.</value></data>
+  <data name="Hotkeys.Saved" xml:space="preserve"><value>{0}: {1}. Działa od teraz.</value></data>
+  <data name="Hotkeys.SavedOff" xml:space="preserve"><value>{0}: wyłączony.</value></data>
+  <data name="Hotkeys.Repaired" xml:space="preserve"><value>Części zapisanych skrótów nie dało się użyć, więc przywrócono domyślne.</value></data>
+  <data name="Hotkeys.Problem.Duplicate" xml:space="preserve"><value>{0} jest już używany przez "{1}".</value></data>
+  <data name="Hotkeys.Problem.PauseKey" xml:space="preserve"><value>Pause wstrzymuje nagrywanie klawiatury i nie może być skrótem.</value></data>
+  <data name="Hotkeys.Problem.Win" xml:space="preserve"><value>Skróty z klawiszem Windows należą do systemu.</value></data>
+  <data name="Hotkeys.Problem.CtrlAlt" xml:space="preserve"><value>Ctrl+Alt to dla Windows klawisz AltGr (polskie litery), więc nie może być skrótem.</value></data>
+  <data name="Hotkeys.Problem.TypingKey" xml:space="preserve"><value>{0} wpisuje znak. Dodaj Ctrl lub Alt albo użyj klawisza takiego jak F1-F12.</value></data>
+  <data name="Hotkeys.Problem.ReservedKey" xml:space="preserve"><value>Spacja, Enter, Tab i Esc nie mogą być skrótami.</value></data>
+  <data name="Hotkeys.Problem.ModifierOnly" xml:space="preserve"><value>Skrót potrzebuje klawisza oprócz Ctrl, Shift lub Alt.</value></data>
+  <data name="Hotkeys.Problem.Mouse" xml:space="preserve"><value>Przyciski myszy nie mogą być skrótami.</value></data>
+  <data name="Hotkeys.Problem.StopWithModifiers" xml:space="preserve"><value>Stop awaryjny to jeden klawisz bez Ctrl, Shift i Alt, żeby działał niezależnie od tego, co trzymasz.</value></data>
+  <data name="Hotkeys.Problem.StopKeyReused" xml:space="preserve"><value>{0} to klawisz stopu awaryjnego i nie może być częścią innego skrótu.</value></data>
+  <data name="Hotkeys.Warn.F12" xml:space="preserve"><value>Windows rezerwuje F12 dla debuggera: ReTasked nadal go widzi, ale w debugowanym programie F12 może uruchomić debugger.</value></data>
+  <data name="Hotkeys.Warn.StopOff" xml:space="preserve"><value>Klawisz stopu awaryjnego jest wyłączony, więc stop po przesunięciu myszy w róg ekranu jest zawsze włączony.</value></data>
+  <data name="Hotkeys.Taken" xml:space="preserve"><value>{0} jest zajęty przez inny program ({1}). Wybierz inny skrót albo zamknij tamten program.</value></data>
+  <data name="Bar.CornerStopForced" xml:space="preserve"><value>Włączone, bo klawisz stopu awaryjnego jest wyłączony</value></data>
+  <data name="Pause.ReleaseKeys" xml:space="preserve"><value>puść Ctrl, Shift, Alt i Win, aby zacząć</value></data>
+  <data name="State.PixelTimeout" xml:space="preserve"><value>Zatrzymano: kolor nie pojawił się na czas</value></data>
+  <data name="State.PixelReadFailed" xml:space="preserve"><value>Zatrzymano: nie udało się odczytać piksela ekranu</value></data>
+  <data name="State.PixelMonitorMissing" xml:space="preserve"><value>Zatrzymano: monitor czekania na kolor nie jest podłączony</value></data>
+  <data name="State.PixelMonitorChanged" xml:space="preserve"><value>Zatrzymano: monitor czekania na kolor ma inną rozdzielczość lub skalę</value></data>
+  <data name="Preview.PixelWaits" xml:space="preserve"><value>Czekania na kolor ekranu: {0}</value></data>
+  <data name="Editor.PixelWait" xml:space="preserve"><value>Czekaj na kolor</value></data>
+  <data name="Editor.Pixel.Color" xml:space="preserve"><value>Kolor (#RRGGBB)</value></data>
+  <data name="Editor.Pixel.Tolerance" xml:space="preserve"><value>Tolerancja na kanał (0-255)</value></data>
+  <data name="Editor.Pixel.Timeout" xml:space="preserve"><value>Limit czasu (s)</value></data>
+  <data name="Editor.Pixel.OnTimeout" xml:space="preserve"><value>Po upływie limitu</value></data>
+  <data name="Editor.Pixel.Stop" xml:space="preserve"><value>Zatrzymaj makro</value></data>
+  <data name="Editor.Pixel.Continue" xml:space="preserve"><value>Kontynuuj</value></data>
+  <data name="Editor.Pixel.Pick" xml:space="preserve"><value>Wskaż</value></data>
+  <data name="Editor.Pixel.Test" xml:space="preserve"><value>Testuj</value></data>
+  <data name="Editor.Pixel.Picking" xml:space="preserve"><value>Najedź myszą na punkt i naciśnij Enter, bez klikania (Esc anuluje). Teraz: {0}</value></data>
+  <data name="Editor.Pixel.Picked" xml:space="preserve"><value>Wskazano {0}.</value></data>
+  <data name="Editor.Pixel.HoverHint" xml:space="preserve"><value>Najechanie myszą może zmienić kolor przycisku: wybierz miejsce, które wygląda tak samo bez myszy.</value></data>
+  <data name="Editor.Pixel.Limits" xml:space="preserve"><value>Gry pełnoekranowe i chronione filmy mogą być nieczytelne; ReTasked tego nie obchodzi.</value></data>
+  <data name="Editor.Pixel.TestMatch" xml:space="preserve"><value>Kolor się teraz zgadza: {0}.</value></data>
+  <data name="Editor.Pixel.TestNoMatch" xml:space="preserve"><value>Kolor się teraz nie zgadza: {0}.</value></data>
+  <data name="Editor.Pixel.TestFailed" xml:space="preserve"><value>Nie da się odczytać piksela (chroniona treść, niektóre gry pełnoekranowe albo punkt poza monitorami).</value></data>
+  <data name="Editor.Pixel.HdrChanged" xml:space="preserve"><value>HDR był {0} przy wskazaniu, a teraz jest {1}: kolory mogą się nie zgadzać.</value></data>
+  <data name="Editor.Pixel.HdrOn" xml:space="preserve"><value>włączony</value></data>
+  <data name="Editor.Pixel.HdrOff" xml:space="preserve"><value>wyłączony</value></data>
+  <data name="Editor.Pixel.UnderBar" xml:space="preserve"><value>Punkt leży pod paskiem ReTasked: czekanie czyta to, co jest za paskiem, a nie sam pasek.</value></data>
+  <data name="Editor.Pixel.OffMonitor" xml:space="preserve"><value>Punkt nie leży na żadnym monitorze.</value></data>
+  <data name="Editor.Pixel.MonitorChanged" xml:space="preserve"><value>Monitora tego punktu nie ma albo ma inną rozdzielczość lub skalę: odtwarzanie zatrzyma się tutaj.</value></data>
+  <data name="Editor.Pixel.Held" xml:space="preserve"><value>W tym miejscu klawisz lub przycisk myszy jest wciśnięty: zostanie wciśnięty przez cały czas czekania.</value></data>
+  <data name="Editor.Pixel.Invalid" xml:space="preserve"><value>Sprawdź kolor (#RRGGBB), tolerancję (0-255), limit czasu (0,1-3600 s) i czy punkt leży na monitorze.</value></data>
+  <data name="Editor.Pixel.NotIdle" xml:space="preserve"><value>Wskazywanie działa tylko wtedy, gdy nic się nie nagrywa ani nie odtwarza.</value></data>
+  <data name="Editor.Pixel.Row" xml:space="preserve"><value>Czekaj na {0} (+/-{1}) w ({2}, {3}), do {4} s, potem {5}</value></data>
+  <data name="Editor.Pixel.ThenStop" xml:space="preserve"><value>zatrzymaj</value></data>
+  <data name="Editor.Pixel.ThenContinue" xml:space="preserve"><value>kontynuuj</value></data>
 </root>

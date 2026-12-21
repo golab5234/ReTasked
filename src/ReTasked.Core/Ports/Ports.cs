@@ -49,3 +49,9 @@ public sealed class NoPhysicalKeys : IPhysicalKeyState
 
     public bool IsPhysicallyDown(int vk) => false;
 }
+
+/// <summary>Reads one screen pixel (physical virtual-desktop coordinates). False when it cannot be read: never a made-up colour.</summary>
+public interface IPixelSource
+{
+    bool TryRead(int x, int y, out int rgb);
+}

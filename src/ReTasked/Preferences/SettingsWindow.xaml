@@ -9,6 +9,16 @@
         WindowStartupLocation="CenterScreen"
         Background="{DynamicResource Brush.Surface.Base}">
     <StackPanel Margin="{StaticResource Padding.Window}">
+        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+            <RadioButton x:Name="AppearanceTab" GroupName="PrefsPage" IsChecked="True" Content="{l:Tr Prefs.Appearance}" Margin="0,0,16,0"
+                         Checked="OnPage" AutomationProperties.AutomationId="PrefsPageAppearance" />
+            <RadioButton x:Name="HotkeysTab" GroupName="PrefsPage" Content="{l:Tr Prefs.Hotkeys}"
+                         Checked="OnPage" AutomationProperties.AutomationId="PrefsPageHotkeys" />
+        </StackPanel>
+        <ScrollViewer x:Name="HotkeysPage" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <p:HotkeysPanel x:Name="Hotkeys" />
+        </ScrollViewer>
+        <StackPanel x:Name="AppearancePage">
         <TextBlock Style="{StaticResource Text.Section}" Margin="0,0,0,2" Text="{l:Tr Prefs.Appearance}" />
         <p:AppearancePanel x:Name="Appearance" />
         <StackPanel x:Name="ReleasePanel" Visibility="Collapsed" MaxWidth="{StaticResource Notice.Width}" HorizontalAlignment="Left">
@@ -24,6 +34,7 @@
             <TextBlock x:Name="NoticeText" Style="{StaticResource Text.Body}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
             <Button x:Name="RepairButton" Content="{l:Tr Helper.Start}" Style="{StaticResource TextButton}" HorizontalAlignment="Left"
                     Click="OnRepair" AutomationProperties.AutomationId="NoticeRepair" />
+        </StackPanel>
         </StackPanel>
         <Button x:Name="CloseButton" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Right" Margin="0,16,0,0" IsCancel="True"
                 Click="OnClose" Content="{l:Tr Prefs.Close}" AutomationProperties.AutomationId="PrefsClose" />

@@ -175,9 +175,20 @@ public partial class MainWindow : Window
         _session = session;
         session.Changed += (mode, key, arg) => Dispatcher.BeginInvoke(() => ShowState(mode, key, arg));
         session.BarCommand += c => Dispatcher.BeginInvoke(() => RunCommand(c));
-        ApplyTooltips(session.Hotkeys);
         PushOptions();
+        RefreshHotkeys();
+    }
+
+    /// <summary>The shortcuts changed (or the bar was attached): tooltips, names, warnings and the corner option show the current keys.</summary>
+    public void RefreshHotkeys()
+    {
+        var keys = _session?.Hotkeys ?? HotkeySettings.Default;
+        ApplyTooltips(keys);
         ShowHotkeyWarnings();
+        var forced = keys.EmergencyStop is null; // without a stop key the corner stop cannot be switched off
+        CornerStopItem.IsEnabled = !forced;
+        CornerStopItem.IsChecked = forced || _settings.CornerStop;
+        CornerStopItem.ToolTip = forced ? Loc.Get("Bar.CornerStopForced") : null;
     }
 
     /// <summary>The mouse mode of the settings (also changed by the introduction): the bar shows and uses it.</summary>
@@ -193,7 +204,7 @@ public partial class MainWindow : Window
     /// <summary>The language changed: the texts set from code are written again (XAML strings update by themselves).</summary>
     public void RefreshLanguage()
     {
-        ApplyTooltips(_session?.Hotkeys ?? HotkeySettings.Default);
+        RefreshHotkeys();
         ((ComboBoxItem)TargetBox.Items[0]).Content = Loc.Get("Adv.Target.Front");
         ShowState(_shown.Mode, _shown.Key, _shown.Arg);
         ShowLoop();
@@ -204,12 +215,9 @@ public partial class MainWindow : Window
     private void ShowHotkeyWarnings()
     {
         var failed = _session?.HotkeyResults.Where(r => !r.Registered).ToList() ?? [];
-        if (failed.Count > 0)
-        {
-            StateText.ToolTip = string.Join(
-                Environment.NewLine,
-                failed.Select(f => string.Format(CultureInfo.CurrentCulture, Loc.Get("Warn.Hotkey"), f.Key, f.ProbableUser ?? Loc.Get("Warn.UnknownUser"))));
-        }
+        StateText.ToolTip = failed.Count == 0 ? null : string.Join(
+            Environment.NewLine,
+            failed.Select(f => string.Format(CultureInfo.CurrentCulture, Loc.Get("Warn.Hotkey"), f.Key, f.ProbableUser ?? Loc.Get("Warn.UnknownUser"))));
     }
 
     /// <summary>Shows a localised message in the state line (keeps the current mode colour).</summary>
