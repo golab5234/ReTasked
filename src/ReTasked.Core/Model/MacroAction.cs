@@ -124,10 +124,13 @@ public sealed class PixelWaitAction(long timeUs, int x, int y, MonitorInfo monit
     public string ColorText => "#" + Rgb.ToString("X6", System.Globalization.CultureInfo.InvariantCulture);
 
     /// <summary>Every channel within the tolerance.</summary>
-    public bool Matches(int rgb) =>
-        Math.Abs(((rgb >> 16) & 0xFF) - ((Rgb >> 16) & 0xFF)) <= Tolerance
-        && Math.Abs(((rgb >> 8) & 0xFF) - ((Rgb >> 8) & 0xFF)) <= Tolerance
-        && Math.Abs((rgb & 0xFF) - (Rgb & 0xFF)) <= Tolerance;
+    public bool Matches(int rgb) => Within(Rgb, rgb, Tolerance);
+
+    /// <summary>Every channel of <paramref name="seen"/> within <paramref name="tolerance"/> of <paramref name="want"/> (the same test as playback).</summary>
+    public static bool Within(int want, int seen, int tolerance) =>
+        Math.Abs(((seen >> 16) & 0xFF) - ((want >> 16) & 0xFF)) <= tolerance
+        && Math.Abs(((seen >> 8) & 0xFF) - ((want >> 8) & 0xFF)) <= tolerance
+        && Math.Abs((seen & 0xFF) - (want & 0xFF)) <= tolerance;
 
     /// <summary>Null when the values are in range, else what is wrong (English, for the file reader).</summary>
     public static string? Problem(int x, int y, MonitorInfo monitor, int rgb, int tolerance, int timeoutMs)

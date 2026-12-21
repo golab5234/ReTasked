@@ -32,7 +32,7 @@ public partial class HotkeysPanel : UserControl
             var label = new TextBlock { Text = Loc.Get(NameKey(command)) };
             label.SetResourceReference(StyleProperty, "Text.Label");
             Grid.SetRow(label, row);
-            var key = new Button { Tag = command, HorizontalContentAlignment = HorizontalAlignment.Left, MinWidth = 190 };
+            var key = new Button { Tag = command, HorizontalContentAlignment = HorizontalAlignment.Left, MinWidth = 160 };
             key.SetResourceReference(MarginProperty, "Margin.Field");
             AutomationProperties.SetAutomationId(key, "Hotkey." + name);
             AutomationProperties.SetName(key, label.Text);

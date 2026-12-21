@@ -351,4 +351,8 @@ Choose another folder now?</value></data>
   <data name="Editor.Pixel.MonitorChanged" xml:space="preserve"><value>The monitor of this point is missing or has another resolution or scale: playback would stop here.</value></data>
   <data name="Editor.Pixel.Held" xml:space="preserve"><value>A key or mouse button is held here: it stays pressed while the macro waits.</value></data>
   <data name="Editor.Pixel.Invalid" xml:space="preserve"><value>Check the colour (#RRGGBB), the tolerance (0-255), the time limit (0.1-3600 s) and that the point is on a monitor.</value></data>
+  <data name="Editor.Pixel.NotIdle" xml:space="preserve"><value>Pointing works only while nothing is recorded or played.</value></data>
+  <data name="Editor.Pixel.Row" xml:space="preserve"><value>Wait for {0} (+/-{1}) at ({2}, {3}), up to {4} s, then {5}</value></data>
+  <data name="Editor.Pixel.ThenStop" xml:space="preserve"><value>stop</value></data>
+  <data name="Editor.Pixel.ThenContinue" xml:space="preserve"><value>continue</value></data>
 </root>

@@ -351,4 +351,8 @@ Wybrać teraz inny folder?</value></data>
   <data name="Editor.Pixel.MonitorChanged" xml:space="preserve"><value>Monitora tego punktu nie ma albo ma inną rozdzielczość lub skalę: odtwarzanie zatrzyma się tutaj.</value></data>
   <data name="Editor.Pixel.Held" xml:space="preserve"><value>W tym miejscu klawisz lub przycisk myszy jest wciśnięty: zostanie wciśnięty przez cały czas czekania.</value></data>
   <data name="Editor.Pixel.Invalid" xml:space="preserve"><value>Sprawdź kolor (#RRGGBB), tolerancję (0-255), limit czasu (0,1-3600 s) i czy punkt leży na monitorze.</value></data>
+  <data name="Editor.Pixel.NotIdle" xml:space="preserve"><value>Wskazywanie działa tylko wtedy, gdy nic się nie nagrywa ani nie odtwarza.</value></data>
+  <data name="Editor.Pixel.Row" xml:space="preserve"><value>Czekaj na {0} (+/-{1}) w ({2}, {3}), do {4} s, potem {5}</value></data>
+  <data name="Editor.Pixel.ThenStop" xml:space="preserve"><value>zatrzymaj</value></data>
+  <data name="Editor.Pixel.ThenContinue" xml:space="preserve"><value>kontynuuj</value></data>
 </root>

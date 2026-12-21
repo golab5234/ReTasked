@@ -8,7 +8,10 @@ using System.Windows.Threading;
 using ReTasked.Core.Model;
 using ReTasked.Diagnostics;
 using ReTasked.Localization;
+using ReTasked.Core.Mapping;
 using ReTasked.Platform.Monitors;
+using ReTasked.Platform.Screen;
+using ReTasked.Platform.Shell;
 using MouseButton = ReTasked.Core.Model.MouseButton;
 
 namespace ReTasked.Editor;
@@ -18,15 +21,24 @@ public partial class EditorWindow : Window
     private readonly MacroEditor _edit;
     private readonly Func<Macro, bool> _apply;
     private readonly DispatcherTimer _capture = new() { Interval = TimeSpan.FromSeconds(6) };
+    private readonly DispatcherTimer _picking = new() { Interval = TimeSpan.FromMilliseconds(50) };
+    private readonly GdiPixelSource _pixels = new(); // the same reader as playback
     private KeyChoiceItem? _control;
     private int[] _selection = [];
     private bool _loading = true;
     private bool _applied;
     private static CultureInfo Culture => CultureInfo.CurrentCulture;
-    private readonly record struct Fields(string Delay, string Hold, string First, string Second, bool Flag, int Button, KeyChoiceItem? Key);
+    private readonly record struct Fields(string Delay, string Hold, string First, string Second, bool Flag, int Button, KeyChoiceItem? Key,
+        string Color, string Tolerance, string Timeout, int OnTimeout);
     private Fields _original;
     private Fields Current => new(Delay.Text, Hold.Text, First.Text, Second.Text, Flag.IsChecked == true,
-        ButtonChoice.SelectedIndex, KeyChoice.SelectedItem as KeyChoiceItem);
+        ButtonChoice.SelectedIndex, KeyChoice.SelectedItem as KeyChoiceItem, ColorBox.Text, ToleranceBox.Text, TimeoutBox.Text, OnTimeoutChoice.SelectedIndex);
+
+    /// <summary>Nothing is recorded or played (set by the app): pointing a pixel reads keys in this window only then.</summary>
+    public Func<bool>? CanPick { get; set; }
+
+    /// <summary>The bar in screen pixels (set by the app), for the warning about a point under it.</summary>
+    public Func<PixelRect?>? BarBounds { get; set; }
     private bool Dirty => !_loading && _selection.Length != 0 && !_edit.ReadOnly && Current != _original;
 
     private sealed class Row(int number, int index, MacroAction action, bool game, long? hold)
@@ -43,6 +55,8 @@ public partial class EditorWindow : Window
             MouseMoveAction m => $"{Loc.Get("Editor.Move")} ({m.Target.X}, {m.Target.Y})",
             MouseDeltaAction d => $"{Loc.Get("Editor.Delta")} ({d.Dx}, {d.Dy})",
             WheelAction w => $"{Loc.Get(w.Horizontal ? "Editor.Horizontal" : "Editor.Wheel")} {w.Delta}",
+            PixelWaitAction p => string.Format(Culture, Loc.Get("Editor.Pixel.Row"), p.ColorText, p.Tolerance, p.X, p.Y, Seconds(p.TimeoutMs),
+                Loc.Get(p.OnTimeout == PixelTimeoutAction.Stop ? "Editor.Pixel.ThenStop" : "Editor.Pixel.ThenContinue")),
             _ => MacroPreview.Describe(action),
         };
         public override string ToString() => Time + " ms  " + Description;
@@ -57,13 +71,19 @@ public partial class EditorWindow : Window
         Kind.SelectedIndex = 0;
         Kind.IsEnabled = Insert.IsEnabled = !_edit.ReadOnly;
         _capture.Tick += (_, _) => EndCapture();
-        Deactivated += (_, _) => EndCapture();
+        _picking.Tick += (_, _) => ShowPicking();
+        Deactivated += (_, _) =>
+        {
+            EndCapture();
+            EndPick();
+        };
         CaptureKey.LostKeyboardFocus += (_, _) => EndCapture();
         Closed += (_, _) => EndCapture();
         Refresh([0]);
     }
 
     private static string Ms(long us) => (us / 1000m).ToString("0.###", Culture);
+    private static string Seconds(int ms) => (ms / 1000m).ToString("0.###", Culture);
     private static bool Parse(string text, out long us)
     {
         us = 0;
@@ -126,9 +146,18 @@ public partial class EditorWindow : Window
             Hold.Visibility = HoldLabel.Visibility = VisibleIf(single && paired);
             First.IsEnabled = Second.IsEnabled = target is null or { Space: CoordSpace.Screen };
             FirstLabel.Text = a is WheelAction ? Loc.Get("Editor.Amount") : a is MouseDeltaAction ? "dX" : "X";
-            First.Text = (a is WheelAction w ? w.Delta : a is MouseDeltaAction d ? d.Dx : target?.X ?? 0).ToString(Culture);
+            First.Text = (a is WheelAction w ? w.Delta : a is MouseDeltaAction d ? d.Dx : a is PixelWaitAction px ? px.X : target?.X ?? 0).ToString(Culture);
             SecondLabel.Text = a is MouseDeltaAction ? "dY" : "Y";
-            Second.Text = (a is MouseDeltaAction delta ? delta.Dy : target?.Y ?? 0).ToString(Culture);
+            Second.Text = (a is MouseDeltaAction delta ? delta.Dy : a is PixelWaitAction py ? py.Y : target?.Y ?? 0).ToString(Culture);
+            PixelPanel.Visibility = VisibleIf(single && a is PixelWaitAction);
+            if (a is PixelWaitAction pixel)
+            {
+                ColorBox.Text = pixel.ColorText;
+                ToleranceBox.Text = pixel.Tolerance.ToString(Culture);
+                TimeoutBox.Text = Seconds(pixel.TimeoutMs);
+                OnTimeoutChoice.SelectedIndex = (int)pixel.OnTimeout;
+                PixelInfo.Text = PixelNotes(pixel, i);
+            }
             bool coordinates = single && a is not KeyAction && !(a is MouseButtonAction && _edit.GameMode);
             First.Visibility = FirstLabel.Visibility = VisibleIf(coordinates);
             Second.Visibility = SecondLabel.Visibility = VisibleIf(coordinates && a is not WheelAction);
@@ -177,9 +206,178 @@ public partial class EditorWindow : Window
             MouseMoveAction => new MouseMoveAction(0, target!),
             MouseDeltaAction => new MouseDeltaAction(0, x, y),
             WheelAction => new WheelAction(0, x, f.Flag),
+            PixelWaitAction p => BuildPixel(p, x, y, f),
             _ => null,
         };
         return (updated is not null && _edit.EditRow(_selection[0], updated, delay, hold)) || Invalid();
+    }
+
+    /// <summary>The edited wait; a moved point takes the monitor it is on now and that monitor's HDR state. Null when a value is wrong.</summary>
+    private PixelWaitAction? BuildPixel(PixelWaitAction p, int x, int y, Fields f)
+    {
+        var monitor = p.Monitor;
+        var hdr = p.Hdr;
+        if (x != p.X || y != p.Y)
+        {
+            monitor = Win32MonitorSource.Current().Monitors.FirstOrDefault(m => m.Bounds.Contains(x, y))!;
+            if (monitor is null)
+            {
+                PixelInfo.Text = Loc.Get("Editor.Pixel.OffMonitor");
+                return null;
+            }
+
+            hdr = HdrProbe.IsOn(monitor.Id) ?? false;
+        }
+
+        if (!PixelWaitAction.TryParseColor(f.Color, out var rgb)
+            || !int.TryParse(f.Tolerance, NumberStyles.Integer, Culture, out var tolerance)
+            || !decimal.TryParse(f.Timeout, NumberStyles.AllowDecimalPoint, Culture, out var seconds) || seconds > 3600
+            || PixelWaitAction.Problem(x, y, monitor, rgb, tolerance, (int)(seconds * 1000)) is not null)
+        {
+            PixelInfo.Text = Loc.Get("Editor.Pixel.Invalid");
+            return null;
+        }
+
+        var onTimeout = f.OnTimeout == 1 ? PixelTimeoutAction.Continue : PixelTimeoutAction.Stop;
+        return new PixelWaitAction(0, x, y, monitor, rgb, tolerance, (int)(seconds * 1000), onTimeout, hdr);
+    }
+
+    /// <summary>Warnings about one wait (held input, monitor, HDR, the bar) and the two standing hints.</summary>
+    private string PixelNotes(PixelWaitAction p, int index)
+    {
+        var notes = new List<string>();
+        if (_edit.InsideHeldInput(index))
+        {
+            notes.Add(Loc.Get("Editor.Pixel.Held"));
+        }
+
+        var layout = Win32MonitorSource.Current();
+        var (point, problem) = PixelMapper.Resolve(p, layout);
+        if (problem is not null)
+        {
+            notes.Add(Loc.Get("Editor.Pixel.MonitorChanged"));
+        }
+        else if (layout.Monitors.FirstOrDefault(m => m.Bounds.Contains(point!.Value.X, point.Value.Y)) is { } monitor
+            && HdrProbe.IsOn(monitor.Id) is bool now && now != p.Hdr)
+        {
+            notes.Add(string.Format(Culture, Loc.Get("Editor.Pixel.HdrChanged"), Loc.Get(p.Hdr ? "Editor.Pixel.HdrOn" : "Editor.Pixel.HdrOff"),
+                Loc.Get(now ? "Editor.Pixel.HdrOn" : "Editor.Pixel.HdrOff")));
+        }
+
+        if (point is { } at && BarBounds?.Invoke() is { } bar && bar.Contains(at.X, at.Y))
+        {
+            notes.Add(Loc.Get("Editor.Pixel.UnderBar"));
+        }
+
+        notes.Add(Loc.Get("Editor.Pixel.HoverHint"));
+        notes.Add(Loc.Get("Editor.Pixel.Limits"));
+        return string.Join(Environment.NewLine + Environment.NewLine, notes);
+    }
+
+    private void OnColorText(object sender, TextChangedEventArgs e) =>
+        Swatch.Background = PixelWaitAction.TryParseColor(ColorBox.Text, out var rgb)
+            ? new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb((byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb))
+            : null;
+
+    private void OnTest(object sender, RoutedEventArgs e)
+    {
+        if (!int.TryParse(First.Text, NumberStyles.Integer, Culture, out var x) || !int.TryParse(Second.Text, NumberStyles.Integer, Culture, out var y)
+            || !PixelWaitAction.TryParseColor(ColorBox.Text, out var want) || !int.TryParse(ToleranceBox.Text, NumberStyles.Integer, Culture, out var tolerance))
+        {
+            PixelInfo.Text = Loc.Get("Editor.Pixel.Invalid");
+            return;
+        }
+
+        if (!_pixels.TryRead(x, y, out var rgb))
+        {
+            PixelInfo.Text = Loc.Get("Editor.Pixel.TestFailed");
+            return;
+        }
+
+        var seen = $"#{rgb:X6} ({x}, {y})";
+        PixelInfo.Text = string.Format(Culture, Loc.Get(PixelWaitAction.Within(want, rgb, tolerance) ? "Editor.Pixel.TestMatch" : "Editor.Pixel.TestNoMatch"), seen);
+    }
+
+    private void OnPick(object sender, RoutedEventArgs e)
+    {
+        if (_picking.IsEnabled)
+        {
+            EndPick();
+            return;
+        }
+
+        if (CanPick?.Invoke() == false)
+        {
+            PixelInfo.Text = Loc.Get("Editor.Pixel.NotIdle");
+            return;
+        }
+
+        if (!SaveFields())
+        {
+            return;
+        }
+
+        ComponentDispatcher.ThreadFilterMessage += PickMessage;
+        _picking.Start();
+        ShowPicking();
+    }
+
+    private void ShowPicking()
+    {
+        var at = BarNative.Cursor();
+        var seen = _pixels.TryRead(at.X, at.Y, out var rgb) ? $"#{rgb:X6} ({at.X}, {at.Y})" : $"({at.X}, {at.Y}) - {Loc.Get("Editor.Pixel.TestFailed")}";
+        PixelInfo.Text = string.Format(Culture, Loc.Get("Editor.Pixel.Picking"), seen);
+    }
+
+    private void EndPick()
+    {
+        if (!_picking.IsEnabled)
+        {
+            return;
+        }
+
+        _picking.Stop();
+        ComponentDispatcher.ThreadFilterMessage -= PickMessage;
+    }
+
+    /// <summary>While pointing, keys go to nothing else in this window: Enter takes the pixel under the cursor, Esc cancels.</summary>
+    private void PickMessage(ref MSG msg, ref bool handled)
+    {
+        if (!_picking.IsEnabled || msg.message is not (0x100 or 0x101 or 0x104 or 0x105))
+        {
+            return;
+        }
+
+        handled = true;
+        if (msg.message != 0x100)
+        {
+            return;
+        }
+
+        var vk = (int)msg.wParam;
+        if (vk == 0x1B)
+        {
+            EndPick();
+            LoadFields();
+        }
+        else if (vk == 0x0D)
+        {
+            var at = BarNative.Cursor();
+            if (!_pixels.TryRead(at.X, at.Y, out var rgb))
+            {
+                PixelInfo.Text = Loc.Get("Editor.Pixel.TestFailed");
+                return; // keep pointing: an unreadable pixel is never taken as a colour
+            }
+
+            EndPick();
+            First.Text = at.X.ToString(Culture);
+            Second.Text = at.Y.ToString(Culture);
+            ColorBox.Text = $"#{rgb:X6}";
+            if (SaveFields())
+            {
+                Status.Text = string.Format(Culture, Loc.Get("Editor.Pixel.Picked"), $"#{rgb:X6} ({at.X}, {at.Y})");
+            }
+        }
     }
 
     private bool Invalid()
@@ -210,7 +408,7 @@ public partial class EditorWindow : Window
     protected override void OnPreviewKeyDown(KeyEventArgs e)
     {
         base.OnPreviewKeyDown(e);
-        if (_capture.IsEnabled) { return; }
+        if (_capture.IsEnabled || _picking.IsEnabled) { return; }
         if (Keyboard.Modifiers == ModifierKeys.Control && e.Key is Key.Z or Key.Y)
         {
             History(e.Key == Key.Z);
@@ -251,7 +449,8 @@ public partial class EditorWindow : Window
             1 => new MouseMoveAction(0, target),
             2 => new MouseButtonAction(0, MouseButton.Left, true, target),
             3 => new MouseDeltaAction(0, 0, 0),
-            _ => new WheelAction(0, 120, false),
+            4 => new WheelAction(0, 120, false),
+            _ => NewPixelWait(monitor),
         };
         if (_edit.Insert(index, action, 0))
         {
@@ -259,6 +458,15 @@ public partial class EditorWindow : Window
             Delay.Focus();
         }
         else { Status.Text = Loc.Get("State.MixedMoves"); }
+    }
+
+    private PixelWaitAction NewPixelWait(MonitorInfo monitor)
+    {
+        var x = monitor.Bounds.X + (monitor.Bounds.Width / 2);
+        var y = monitor.Bounds.Y + (monitor.Bounds.Height / 2);
+        var rgb = _pixels.TryRead(x, y, out var seen) ? seen : 0;
+        return new PixelWaitAction(0, x, y, monitor, rgb, PixelWaitAction.DefaultTolerance, PixelWaitAction.DefaultTimeoutMs,
+            PixelTimeoutAction.Stop, HdrProbe.IsOn(monitor.Id) ?? false);
     }
 
     private void OnRemove(object sender, RoutedEventArgs e)
@@ -289,6 +497,7 @@ public partial class EditorWindow : Window
     protected override void OnClosing(CancelEventArgs e)
     {
         EndCapture();
+        EndPick();
         if (!ConfirmDiscard()) { e.Cancel = true; }
         base.OnClosing(e);
     }

@@ -477,6 +477,8 @@ public partial class App : Application
             return true;
         });
         var editor = _editor;
+        editor.CanPick = () => _session?.Mode == SessionMode.Idle;
+        editor.BarBounds = () => Shell is { Handle: not 0 } bar ? Platform.Shell.BarNative.WindowRect(bar.Handle) : null;
         _editor.CaptureChanged += active => _session.CaptureShortcut = active
             ? vk => Dispatcher.BeginInvoke(() => editor.CaptureShortcut(vk)) : null;
         _editor.Closed += (_, _) => _editor = null;

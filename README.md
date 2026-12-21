@@ -51,6 +51,11 @@ Click **Apply macro** and replay it in Notepad. The pause before T is shorter, w
 - **Minimize without leaving your app.** Click the minus sign. Restore from the tray or taskbar. If another app is active, the first taskbar click can activate ReTasked and the second minimizes it. Win+Down targets the active window.
 - **Hide or show button names.** Open the three-dot menu and toggle **Show labels under icons**. Minimize and Close stay visible.
 
+### In development (not released yet)
+
+- **Change the shortcuts.** Open **Settings**, then **Shortcuts**. Click a shortcut and press the new keys. Esc cancels, Delete or Backspace turns it off, and **Reset** brings back the default. Shortcuts that would type text, belong to Windows (the Windows key, Ctrl+Alt) or repeat another shortcut are refused with the reason. The emergency stop is a single key such as F12. If you turn it off, the screen-corner stop stays on.
+- **Wait for a colour.** In the action editor, choose **Wait for colour** and click **Insert after**. Click **Point**, move the mouse over the spot without clicking and press Enter. Playback waits until that pixel has the colour, up to a time limit (30 seconds by default), then stops or continues as you choose. **Test** checks the pixel now. Fullscreen games and protected video may not be readable, and HDR can change colours. ReTasked versions before this one refuse to play a macro with a colour wait.
+
 ## More ways to use ReTasked
 
 - **Reuse TinyTask recordings.** Open a `.rec` file, enter the original screen resolution and scaling, then review the preview before playback. Save a copy as `.retask`. ReTasked is an independent TinyTask alternative and is not affiliated with TinyTask.
