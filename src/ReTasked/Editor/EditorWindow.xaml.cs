@@ -78,7 +78,11 @@ public partial class EditorWindow : Window
             EndPick();
         };
         CaptureKey.LostKeyboardFocus += (_, _) => EndCapture();
-        Closed += (_, _) => EndCapture();
+        Closed += (_, _) =>
+        {
+            EndCapture();
+            EndPick(); // never leave the key filter attached: it would swallow every key of the app
+        };
         Refresh([0]);
     }
 

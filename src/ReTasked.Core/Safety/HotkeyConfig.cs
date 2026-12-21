@@ -27,6 +27,9 @@ public enum HotkeyProblemKind
     /// <summary>Ctrl, Shift, Alt or Win alone.</summary>
     ModifierOnly,
 
+    /// <summary>A code that is no real key (unassigned, reserved, IME process key, injected-packet key): it could never be pressed.</summary>
+    UnknownKey,
+
     /// <summary>Mouse buttons are not shortcuts.</summary>
     Mouse,
 
@@ -97,6 +100,11 @@ public static partial class HotkeyRules
             return HotkeyProblemKind.Mouse;
         }
 
+        if (!IsRealKey(vk))
+        {
+            return HotkeyProblemKind.UnknownKey;
+        }
+
         if (mods.HasFlag(HotkeyModifiers.Win))
         {
             return HotkeyProblemKind.Win;
@@ -129,6 +137,12 @@ public static partial class HotkeyRules
 
         return command == HotkeyCommand.EmergencyStop && mods != HotkeyModifiers.None ? HotkeyProblemKind.StopWithModifiers : null;
     }
+
+    /// <summary>False for codes Windows leaves unassigned or reserved, the IME process key (0xE5), the packet key (0xE7) and NONAME (0xFC).</summary>
+    private static bool IsRealKey(int vk) =>
+        vk is > 0 and < 0xFF
+        and not (0x07 or 0x0A or 0x0B or 0x0E or 0x0F or 0x16 or 0x1A or (>= 0x3A and <= 0x40) or 0x5E or (>= 0x88 and <= 0x8F)
+            or (>= 0x97 and <= 0x9F) or 0xB8 or 0xB9 or (>= 0xC1 and <= 0xDA) or 0xE0 or 0xE5 or 0xE7 or 0xE8 or 0xFC);
 
     public static IReadOnlyList<HotkeyWarning> Warnings(HotkeySettings settings)
     {
