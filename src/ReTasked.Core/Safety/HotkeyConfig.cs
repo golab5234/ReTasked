@@ -160,6 +160,11 @@ public static class HotkeyText
 
     public static string Format(Hotkey key) => Format(key, KeyName);
 
+    /// <summary>The key names shown to the user (the app sets a layout-aware one at start); <see cref="Hotkey.ToString"/> uses it.</summary>
+    public static Func<int, string> DisplayName { get; set; } = KeyName;
+
+    public static string Display(Hotkey key) => Format(key, DisplayName);
+
     /// <summary>Modifiers in a fixed order (Ctrl, Alt, Shift, Win) and the key named by <paramref name="keyName"/>.</summary>
     public static string Format(Hotkey key, Func<int, string> keyName)
     {

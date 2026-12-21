@@ -12,6 +12,7 @@ using ReTasked.Platform.Elevation;
 using ReTasked.Platform.Monitors;
 using ReTasked.Platform.Privacy;
 using ReTasked.Platform.Safety;
+using ReTasked.Platform.Screen;
 using ReTasked.Platform.Shell;
 using ReTasked.Platform.Timing;
 
@@ -51,6 +52,7 @@ public sealed class MacroSession : IDisposable
     private readonly FocusWatcher _focus = new();
     private readonly DraftStore? _draft;
     private readonly PlaybackCursor _cursorOwner = new();
+    private readonly GdiPixelSource _pixels = new();
     private volatile MonitorLayout? _playLayout;
     private HookGuard? _hookGuard;
     private Recorder? _recorder;
@@ -61,7 +63,8 @@ public sealed class MacroSession : IDisposable
     private readonly bool[] _keyHeld = new bool[256];
     private int _asking;
     private Thread? _player;
-    private HotkeySettings _settings = HotkeySettings.Default;
+    private volatile HotkeySettings _settings = HotkeySettings.Default;
+    private volatile bool _hotkeysSuspended;
 
     public MacroSession(HookThread hooks, DraftStore? draft = null)
     {
@@ -116,6 +119,47 @@ public sealed class MacroSession : IDisposable
 
     public HotkeySettings Hotkeys => _settings;
 
+    /// <summary>" (F10)" with the current Record shortcut, empty when it is off: for texts that name it.</summary>
+    public string RecordHint => _settings.Record is { } r ? " (" + r + ")" : string.Empty;
+
+    /// <summary>Replaces every shortcut at once: hook commands, RegisterHotKey, the stop-key poller and playback probe, the elevated helper,
+    /// the recording and playback filters and the corner rule. Nothing keeps the old keys. Returns the RegisterHotKey results.</summary>
+    public IReadOnlyList<HotkeyRegistration> ApplyHotkeys(HotkeySettings settings)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        if (HotkeyRules.Check(settings).Count > 0)
+        {
+            throw new ArgumentException("The shortcuts break the rules.", nameof(settings));
+        }
+
+        lock (_gate)
+        {
+            _settings = settings;
+            _filter.OwnHotkeyVks = OwnVks;
+            _filter.OwnChords = settings.Chords;
+            _poller.StopVk = settings.EmergencyStop?.Vk ?? 0;
+            ApplyCorner();
+        }
+
+        _helper?.SetStopKey(settings.EmergencyStop?.Vk ?? 0);
+        return _hotkeysSuspended ? _hotkeys.Results : _hotkeys.Apply(settings);
+    }
+
+    /// <summary>While a shortcut is being typed in the settings: no shortcut acts (RegisterHotKey off, hook commands ignored) so the
+    /// key reaches the window. Only while idle; the stop key still stops a recording or playback that starts meanwhile.</summary>
+    public void SuspendHotkeys(bool suspend)
+    {
+        if (_hotkeysSuspended == suspend)
+        {
+            return;
+        }
+
+        _hotkeysSuspended = suspend;
+        _hotkeys.Apply(suspend ? new HotkeySettings(null, null, null, Bar: []) : _settings);
+    }
+
+    public bool HotkeysSuspended => _hotkeysSuspended;
+
     private Action<int>? _captureShortcut;
     public Action<int>? CaptureShortcut
     {
@@ -144,6 +188,9 @@ public sealed class MacroSession : IDisposable
     public event Action<HookRecord>? HookTap;
 
     public event Action<RawMouseReport>? RawTap;
+
+    /// <summary>For tests: the filter that keeps the program's own keys out of recordings.</summary>
+    internal HookEventFilter Filter => _filter;
 
     private IReadOnlySet<int> OwnVks => new HashSet<int>(_settings.Vks) { PauseKeyboardVk };
 
@@ -397,6 +444,7 @@ public sealed class MacroSession : IDisposable
                 _recorder = recorder;
                 _draftFailed = false;
                 _draft?.Reset();
+                recorder.ExcludeChord(start, _filter.PhysicalModifierKeys()); // the record shortcut's modifiers are released after the start
                 _privacy = new PrivacyGate(Stopwatch.Frequency, start, _nextFocusGeneration)
                 {
                     ClicksOnly = ClicksOnly,
@@ -427,7 +475,7 @@ public sealed class MacroSession : IDisposable
 
             if ((generated ?? LastMacro) is not { Actions.Count: > 0 } macro)
             {
-                Changed?.Invoke(Mode, "State.NothingToPlay", null);
+                Changed?.Invoke(Mode, "State.NothingToPlay", RecordHint);
                 return;
             }
 
@@ -463,7 +511,15 @@ public sealed class MacroSession : IDisposable
             _cursorOwner.Reset();
             _poller.Monitors = layout.Monitors.Select(m => m.Bounds).ToList();
             SetMode(SessionMode.Playing, "State.Playing");
-            var options = new PlaybackOptions { OwnHotkeyVks = OwnVks, Loops = loops ?? Loops, SpeedPermille = SpeedPermille, JitterUs = JitterUs };
+            var options = new PlaybackOptions
+            {
+                OwnHotkeyVks = OwnVks,
+                OwnChords = _settings.Chords,
+                WaitForModifierRelease = true,
+                Loops = loops ?? Loops,
+                SpeedPermille = SpeedPermille,
+                JitterUs = JitterUs,
+            };
             _player = new Thread(() => RunPlayback(macro, layout, options)) { IsBackground = true, Name = "ReTasked playback", Priority = ThreadPriority.Highest };
             _player.Start();
         }
@@ -515,6 +571,7 @@ public sealed class MacroSession : IDisposable
         // A slow focus answer for this recording must never count for the next one.
         _nextFocusGeneration = (_privacy?.Generation ?? _nextFocusGeneration) + 1;
         recorder.Finish(now);
+        recorder.ExcludeChord(now, _filter.PhysicalModifierKeys()); // a record shortcut with modifiers ended it
         var macro = new Macro { Name = "Recording" };
         macro.Actions.AddRange(recorder.Snapshot());
         LastMacro = macro;
@@ -545,6 +602,8 @@ public sealed class MacroSession : IDisposable
                 Pauses = _session,
                 Paused = key => SetMode(SessionMode.Paused, key),
                 Resumed = () => SetMode(SessionMode.Playing, "State.Playing"),
+                Pixels = _pixels,
+                ResolvePixel = w => PixelMapper.Resolve(w, _playLayout ?? layout),
             };
             if (_settings.EmergencyStop is { } stopKey)
             {
@@ -569,7 +628,7 @@ public sealed class MacroSession : IDisposable
         PowerThrottling.Restore();
         lock (_gate)
         {
-            var key = result.Outcome switch
+            var key = result.MessageKey ?? result.Outcome switch
             {
                 PlaybackOutcome.Completed => "State.Done",
                 PlaybackOutcome.Stopped => "State.Stopped",
@@ -609,7 +668,9 @@ public sealed class MacroSession : IDisposable
             _keyHeld[vk] = r.IsKeyDown;
         }
 
-        if (r.Kind == HookKind.Key && r.IsKeyDown && !r.IsInjected && (!repeat || r.Vk == _settings.EmergencyStop?.Vk))
+        var settings = _settings;
+        var suspended = _hotkeysSuspended && Mode == SessionMode.Idle;
+        if (r.Kind == HookKind.Key && r.IsKeyDown && !r.IsInjected && (!repeat || r.Vk == settings.EmergencyStop?.Vk) && !suspended)
         {
             if (r.Vk == PauseKeyboardVk)
             {
@@ -618,26 +679,34 @@ public sealed class MacroSession : IDisposable
                     _privacy?.ToggleUserPause(Stopwatch.GetTimestamp());
                 }
             }
-            else if (_settings.EmergencyStop is { } s && r.Vk == s.Vk)
+            else if (settings.EmergencyStop is { } s && r.Vk == s.Vk)
             {
-                Stop("Emergency stop key");
+                Stop("Emergency stop key"); // whatever else is held: the stop key is in no other shortcut
             }
-            else if (_settings.Record is { } rec && r.Vk == rec.Vk && _filter.PhysicalModifiers() == rec.Modifiers)
+            else if (settings.Record is { } rec && r.Vk == rec.Vk && _filter.PhysicalModifiers() == rec.Modifiers)
             {
                 Command(HotkeyCommand.Record);
             }
-            else if (_settings.Play is { } play && r.Vk == play.Vk && _filter.PhysicalModifiers() == play.Modifiers)
+            else if (settings.Play is { } play && r.Vk == play.Vk && _filter.PhysicalModifiers() == play.Modifiers)
             {
                 Command(HotkeyCommand.Play);
             }
         }
 
+        var held = r.Kind == HookKind.Key && r.IsKeyDown ? _filter.PhysicalModifierKeys() : [];
         var verdict = _filter.Classify(r);
         if (verdict == FilterVerdict.Record)
         {
             lock (_gate)
             {
                 _privacy?.AddHook(r, Stopwatch.GetTimestamp());
+            }
+        }
+        else if (verdict == FilterVerdict.OwnHotkey && held.Count > 0)
+        {
+            lock (_gate)
+            {
+                _recorder?.ExcludeChord(r.Qpc, held); // a shortcut with modifiers: its modifiers are not part of the recording
             }
         }
     }

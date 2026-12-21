@@ -6,12 +6,14 @@ using System.Windows;
 using System.Windows.Threading;
 using ReTasked.Core.Format;
 using ReTasked.Core.Model;
+using ReTasked.Core.Safety;
 using ReTasked.Core.Storage;
 using ReTasked.Diagnostics;
 using ReTasked.Input;
 using ReTasked.Localization;
 using ReTasked.Platform.Elevation;
 using ReTasked.Platform.Input;
+using ReTasked.Platform.Safety;
 using ReTasked.Shell;
 using ReTasked.Smoke;
 using ReTasked.Storage;
@@ -114,6 +116,7 @@ public partial class App : Application
 
     private void Start(string[] files, (int Seconds, string State, string File)? timing)
     {
+        HotkeyText.DisplayName = KeyNames.Display; // key names as the keyboard layout calls them, never a code
         _settings = AppSettings.Load(_paths.Settings, _instance is not null && InstallerOptIn());
         Loc.Culture = Appearance.ResolveCulture(_settings.Language, _systemCulture);
         Appearance.Apply(Resources, _settings, SystemParameters.HighContrast);
@@ -172,6 +175,8 @@ public partial class App : Application
             _smoke?.Error("the Raw Input receiver or the hotkey window did not start");
         }
 
+        session.ApplyHotkeys(_settings.Hotkeys); // the saved shortcuts (checked when read), before anything shows a key
+
         window.Attach(session);
         WireSession(window, session);
         _heartbeat = new DispatcherTimer(TimeSpan.FromSeconds(1), DispatcherPriority.Normal, (_, _) => session.Heartbeat(), Dispatcher);
@@ -180,6 +185,10 @@ public partial class App : Application
         if (_settings.RecoveredFromCorruption)
         {
             window.ShowMessage("State.SettingsReset");
+        }
+        else if (_settings.HotkeysRepaired)
+        {
+            window.ShowMessage("Hotkeys.Repaired");
         }
 
         // A draft left by a crash or power loss goes into the history, so it is never lost.
@@ -288,7 +297,8 @@ public partial class App : Application
 
         if (!_settings.FirstRecordingWarningShown && _smoke is null)
         {
-            var answer = MessageWindow.Show(Shell!, Loc.Get("Privacy.FirstWarning"), Loc.Get("Privacy.FirstWarningTitle"), MessageBoxButton.OKCancel, MessageBoxImage.Information, MessageBoxResult.Cancel);
+            var record = _session?.Hotkeys.Record?.ToString() ?? Loc.Get("Bar.Record");
+            var answer = MessageWindow.Show(Shell!, string.Format(CultureInfo.CurrentCulture, Loc.Get("Privacy.FirstWarning"), record), Loc.Get("Privacy.FirstWarningTitle"), MessageBoxButton.OKCancel, MessageBoxImage.Information, MessageBoxResult.Cancel);
             if (answer != MessageBoxResult.OK)
             {
                 return false;
@@ -441,7 +451,7 @@ public partial class App : Application
     {
         if (_session?.LastMacro is not { } macro)
         {
-            Shell?.ShowMessage("State.NothingToPlay");
+            Shell?.ShowMessage("State.NothingToPlay", _session?.RecordHint ?? string.Empty);
             return;
         }
 
@@ -511,6 +521,22 @@ public partial class App : Application
         CheckUpdates();
     }
 
+    /// <summary>A checked shortcut change from the settings: applied everywhere at once, shown on the bar and saved.</summary>
+    private IReadOnlyList<HotkeyRegistration>? ChangeHotkeys(HotkeySettings keys)
+    {
+        if (_session is not { } session)
+        {
+            return null;
+        }
+
+        var results = session.ApplyHotkeys(keys);
+        _settings.Hotkeys = keys;
+        _settings.HotkeysRepaired = false;
+        Shell?.RefreshHotkeys();
+        SaveSettings();
+        return results;
+    }
+
     private void ShowPreferences()
     {
         if (_preferences is { IsVisible: true })
@@ -520,6 +546,11 @@ public partial class App : Application
         }
 
         _preferences = new Preferences.SettingsWindow(_settings, ApplySettings);
+        if (_session is { } session)
+        {
+            _preferences.BindHotkeys(session.Hotkeys, _settings.HotkeysRepaired, ChangeHotkeys, session.SuspendHotkeys, () => session.Mode == SessionMode.Idle);
+        }
+
         _preferences.Closed += (_, _) => Shell?.Wake();
         _preferences.OpenReleaseRequested += (_, _) => OpenRelease();
         _preferences.RepairRequested += (_, _) => StartHelper(_preferences);

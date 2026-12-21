@@ -31,7 +31,7 @@
   <data name="State.Blocked" xml:space="preserve"><value>Stopped: Windows blocked the input (a window with higher privileges?)</value></data>
   <data name="State.Limit" xml:space="preserve"><value>Stopped: the time limit was reached</value></data>
   <data name="State.Failed" xml:space="preserve"><value>Playback failed: {0}</value></data>
-  <data name="State.NothingToPlay" xml:space="preserve"><value>Nothing to play yet: record first (F10)</value></data>
+  <data name="State.NothingToPlay" xml:space="preserve"><value>Nothing to play yet: record first{0}</value></data>
   <data name="Pause.Elevated" xml:space="preserve"><value>a window with administrator rights is in front; keys were released</value></data>
   <data name="Pause.SecureDesktop" xml:space="preserve"><value>the secure desktop (UAC, lock or sign-in screen) is shown</value></data>
   <data name="Pause.ScreenSaver" xml:space="preserve"><value>the screen saver is running</value></data>
@@ -56,7 +56,7 @@
   <data name="Privacy.UserPaused" xml:space="preserve"><value>Recording: keyboard paused (Pause key)</value></data>
   <data name="Privacy.ClicksOnly" xml:space="preserve"><value>Recording clicks only</value></data>
   <data name="Privacy.FirstWarningTitle" xml:space="preserve"><value>Before your first recording</value></data>
-  <data name="Privacy.FirstWarning" xml:space="preserve"><value>While recording is on (F10 starts and stops it), ReTasked records every key you press. Keys typed into password fields are not recorded, but games and some programs do not report password fields: press Pause to pause the keyboard, or use &quot;Clicks only&quot;. Recordings stay on this computer.</value></data>
+  <data name="Privacy.FirstWarning" xml:space="preserve"><value>While recording is on ({0} starts and stops it), ReTasked records every key you press. Keys typed into password fields are not recorded, but games and some programs do not report password fields: press Pause to pause the keyboard, or use &quot;Clicks only&quot;. Recordings stay on this computer.</value></data>
   <data name="Privacy.Unavailable" xml:space="preserve"><value>Keys will not be recorded: Windows accessibility (UI Automation) did not start, so password fields cannot be detected.</value></data>
   <data name="Draft.Failed" xml:space="preserve"><value>The working copy of the recording could not be written; the recording is still kept in memory.</value></data>
   <data name="Helper.Start" xml:space="preserve"><value>Start input helper (administrator)</value></data>
@@ -297,4 +297,58 @@ Choose another folder now?</value></data>
   <data name="State.MixedMoves" xml:space="preserve"><value>Keep desktop and game movements in separate macros.</value></data>
   <data name="Editor.AtCursor" xml:space="preserve"><value>at cursor</value></data>
   <data name="Editor.KeepDelta" xml:space="preserve"><value>Remove mouse button actions before deleting the last relative move.</value></data>
+  <data name="Prefs.Hotkeys" xml:space="preserve"><value>Shortcuts</value></data>
+  <data name="Hotkeys.Hint" xml:space="preserve"><value>Click a shortcut and press the new keys. Esc cancels, Delete or Backspace turns the shortcut off. Pause always pauses keyboard recording.</value></data>
+  <data name="Hotkeys.Press" xml:space="preserve"><value>Press the new shortcut...</value></data>
+  <data name="Hotkeys.Off" xml:space="preserve"><value>Off</value></data>
+  <data name="Hotkeys.Reset" xml:space="preserve"><value>Reset</value></data>
+  <data name="Hotkeys.ResetAll" xml:space="preserve"><value>Reset all shortcuts</value></data>
+  <data name="Hotkeys.NotIdle" xml:space="preserve"><value>Shortcuts can be changed only while nothing is recorded or played.</value></data>
+  <data name="Hotkeys.Saved" xml:space="preserve"><value>{0}: {1}. Works now.</value></data>
+  <data name="Hotkeys.SavedOff" xml:space="preserve"><value>{0} is off.</value></data>
+  <data name="Hotkeys.Repaired" xml:space="preserve"><value>Some saved shortcuts could not be used, so the defaults are back.</value></data>
+  <data name="Hotkeys.Problem.Duplicate" xml:space="preserve"><value>{0} is already used by "{1}".</value></data>
+  <data name="Hotkeys.Problem.PauseKey" xml:space="preserve"><value>Pause pauses keyboard recording and cannot be a shortcut.</value></data>
+  <data name="Hotkeys.Problem.Win" xml:space="preserve"><value>Shortcuts with the Windows key belong to Windows.</value></data>
+  <data name="Hotkeys.Problem.CtrlAlt" xml:space="preserve"><value>Ctrl+Alt is how Windows sends AltGr (Polish letters), so it cannot be a shortcut.</value></data>
+  <data name="Hotkeys.Problem.TypingKey" xml:space="preserve"><value>{0} types a character. Add Ctrl or Alt, or use a key such as F1-F12.</value></data>
+  <data name="Hotkeys.Problem.ReservedKey" xml:space="preserve"><value>Space, Enter, Tab and Esc cannot be shortcuts.</value></data>
+  <data name="Hotkeys.Problem.ModifierOnly" xml:space="preserve"><value>A shortcut needs a key besides Ctrl, Shift or Alt.</value></data>
+  <data name="Hotkeys.Problem.Mouse" xml:space="preserve"><value>Mouse buttons cannot be shortcuts.</value></data>
+  <data name="Hotkeys.Problem.StopWithModifiers" xml:space="preserve"><value>The emergency stop is a single key without Ctrl, Shift or Alt, so it works whatever you hold.</value></data>
+  <data name="Hotkeys.Problem.StopKeyReused" xml:space="preserve"><value>{0} is the emergency stop key and cannot be part of another shortcut.</value></data>
+  <data name="Hotkeys.Warn.F12" xml:space="preserve"><value>Windows reserves F12 for debuggers: ReTasked still sees it, but in a program that is being debugged F12 can open the debugger.</value></data>
+  <data name="Hotkeys.Warn.StopOff" xml:space="preserve"><value>The emergency stop key is off, so the stop by moving the mouse into a screen corner is always on.</value></data>
+  <data name="Hotkeys.Taken" xml:space="preserve"><value>{0} is taken by another program ({1}). Choose another shortcut or close that program.</value></data>
+  <data name="Bar.CornerStopForced" xml:space="preserve"><value>On because the emergency stop key is off</value></data>
+  <data name="Pause.ReleaseKeys" xml:space="preserve"><value>release Ctrl, Shift, Alt and Win to start</value></data>
+  <data name="State.PixelTimeout" xml:space="preserve"><value>Stopped: the colour did not appear in time</value></data>
+  <data name="State.PixelReadFailed" xml:space="preserve"><value>Stopped: the screen pixel could not be read</value></data>
+  <data name="State.PixelMonitorMissing" xml:space="preserve"><value>Stopped: the monitor of a colour wait is not connected</value></data>
+  <data name="State.PixelMonitorChanged" xml:space="preserve"><value>Stopped: the monitor of a colour wait has another resolution or scale</value></data>
+  <data name="Preview.PixelWaits" xml:space="preserve"><value>Waits for a screen colour: {0}</value></data>
+  <data name="Editor.PixelWait" xml:space="preserve"><value>Wait for colour</value></data>
+  <data name="Editor.Pixel.Color" xml:space="preserve"><value>Colour (#RRGGBB)</value></data>
+  <data name="Editor.Pixel.Tolerance" xml:space="preserve"><value>Tolerance per channel (0-255)</value></data>
+  <data name="Editor.Pixel.Timeout" xml:space="preserve"><value>Time limit (s)</value></data>
+  <data name="Editor.Pixel.OnTimeout" xml:space="preserve"><value>After the time limit</value></data>
+  <data name="Editor.Pixel.Stop" xml:space="preserve"><value>Stop the macro</value></data>
+  <data name="Editor.Pixel.Continue" xml:space="preserve"><value>Continue</value></data>
+  <data name="Editor.Pixel.Pick" xml:space="preserve"><value>Point</value></data>
+  <data name="Editor.Pixel.Test" xml:space="preserve"><value>Test</value></data>
+  <data name="Editor.Pixel.Picking" xml:space="preserve"><value>Move the mouse to the point and press Enter, without clicking (Esc cancels). Now: {0}</value></data>
+  <data name="Editor.Pixel.Picked" xml:space="preserve"><value>Picked {0}.</value></data>
+  <data name="Editor.Pixel.HoverHint" xml:space="preserve"><value>Moving the mouse over a button can change its colour: pick a spot that looks the same without the mouse.</value></data>
+  <data name="Editor.Pixel.Limits" xml:space="preserve"><value>Fullscreen games and protected video may not be readable; ReTasked does not try to get around that.</value></data>
+  <data name="Editor.Pixel.TestMatch" xml:space="preserve"><value>The colour matches now: {0}.</value></data>
+  <data name="Editor.Pixel.TestNoMatch" xml:space="preserve"><value>The colour does not match now: {0}.</value></data>
+  <data name="Editor.Pixel.TestFailed" xml:space="preserve"><value>The pixel cannot be read (protected content, some fullscreen games, or the point is off the monitors).</value></data>
+  <data name="Editor.Pixel.HdrChanged" xml:space="preserve"><value>HDR was {0} when the colour was picked and is {1} now: the colours may not match.</value></data>
+  <data name="Editor.Pixel.HdrOn" xml:space="preserve"><value>on</value></data>
+  <data name="Editor.Pixel.HdrOff" xml:space="preserve"><value>off</value></data>
+  <data name="Editor.Pixel.UnderBar" xml:space="preserve"><value>The point lies under the ReTasked bar: the wait reads what is behind the bar, not the bar.</value></data>
+  <data name="Editor.Pixel.OffMonitor" xml:space="preserve"><value>The point is not on any monitor.</value></data>
+  <data name="Editor.Pixel.MonitorChanged" xml:space="preserve"><value>The monitor of this point is missing or has another resolution or scale: playback would stop here.</value></data>
+  <data name="Editor.Pixel.Held" xml:space="preserve"><value>A key or mouse button is held here: it stays pressed while the macro waits.</value></data>
+  <data name="Editor.Pixel.Invalid" xml:space="preserve"><value>Check the colour (#RRGGBB), the tolerance (0-255), the time limit (0.1-3600 s) and that the point is on a monitor.</value></data>
 </root>

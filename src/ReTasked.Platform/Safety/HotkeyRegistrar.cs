@@ -28,6 +28,12 @@ public sealed class HotkeyRegistrar() : MessageWindowThread("ReTasked hotkeys")
     /// <summary>Replaces all hotkeys. Returns one result per assigned command.</summary>
     public IReadOnlyList<HotkeyRegistration> Apply(HotkeySettings settings)
     {
+        ArgumentNullException.ThrowIfNull(settings);
+        if (Hwnd == 0)
+        {
+            return Results; // not started (or failed to start): nothing to register; the hook still handles every shortcut
+        }
+
         Invoke(
             () =>
             {

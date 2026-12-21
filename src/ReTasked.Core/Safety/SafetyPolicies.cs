@@ -58,7 +58,7 @@ public readonly record struct Hotkey(int Vk, HotkeyModifiers Modifiers = HotkeyM
     public const int VkF11 = 0x7A;
     public const int VkF12 = 0x7B;
 
-    public override string ToString() => HotkeyText.Format(this);
+    public override string ToString() => HotkeyText.Display(this);
 }
 
 public enum HotkeyCommand

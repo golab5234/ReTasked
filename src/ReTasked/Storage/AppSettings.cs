@@ -1,4 +1,5 @@
 using System.IO;
+using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using ReTasked.Core.Safety;
@@ -63,7 +64,7 @@ public sealed class AppSettings
     public HotkeySettings Hotkeys { get; set; } = HotkeySettings.Default;
 
     /// <summary>The stored hotkeys could not be used as they were (an unreadable entry or a set that breaks the rules).</summary>
-    public bool HotkeysRepaired { get; private set; }
+    public bool HotkeysRepaired { get; set; }
 
     public bool RecoveredFromCorruption { get; private set; }
 
@@ -202,7 +203,7 @@ public sealed class AppSettings
         _raw["barPositions"] = positions;
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         var tmp = path + ".tmp";
-        File.WriteAllText(tmp, _raw.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
+        File.WriteAllText(tmp, _raw.ToJsonString(new JsonSerializerOptions { WriteIndented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping }));
         File.Move(tmp, path, overwrite: true);
     }
 }
