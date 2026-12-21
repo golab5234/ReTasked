@@ -29,6 +29,34 @@ public sealed class MacroEditor
         _steps = steps.ToImmutable();
     }
 
+    /// <summary>True when a key or mouse button pressed before <paramref name="index"/> is still down there (a wait would hold it).</summary>
+    public bool InsideHeldInput(int index)
+    {
+        var keys = new HashSet<(int Vk, int Scan, bool Extended)>();
+        var buttons = new HashSet<MouseButton>();
+        var actions = Actions;
+        for (var i = 0; i < Math.Min(index, actions.Count); i++)
+        {
+            switch (actions[i])
+            {
+                case KeyAction k when k.Down:
+                    keys.Add((k.Vk, k.ScanCode, k.Extended));
+                    break;
+                case KeyAction k:
+                    keys.Remove((k.Vk, k.ScanCode, k.Extended));
+                    break;
+                case MouseButtonAction b when b.Down:
+                    buttons.Add(b.Button);
+                    break;
+                case MouseButtonAction b:
+                    buttons.Remove(b.Button);
+                    break;
+            }
+        }
+
+        return keys.Count > 0 || buttons.Count > 0;
+    }
+
     public bool CanUndo => _undo.Count != 0;
     public bool CanRedo => _redo.Count != 0;
     public bool Undo() => Restore(_undo, _redo);

@@ -108,7 +108,8 @@ public static class HelperHost
     public static HelperExit Run(HelperArgs args, IInputSink? sink = null) => Run(args, sink, args?.ParentPid ?? 0);
 
     /// <param name="serverPid">Tests only: the process that must serve the pipe (normally the parent).</param>
-    internal static HelperExit Run(HelperArgs args, IInputSink? sink, int serverPid, Func<bool>? stopProbe = null)
+    /// <param name="stopProbe">Tests only: is this stop key down now (instead of GetAsyncKeyState).</param>
+    internal static HelperExit Run(HelperArgs args, IInputSink? sink, int serverPid, Func<int, bool>? stopProbe = null)
     {
         ArgumentNullException.ThrowIfNull(args);
         var parent = Kernel32.OpenProcess(Kernel32.Synchronize, false, (uint)args.ParentPid);
@@ -122,7 +123,8 @@ public static class HelperHost
         using var stop = new StopFlag();
         using var exit = new CancellationTokenSource();
         var stopKeyPressed = 0;
-        bool StopDown() => stopProbe?.Invoke() ?? (args.StopVk != 0 && (User32.GetAsyncKeyState(args.StopVk) & 0x8000) != 0);
+        var stopVk = args.StopVk;
+        bool StopDown() => Volatile.Read(ref stopVk) is var vk && vk != 0 && (stopProbe?.Invoke(vk) ?? (User32.GetAsyncKeyState(vk) & 0x8000) != 0);
         var reason = HelperExit.Done;
         var watcher = new Thread(() =>
         {
@@ -228,6 +230,15 @@ public static class HelperHost
                         {
                             stop.Reset();
                         }
+                        break;
+                    case HelperCommand.SetStopKey:
+                        var newKey = HelperProtocol.DecodeStopKey(payload);
+                        if (newKey < 0)
+                        {
+                            return HelperExit.ProtocolError;
+                        }
+
+                        Volatile.Write(ref stopVk, newKey);
                         break;
                     case HelperCommand.Stop:
                         held.ReleaseAll(sink, NoPhysicalKeys.Instance);

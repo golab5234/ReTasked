@@ -212,7 +212,7 @@ public static partial class MacroReader
         return macro;
     }
 
-    private static MonitorInfo ReadMonitor(JsonObject o)
+    internal static MonitorInfo ReadMonitor(JsonObject o)
     {
         var w = MacroJson.ReadInt(o, "w");
         var h = MacroJson.ReadInt(o, "h");

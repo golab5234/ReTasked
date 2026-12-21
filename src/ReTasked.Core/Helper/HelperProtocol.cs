@@ -17,6 +17,9 @@ public enum HelperCommand : byte
 
     /// <summary>Release everything and exit.</summary>
     Stop = 5,
+
+    /// <summary>A new emergency stop key (i32 LE, 0 = none) after the user changed it.</summary>
+    SetStopKey = 6,
 }
 
 [Flags]
@@ -61,6 +64,7 @@ public static class HelperProtocol
         {
             HelperCommand.Hello => length == SecretLength ? length : -1,
             HelperCommand.Ping or HelperCommand.ReleaseAll or HelperCommand.Stop => length == 0 ? 0 : -1,
+            HelperCommand.SetStopKey => length == 4 ? length : -1,
             HelperCommand.Send => length > 0 && length <= MaxBatch * EventSize && length % EventSize == 0 ? length : -1,
             _ => -1,
         };
@@ -127,6 +131,17 @@ public static class HelperProtocol
 
         return events;
     }
+
+    public static byte[] EncodeStopKey(int vk)
+    {
+        var bytes = new byte[4];
+        BinaryPrimitives.WriteInt32LittleEndian(bytes, vk);
+        return bytes;
+    }
+
+    /// <summary>The stop key of a SetStopKey payload; -1 when it is not a key code (0 = none).</summary>
+    public static int DecodeStopKey(ReadOnlySpan<byte> payload) =>
+        payload.Length == 4 && BinaryPrimitives.ReadInt32LittleEndian(payload) is var vk && vk is >= 0 and <= 0xFF ? vk : -1;
 
     public static byte[] Reply(HelperStatus status, int value)
     {

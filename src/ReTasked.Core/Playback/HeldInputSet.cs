@@ -27,6 +27,28 @@ public sealed class HeldInputSet
         }
     }
 
+    /// <summary>Ctrl, Shift, Alt and Win that the playback holds now.</summary>
+    public Safety.HotkeyModifiers HeldModifiers()
+    {
+        var m = Safety.HotkeyModifiers.None;
+        lock (_lock)
+        {
+            foreach (var e in _keys.Values)
+            {
+                m |= e.Vk switch
+                {
+                    0x10 or 0xA0 or 0xA1 => Safety.HotkeyModifiers.Shift,
+                    0x11 or 0xA2 or 0xA3 => Safety.HotkeyModifiers.Control,
+                    0x12 or 0xA4 or 0xA5 => Safety.HotkeyModifiers.Alt,
+                    0x5B or 0x5C => Safety.HotkeyModifiers.Win,
+                    _ => Safety.HotkeyModifiers.None,
+                };
+            }
+        }
+
+        return m;
+    }
+
     public bool IsHeld(InputEvent e)
     {
         lock (_lock)

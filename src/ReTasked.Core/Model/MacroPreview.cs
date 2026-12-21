@@ -4,7 +4,7 @@ namespace ReTasked.Core.Model;
 
 /// <summary>Counts computed by our own code from the PARSED actions (never from a field in the file), for the preview shown
 /// before the first playback of a macro that came from outside.</summary>
-public sealed record PreviewSummary(int KeyPresses, int Clicks, int Moves, int WindowSwitchKeys, int UnknownActions, bool HasCriticalUnknown, long DurationUs);
+public sealed record PreviewSummary(int KeyPresses, int Clicks, int Moves, int WindowSwitchKeys, int UnknownActions, bool HasCriticalUnknown, long DurationUs, int PixelWaits = 0);
 
 /// <summary>A faithful, line-per-action listing of a macro and its summary.</summary>
 public static class MacroPreview
@@ -21,7 +21,7 @@ public static class MacroPreview
     public static PreviewSummary Summarise(IReadOnlyList<MacroAction> actions)
     {
         ArgumentNullException.ThrowIfNull(actions);
-        int keys = 0, clicks = 0, moves = 0, switches = 0, unknown = 0;
+        int keys = 0, clicks = 0, moves = 0, switches = 0, unknown = 0, pixels = 0;
         var critical = false;
         var altDown = false;
         foreach (var a in actions)
@@ -55,10 +55,13 @@ public static class MacroPreview
                     unknown++;
                     critical |= u.Critical;
                     break;
+                case PixelWaitAction:
+                    pixels++;
+                    break;
             }
         }
 
-        return new PreviewSummary(keys, clicks, moves, switches, unknown, critical, actions.Count == 0 ? 0 : actions[^1].TimeUs);
+        return new PreviewSummary(keys, clicks, moves, switches, unknown, critical, actions.Count == 0 ? 0 : actions[^1].TimeUs, pixels);
     }
 
     public static string Describe(MacroAction action) => Describe(action, false);
@@ -74,6 +77,9 @@ public static class MacroPreview
             MouseMoveAction m => "move to " + Point(m.Target),
             MouseDeltaAction d => string.Create(CultureInfo.InvariantCulture, $"move by {d.Dx}, {d.Dy} (game mode)"),
             WheelAction w => string.Create(CultureInfo.InvariantCulture, $"{(w.Horizontal ? "horizontal wheel" : "wheel")} {w.Delta}"),
+            PixelWaitAction p => string.Create(
+                CultureInfo.InvariantCulture,
+                $"wait for colour {p.ColorText} (+-{p.Tolerance}) at ({p.X}, {p.Y}), up to {p.TimeoutMs / 1000.0:0.#} s, then {(p.OnTimeout == PixelTimeoutAction.Stop ? "stop" : "continue")}"),
             UnknownAction u => "unknown action \"" + u.Type + "\"" + (u.Critical ? " (critical: playback refused)" : " (skipped)"),
             _ => action.GetType().Name,
         };

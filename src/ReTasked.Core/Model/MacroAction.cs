@@ -82,3 +82,84 @@ public sealed class UnknownAction(long timeUs, string type, JsonObject raw, bool
 
     public bool Critical { get; } = critical;
 }
+
+public enum PixelTimeoutAction
+{
+    /// <summary>Stop the playback with a message (the default).</summary>
+    Stop,
+
+    /// <summary>Go on with the next action.</summary>
+    Continue,
+}
+
+/// <summary>Wait until the screen pixel at (<see cref="X"/>, <see cref="Y"/>) (physical virtual-desktop pixels) has the colour
+/// <see cref="Rgb"/> within <see cref="Tolerance"/> per channel, for at most <see cref="TimeoutMs"/> of real (not paused) time.
+/// The monitor the point was picked on is kept here, not as an index into the macro's monitor list.</summary>
+public sealed class PixelWaitAction(long timeUs, int x, int y, MonitorInfo monitor, int rgb, int tolerance, int timeoutMs, PixelTimeoutAction onTimeout, bool hdr)
+    : MacroAction(timeUs)
+{
+    public const int DefaultTolerance = 10;
+    public const int DefaultTimeoutMs = 30_000;
+    public const int MinTimeoutMs = 100;
+    public const int MaxTimeoutMs = 3_600_000;
+
+    public int X { get; } = x;
+
+    public int Y { get; } = y;
+
+    public MonitorInfo Monitor { get; } = monitor;
+
+    /// <summary>0xRRGGBB.</summary>
+    public int Rgb { get; } = rgb;
+
+    public int Tolerance { get; } = tolerance;
+
+    public int TimeoutMs { get; } = timeoutMs;
+
+    public PixelTimeoutAction OnTimeout { get; } = onTimeout;
+
+    /// <summary>HDR (Advanced Color) was on for that monitor when the colour was picked.</summary>
+    public bool Hdr { get; } = hdr;
+
+    public string ColorText => "#" + Rgb.ToString("X6", System.Globalization.CultureInfo.InvariantCulture);
+
+    /// <summary>Every channel within the tolerance.</summary>
+    public bool Matches(int rgb) =>
+        Math.Abs(((rgb >> 16) & 0xFF) - ((Rgb >> 16) & 0xFF)) <= Tolerance
+        && Math.Abs(((rgb >> 8) & 0xFF) - ((Rgb >> 8) & 0xFF)) <= Tolerance
+        && Math.Abs((rgb & 0xFF) - (Rgb & 0xFF)) <= Tolerance;
+
+    /// <summary>Null when the values are in range, else what is wrong (English, for the file reader).</summary>
+    public static string? Problem(int x, int y, MonitorInfo monitor, int rgb, int tolerance, int timeoutMs)
+    {
+        ArgumentNullException.ThrowIfNull(monitor);
+        if (!monitor.Bounds.Contains(x, y))
+        {
+            return "the point is not on its monitor";
+        }
+
+        if (rgb is < 0 or > 0xFFFFFF)
+        {
+            return "the colour is out of range";
+        }
+
+        if (tolerance is < 0 or > 255)
+        {
+            return "the tolerance is out of range";
+        }
+
+        return timeoutMs is < MinTimeoutMs or > MaxTimeoutMs ? "the time limit is out of range" : null;
+    }
+
+    public static bool TryParseColor(string? text, out int rgb)
+    {
+        rgb = 0;
+        var s = text?.Trim() ?? string.Empty;
+        if (s.StartsWith('#'))
+        {
+            s = s[1..];
+        }
+
+        return s.Length == 6 && int.TryParse(s, System.Globalization.NumberStyles.AllowHexSpecifier, System.Globalization.CultureInfo.InvariantCulture, out rgb);
+    }
+}

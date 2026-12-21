@@ -47,8 +47,8 @@ public sealed class HelperPipeTests
 
     private static string Self => Environment.ProcessPath!;
 
-    private static HelperArgs Args(HelperPipeServer server, int parent, TimeSpan? idle = null, string? secretHex = null) =>
-        new(server.PipeName, Convert.FromHexString(secretHex ?? server.SecretHex), parent, 0x1234_5678, 0, idle ?? TimeSpan.FromSeconds(30));
+    private static HelperArgs Args(HelperPipeServer server, int parent, TimeSpan? idle = null, string? secretHex = null, int stopVk = 0) =>
+        new(server.PipeName, Convert.FromHexString(secretHex ?? server.SecretHex), parent, 0x1234_5678, stopVk, idle ?? TimeSpan.FromSeconds(30));
 
     private static HelperThread RunHelper(HelperArgs args, IInputSink sink, int? serverPid = null) => new(() => HelperHost.Run(args, sink, serverPid ?? Environment.ProcessId));
 
@@ -116,8 +116,8 @@ public sealed class HelperPipeTests
         using var server = new HelperPipeServer(Self);
         var sink = new FakeSink();
         var down = 0;
-        var args = Args(server, Environment.ProcessId);
-        var helper = new HelperThread(() => HelperHost.Run(args, sink, Environment.ProcessId, () => Volatile.Read(ref down) == 1));
+        var args = Args(server, Environment.ProcessId, stopVk: 0x7B);
+        var helper = new HelperThread(() => HelperHost.Run(args, sink, Environment.ProcessId, _ => Volatile.Read(ref down) == 1));
         using (var conn = server.Accept(TimeSpan.FromSeconds(10)))
         {
             Assert.True(conn is not null, server.RejectReason);
@@ -132,6 +132,36 @@ public sealed class HelperPipeTests
         }
 
         Assert.True(helper.Wait(TimeSpan.FromSeconds(5)));
+    }
+
+    [Fact]
+    public void M2_043_Helper_watches_the_new_stop_key_after_a_change_and_never_the_old_one()
+    {
+        using var server = new HelperPipeServer(Self);
+        var sink = new FakeSink();
+        var pressed = 0;
+        var args = Args(server, Environment.ProcessId, stopVk: 0x7B);
+        // The fake keyboard holds the old stop key (F12) all the time; the new key (F11) only once "pressed" is set.
+        var helper = new HelperThread(() => HelperHost.Run(args, sink, Environment.ProcessId, vk => vk == 0x7B || (vk == 0x7A && Volatile.Read(ref pressed) == 1)));
+        using (var conn = server.Accept(TimeSpan.FromSeconds(10)))
+        {
+            Assert.True(conn is not null, server.RejectReason);
+            Assert.True(conn.SetStopKey(0x7A));
+            Thread.Sleep(100);
+            Assert.True(conn.ReleaseAll()); // clears a stop seen before the change
+            Assert.Equal(1, conn.Send([KeyADown]));
+            Thread.Sleep(100);
+            Assert.Equal(1, conn.Send([KeyADown with { Vk = 0x42 }])); // F12 is held, yet nothing stops: it is not the stop key any more
+            Volatile.Write(ref pressed, 1);
+            Assert.True(SpinWait.SpinUntil(() => sink.Events.Length == 4, TimeSpan.FromSeconds(3)));
+            Assert.Equal(0, conn.Send([KeyADown]));
+        }
+
+        Assert.True(helper.Wait(TimeSpan.FromSeconds(5)));
+        Assert.Equal(HelperProtocol.EncodeStopKey(0x7A), HelperProtocol.EncodeStopKey(HelperProtocol.DecodeStopKey(HelperProtocol.EncodeStopKey(0x7A))));
+        Assert.Equal(-1, HelperProtocol.DecodeStopKey(HelperProtocol.EncodeStopKey(0x100)));
+        Assert.Equal(4, HelperProtocol.PayloadLength(HelperProtocol.Request(HelperCommand.SetStopKey, HelperProtocol.EncodeStopKey(0x7A)).AsSpan(0, HelperProtocol.HeaderSize)));
+        Assert.Equal(-1, HelperProtocol.PayloadLength(HelperProtocol.Request(HelperCommand.SetStopKey, new byte[3]).AsSpan(0, HelperProtocol.HeaderSize)));
     }
 
     [Fact]

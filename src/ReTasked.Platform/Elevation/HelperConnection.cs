@@ -31,6 +31,9 @@ public sealed class HelperConnection : IInputSink, IDisposable
 
     public bool ReleaseAll() => Call(HelperCommand.ReleaseAll, default).Status.HasFlag(HelperStatus.Ok);
 
+    /// <summary>Tells the helper the new emergency stop key (0 = none); it polls that key from now on.</summary>
+    public bool SetStopKey(int vk) => Call(HelperCommand.SetStopKey, HelperProtocol.EncodeStopKey(vk)).Status.HasFlag(HelperStatus.Ok);
+
     public int Send(ReadOnlySpan<InputEvent> events)
     {
         var sent = 0;

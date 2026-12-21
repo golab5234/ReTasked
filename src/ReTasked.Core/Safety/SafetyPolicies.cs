@@ -58,32 +58,7 @@ public readonly record struct Hotkey(int Vk, HotkeyModifiers Modifiers = HotkeyM
     public const int VkF11 = 0x7A;
     public const int VkF12 = 0x7B;
 
-    public override string ToString()
-    {
-        var parts = new List<string>();
-        if (Modifiers.HasFlag(HotkeyModifiers.Control))
-        {
-            parts.Add("Ctrl");
-        }
-
-        if (Modifiers.HasFlag(HotkeyModifiers.Alt))
-        {
-            parts.Add("Alt");
-        }
-
-        if (Modifiers.HasFlag(HotkeyModifiers.Shift))
-        {
-            parts.Add("Shift");
-        }
-
-        if (Modifiers.HasFlag(HotkeyModifiers.Win))
-        {
-            parts.Add("Win");
-        }
-
-        parts.Add(Vk is >= 0x70 and <= 0x87 ? "F" + (Vk - 0x6F) : Vk is >= 0x41 and <= 0x5A ? ((char)Vk).ToString() : "0x" + Vk.ToString("X2", System.Globalization.CultureInfo.InvariantCulture));
-        return string.Join("+", parts);
-    }
+    public override string ToString() => HotkeyText.Format(this);
 }
 
 public enum HotkeyCommand
@@ -129,8 +104,22 @@ public sealed record HotkeySettings(Hotkey? Record, Hotkey? Play, Hotkey? Emerge
 
     public Hotkey? KeyOf(HotkeyCommand command) => Assigned().Where(a => a.Command == command).Select(a => (Hotkey?)a.Key).FirstOrDefault();
 
-    /// <summary>The bar chords, for the recording filter.</summary>
-    public IReadOnlySet<Hotkey> Chords => (Bar ?? []).Select(b => b.Key).ToHashSet();
+    /// <summary>Shortcuts with modifiers: only that exact chord is kept out of recordings and playback; the bare key stays recordable.</summary>
+    public IReadOnlySet<Hotkey> Chords => Assigned().Where(a => a.Key.Modifiers != HotkeyModifiers.None).Select(a => a.Key).ToHashSet();
+
+    /// <summary>The same configuration with one command changed; null switches the command off.</summary>
+    public HotkeySettings With(HotkeyCommand command, Hotkey? key) => command switch
+    {
+        HotkeyCommand.Record => this with { Record = key },
+        HotkeyCommand.Play => this with { Play = key },
+        HotkeyCommand.EmergencyStop => this with { EmergencyStop = key },
+        _ => this with
+        {
+            Bar = DefaultBar.Select(d => d.Command)
+                .Select(c => c == command ? (c, key) : (c, (Bar ?? []).Where(b => b.Command == c).Select(b => (Hotkey?)b.Key).FirstOrDefault()))
+                .Where(b => b.Item2 is not null).Select(b => (b.c, b.Item2!.Value)).ToList(),
+        },
+    };
 
     public bool EffectiveCornerFailsafe => CornerFailsafe || EmergencyStop is null;
 
@@ -157,12 +146,12 @@ public sealed record HotkeySettings(Hotkey? Record, Hotkey? Play, Hotkey? Emerge
         }
     }
 
-    /// <summary>Virtual keys of record, play and stop: never recorded and never replayed in any combination.</summary>
-    public IReadOnlySet<int> Vks => Assigned().Where(a => a.Command <= HotkeyCommand.EmergencyStop).Select(a => a.Key.Vk).ToHashSet();
+    /// <summary>Keys of shortcuts without modifiers (the stop key always): never recorded and never replayed in any combination.</summary>
+    public IReadOnlySet<int> Vks => Assigned().Where(a => a.Key.Modifiers == HotkeyModifiers.None).Select(a => a.Key.Vk).ToHashSet();
 }
 
 /// <summary>Validation of hotkeys and hints about who probably uses a shortcut.</summary>
-public static class HotkeyRules
+public static partial class HotkeyRules
 {
     private static readonly Dictionary<Hotkey, string> KnownUsers = new()
     {

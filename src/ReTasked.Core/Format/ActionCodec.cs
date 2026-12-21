@@ -11,6 +11,11 @@ internal static class ActionCodec
     private static readonly HashSet<string> ButtonKeys = ["type", "t", "button", "down", "x", "y", "mon", "nx", "ny", "space", "wnx", "wny"];
     private static readonly HashSet<string> WheelKeys = ["type", "t", "delta", "horizontal"];
     private static readonly HashSet<string> DeltaKeys = ["type", "t", "dx", "dy"];
+    private static readonly HashSet<string> PixelKeys = ["type", "t", "critical", "x", "y", "color", "tolerance", "timeoutMs", "onTimeout", "hdr", "monitor"];
+
+    /// <summary>Type name of the pixel wait. It is always written with "critical": true, so an older version refuses to play the macro
+    /// instead of silently skipping the wait.</summary>
+    public const string PixelWaitType = "waitPixel";
 
     public static JsonObject ToJson(MacroAction action, Func<MonitorInfo, int> monitorIndex)
     {
@@ -35,6 +40,31 @@ internal static class ActionCodec
                 break;
             case MouseDeltaAction d:
                 o = new JsonObject { ["type"] = "delta", ["t"] = d.TimeUs, ["dx"] = d.Dx, ["dy"] = d.Dy };
+                break;
+            case PixelWaitAction p:
+                o = new JsonObject
+                {
+                    ["type"] = PixelWaitType,
+                    ["t"] = p.TimeUs,
+                    ["critical"] = true,
+                    ["x"] = p.X,
+                    ["y"] = p.Y,
+                    ["color"] = p.ColorText,
+                    ["tolerance"] = p.Tolerance,
+                    ["timeoutMs"] = p.TimeoutMs,
+                    ["onTimeout"] = p.OnTimeout == PixelTimeoutAction.Continue ? "continue" : "stop",
+                    ["hdr"] = p.Hdr,
+                    ["monitor"] = new JsonObject
+                    {
+                        ["id"] = p.Monitor.Id,
+                        ["x"] = p.Monitor.Bounds.X,
+                        ["y"] = p.Monitor.Bounds.Y,
+                        ["w"] = p.Monitor.Bounds.Width,
+                        ["h"] = p.Monitor.Bounds.Height,
+                        ["dpi"] = p.Monitor.Dpi,
+                        ["primary"] = p.Monitor.Primary,
+                    },
+                };
                 break;
             default:
                 throw new ArgumentException("Unsupported action type " + action.GetType().Name, nameof(action));
@@ -81,8 +111,40 @@ internal static class ActionCodec
             },
             "wheel" => new WheelAction(t, MacroJson.ReadInt(o, "delta"), MacroJson.ReadBool(o, "horizontal")) { Extra = MacroJson.Unknown(o, WheelKeys) },
             "delta" => new MouseDeltaAction(t, MacroJson.ReadInt(o, "dx"), MacroJson.ReadInt(o, "dy")) { Extra = MacroJson.Unknown(o, DeltaKeys) },
+            PixelWaitType => ReadPixelWait(o, t),
             _ => new UnknownAction(t, type, (JsonObject)o.DeepClone(), o["critical"] is JsonValue c && c.GetValueKind() == System.Text.Json.JsonValueKind.True),
         };
+    }
+
+    private static PixelWaitAction ReadPixelWait(JsonObject o, long t)
+    {
+        if (o["monitor"] is not JsonObject m)
+        {
+            throw new MacroFormatException("macro.json: a pixel wait has no monitor.");
+        }
+
+        var monitor = MacroReader.ReadMonitor(m);
+        var x = MacroJson.ReadInt(o, "x");
+        var y = MacroJson.ReadInt(o, "y");
+        if (!PixelWaitAction.TryParseColor(MacroJson.ReadString(o, "color"), out var rgb))
+        {
+            throw new MacroFormatException("macro.json: a pixel wait has an invalid colour.");
+        }
+
+        var tolerance = MacroJson.ReadInt(o, "tolerance");
+        var timeout = MacroJson.ReadInt(o, "timeoutMs");
+        if (PixelWaitAction.Problem(x, y, monitor, rgb, tolerance, timeout) is { } problem)
+        {
+            throw new MacroFormatException("macro.json: a pixel wait is invalid: " + problem + ".");
+        }
+
+        var onTimeout = MacroJson.ReadString(o, "onTimeout") switch
+        {
+            "stop" => PixelTimeoutAction.Stop,
+            "continue" => PixelTimeoutAction.Continue,
+            _ => throw new MacroFormatException("macro.json: a pixel wait has an unknown time-limit action."),
+        };
+        return new PixelWaitAction(t, x, y, monitor, rgb, tolerance, timeout, onTimeout, MacroJson.ReadBool(o, "hdr")) { Extra = MacroJson.Unknown(o, PixelKeys) };
     }
 
     private static int Byte(JsonObject o, string key)
