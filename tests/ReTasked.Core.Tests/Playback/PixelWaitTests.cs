@@ -216,4 +216,19 @@ public sealed class PixelWaitTests
             [(VkLControl, true), (VkLControl, false), (VkR, true), (VkR, false)],
             rig.Sink.Events.Select(e => (e.Vk, e.Down)).ToList());
     }
+
+    [Fact]
+    public void M2_047_Repeats_of_a_macro_with_a_wait_are_at_least_one_poll_apart_so_a_matching_colour_never_spins()
+    {
+        // Loop: wait (matches at once) then a click-like key, all at 0 ms. Without a gap every repeat would run at the same instant.
+        var (rig, screen) = Setup((_, _) => Red);
+        var result = rig.Run([Wait(0), Key(0, VkA, true), Key(0, VkA, false)], new PlaybackOptions { Loops = 5 });
+        Assert.Equal(PlaybackOutcome.Completed, result.Outcome);
+        Assert.Equal(5, screen.Reads.Count);
+        var gaps = screen.Reads.Zip(screen.Reads.Skip(1), (a, b) => b.At - a.At).ToList();
+        Assert.All(gaps, g => Assert.True(g >= rig.Clock.Ms(PlaybackEngine.PixelPollMs), $"repeat {g} ticks apart"));
+        var presses = rig.SendTimes.Where((_, n) => n % 2 == 0).ToList();
+        Assert.Equal(5, presses.Count);
+        Assert.All(presses.Zip(presses.Skip(1), (a, b) => b - a), g => Assert.True(g >= rig.Clock.Ms(PlaybackEngine.PixelPollMs)));
+    }
 }

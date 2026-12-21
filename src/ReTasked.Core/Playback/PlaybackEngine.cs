@@ -124,8 +124,11 @@ public sealed class PlaybackEngine(
                 : long.MaxValue;
             Span<InputEvent> buffer = stackalloc InputEvent[4];
             long iterationBase = 0;
+            var hasPixelWait = actions.Any(a => a is PixelWaitAction);
+            var repeatGap = Math.Max(1, clock.Frequency * PixelPollMs / 1000);
             while (options.Loops == 0 || iterations < options.Loops)
             {
+                var iterationStart = clock.Now;
                 for (var i = 0; i < actions.Count; i++)
                 {
                     if (CheckStop())
@@ -215,6 +218,19 @@ public sealed class PlaybackEngine(
                 if (stop.FinishIterationRequested)
                 {
                     return Result(PlaybackOutcome.Stopped);
+                }
+
+                // A repeat of a macro with a colour wait starts at least one poll after the previous one: a colour that matches at once
+                // never turns a short loop into a busy loop (reads and clicks as fast as possible). The schedule moves with the gap.
+                if (hasPixelWait && (options.Loops == 0 || iterations < options.Loops) && clock.Now < iterationStart + repeatGap)
+                {
+                    scheduler.Pause(clock.Now);
+                    if (!waiter.WaitUntil(Math.Min(deadline, iterationStart + repeatGap)) || CheckStop())
+                    {
+                        return Result(PlaybackOutcome.Stopped);
+                    }
+
+                    scheduler.Resume(clock.Now);
                 }
             }
 
