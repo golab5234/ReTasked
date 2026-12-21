@@ -131,6 +131,7 @@ public sealed class StorageTests : IDisposable
         var keeper = new RecordingKeeper(_dialogs, new MacroSaver(_tmp.Sub("emergency")), new RecordingHistory(_tmp.Sub("history")), draft, () => Noon);
         var m = Sample();
         keeper.RecordingFinished(m);
+        draft.WaitIdle(); // the first draft write runs in the background; a write still running removes the draft when it ends
         AssertKept(keeper, m);
         Assert.False(File.Exists(draft.FilePath));
     }
