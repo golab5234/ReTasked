@@ -355,4 +355,5 @@ Wybrać teraz inny folder?</value></data>
   <data name="Editor.Pixel.Row" xml:space="preserve"><value>Czekaj na {0} (+/-{1}) w ({2}, {3}), do {4} s, potem {5}</value></data>
   <data name="Editor.Pixel.ThenStop" xml:space="preserve"><value>zatrzymaj</value></data>
   <data name="Editor.Pixel.ThenContinue" xml:space="preserve"><value>kontynuuj</value></data>
+  <data name="Hotkeys.Problem.UnknownKey" xml:space="preserve"><value>Ten kod nie jest klawiszem, który da się nacisnąć, więc nie może być skrótem.</value></data>
 </root>

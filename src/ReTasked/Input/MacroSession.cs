@@ -141,7 +141,11 @@ public sealed class MacroSession : IDisposable
             ApplyCorner();
         }
 
-        _helper?.SetStopKey(settings.EmergencyStop?.Vk ?? 0);
+        if (_helper is { } helper && !helper.SetStopKey(settings.EmergencyStop?.Vk ?? 0))
+        {
+            DetachHelper(); // a helper that did not take the new stop key must not keep watching the old one
+        }
+
         return _hotkeysSuspended ? _hotkeys.Results : _hotkeys.Apply(settings);
     }
 
@@ -155,7 +159,8 @@ public sealed class MacroSession : IDisposable
         }
 
         _hotkeysSuspended = suspend;
-        _hotkeys.Apply(suspend ? new HotkeySettings(null, null, null, Bar: []) : _settings);
+        // The stop key stays registered: it is in no other shortcut, so typing a shortcut never needs it to reach the window.
+        _hotkeys.Apply(suspend ? new HotkeySettings(null, null, _settings.EmergencyStop, Bar: []) : _settings);
     }
 
     public bool HotkeysSuspended => _hotkeysSuspended;

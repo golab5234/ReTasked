@@ -355,4 +355,5 @@ Choose another folder now?</value></data>
   <data name="Editor.Pixel.Row" xml:space="preserve"><value>Wait for {0} (+/-{1}) at ({2}, {3}), up to {4} s, then {5}</value></data>
   <data name="Editor.Pixel.ThenStop" xml:space="preserve"><value>stop</value></data>
   <data name="Editor.Pixel.ThenContinue" xml:space="preserve"><value>continue</value></data>
+  <data name="Hotkeys.Problem.UnknownKey" xml:space="preserve"><value>This code is not a key that can be pressed, so it cannot be a shortcut.</value></data>
 </root>

@@ -135,4 +135,24 @@ public sealed class HotkeyConfigTests
         Assert.Contains(Hotkey.VkF9, s.Vks);
         Assert.DoesNotContain(Hotkey.VkF10, s.Vks); // F10 is no longer a hotkey; only Ctrl+Shift+F10 (move bar) is
     }
+
+    [Theory]
+    [InlineData(0x07)]
+    [InlineData(0x3A)]
+    [InlineData(0x88)]
+    [InlineData(0xC3)]
+    [InlineData(0xE5)]
+    [InlineData(0xE7)]
+    [InlineData(0xFC)]
+    public void M2_041_Key_codes_that_are_no_real_key_are_refused_also_from_a_hand_edited_file(int vk)
+    {
+        Assert.Equal(HotkeyProblemKind.UnknownKey, HotkeyRules.KeyProblem(HotkeyCommand.EmergencyStop, new Hotkey(vk)));
+        Assert.Equal(HotkeyProblemKind.UnknownKey, HotkeyRules.KeyProblem(HotkeyCommand.Play, new Hotkey(vk, Ctrl)));
+        var o = HotkeyStore.ToJson(HotkeySettings.Default);
+        o["stop"] = "0x" + vk.ToString("X2", System.Globalization.CultureInfo.InvariantCulture);
+        var (read, repaired) = HotkeyStore.FromJson(o);
+        Assert.True(repaired);
+        Assert.Equal(HotkeySettings.Default.EmergencyStop, read.EmergencyStop); // never a stop key that cannot be pressed
+        Assert.Null(HotkeyRules.KeyProblem(HotkeyCommand.Play, new Hotkey(0xE6, Ctrl))); // OEM keys stay allowed
+    }
 }
