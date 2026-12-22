@@ -55,6 +55,12 @@ jobs:
           $ExecutionContext.SessionState.LanguageMode = 'ConstrainedLanguage'
           & ./tools/smoke.ps1 -Require
           exit $LASTEXITCODE
+      - name: Crash reports of the event log
+        if: failure()
+        shell: powershell
+        run: |
+          Get-WinEvent -FilterHashtable @{ LogName = 'Application'; ProviderName = '.NET Runtime', 'Application Error' } -ErrorAction SilentlyContinue | Select-Object -First 10 | ForEach-Object { Write-Host $_.TimeCreated; Write-Host $_.Message }
+          exit 0
       - name: PSScriptAnalyzer UseCompatibleSyntax 5.1 on every tracked script
         shell: powershell
         run: |
@@ -105,21 +111,6 @@ jobs:
         run: |
           & ./tools/verify.ps1
           exit $LASTEXITCODE
-      - name: TEMPORARY repeat of the window tests
-        if: always()
-        shell: powershell
-        run: |
-          $bad = 0
-          $load = Start-Job -ArgumentList (Get-Location).Path { param($d) Set-Location $d; while ($true) { dotnet tests/ReTasked.Core.Tests/bin/Release/net10.0/ReTasked.Core.Tests.dll *> $null } }
-          foreach ($i in 1..36) {
-            $only = @(); if ($i -gt 10) { $only = @('-class', '*SelectedTextTests', '-class', '*EditorMonitorTests', '-class', '*EditorWindowTests') }
-            dotnet tests/UiSnapshots/bin/Release/net10.0-windows10.0.19041.0/win-x64/ReTasked.UiSnapshots.dll @only *> ('artifacts/test-results/ui-' + $i + '.txt')
-            Write-Host ('run ' + $i + ' exit ' + $LASTEXITCODE + ' ' + (Get-Date -Format 'HH:mm:ss'))
-            if ($LASTEXITCODE -ne 0) { $bad++; Get-Content ('artifacts/test-results/ui-' + $i + '.txt') -Tail 40 | Write-Host }
-          }
-          $load | Stop-Job
-          if ($bad -gt 0) { exit 1 }
-          exit 0
       - name: Crash reports of the event log
         if: failure()
         shell: powershell
