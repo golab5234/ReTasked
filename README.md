@@ -4,40 +4,42 @@
 
 **Record it once. Replay it any time.**
 
-A free, open-source mouse and keyboard macro recorder for Windows 11.<br>
-Fix any click or pause afterwards, without recording again.
+A small, free macro recorder for Windows 11. It repeats your clicks and typing,<br>
+and you can fix any step without recording again.
 
-<a href="https://github.com/golab5234/ReTasked/releases/download/v0.4.0/ReTasked-0.4.0-setup-x64.exe"><img src="docs/screenshots/button-installer.png" width="290" alt="Download the ReTasked installer for Windows 11 x64, EXE, 85 MB"></a>
+<a href="https://github.com/golab5234/ReTasked/releases/download/v0.4.0/ReTasked-0.4.0-slim-setup-x64.exe"><img src="docs/screenshots/button-installer.png" width="300" alt="Download the ReTasked installer for Windows 11, 4.2 MB"></a>
 &nbsp;
-<a href="https://github.com/golab5234/ReTasked/releases/download/v0.4.0/ReTasked-0.4.0-portable-x64.zip"><img src="docs/screenshots/button-portable.png" width="290" alt="Download the portable ReTasked ZIP, no installation, 105 MB"></a>
+<a href="https://github.com/golab5234/ReTasked/releases/download/v0.4.0/ReTasked-0.4.0-slim-portable-x64.zip"><img src="docs/screenshots/button-portable.png" width="300" alt="Download the portable ReTasked ZIP, 14 MB"></a>
 
-No account &nbsp;&middot;&nbsp; No ads &nbsp;&middot;&nbsp; No telemetry &nbsp;&middot;&nbsp; No administrator rights &nbsp;&middot;&nbsp; English and Polish
+Uses the free [Microsoft .NET Desktop Runtime 10](https://aka.ms/dotnet/10.0/windowsdesktop-runtime-win-x64.exe). If your PC does not have it, ReTasked offers the download when you start it.
 
-[Version 0.4.0](https://github.com/golab5234/ReTasked/releases/tag/v0.4.0) is not signed yet, so Windows may show a warning. [What to expect and how to check your download](#windows-warnings-and-smart-app-control)
-
-<img src="docs/screenshots/demo-record-play.gif" width="860" alt="Animation: F10 starts recording, Shipped is typed into the first row of an order table and recording stops. F9 then plays the macro, which fills in the other five rows.">
+<img src="docs/screenshots/demo-record-play.gif" width="860" alt="Animation: a person records approving one invoice: click Record, type a category, click Approve, click Stop. After Play is pressed, ReTasked approves the other five invoices by itself.">
 
 <kbd>F10</kbd> record &nbsp;&nbsp; <kbd>F9</kbd> play &nbsp;&nbsp; <kbd>F12</kbd> stop
+
+**Free and open source** &nbsp;&middot;&nbsp; No account &nbsp;&middot;&nbsp; No ads &nbsp;&middot;&nbsp; No telemetry &nbsp;&middot;&nbsp; No administrator rights
+
+[Version 0.4.0](https://github.com/golab5234/ReTasked/releases/tag/v0.4.0) is not signed yet, so Windows may show a warning. [What to expect and how to check your download](#windows-warnings-and-smart-app-control)
 
 </div>
 
 ## Why ReTasked
 
-### Fix a mistake without recording again
+### Fix one step, keep the rest
 
 Every click, key and pause is a row you can change. Shorten a pause, move a click, swap a key or delete a step. Undo works too.
 
-<img src="docs/screenshots/demo-edit-pause.gif" width="760" alt="Animation: in the macro editor the delay before the T key is changed from 750 to 100 milliseconds. The keys after it move earlier.">
+<img src="docs/screenshots/demo-edit-pause.gif" width="860" alt="Animation: a macro types NOTES with a 750 ms pause before T. In the macro editor the delay is changed to 100, the later keys move up and the macro takes 0.66 seconds instead of 1.31.">
 
 ### Wait for the screen, not for a timer
 
-Pages and programs do not always load at the same speed. Pick a point on the screen and its colour, and the macro waits until that colour appears. You set the time limit.
+Pages and programs do not load at the same speed every day. Pick a point on the screen and its colour, and the macro waits until that colour appears.
 
-<img src="docs/screenshots/demo-wait-colour.gif" width="760" alt="Animation: a macro presses F5 and waits while a report loads. When the watched dot turns from red to green, the macro presses Enter and the report is saved.">
+<img src="docs/screenshots/demo-wait-colour.gif" width="860" alt="Animation: a macro refreshes a report, waits until a point on the page turns green and saves. On Monday it waits 1 second and on Tuesday 3.6 seconds. The macro is the same.">
 
-<sub>The toolbar and editor in the animations are the real ReTasked interface. The order table and the report are examples.</sub>
+<sub>The toolbar and editor in the animations are the real ReTasked interface. The invoices and the report are examples.</sub>
 
-### And everything around it
+### More that comes with it
 
 | Feature | What it does |
 | --- | --- |
@@ -50,7 +52,7 @@ Pages and programs do not always load at the same speed. Pick a point on the scr
 
 ## Your first macro in one minute
 
-1. [Download the installer](https://github.com/golab5234/ReTasked/releases/download/v0.4.0/ReTasked-0.4.0-setup-x64.exe), start ReTasked and open a blank Notepad document.
+1. [Download the installer](https://github.com/golab5234/ReTasked/releases/download/v0.4.0/ReTasked-0.4.0-slim-setup-x64.exe), start ReTasked and open a blank Notepad document.
 2. Press <kbd>F10</kbd>. If a recording notice appears, read it and go back to Notepad.
 3. Type `hello`, press Enter, then press <kbd>F10</kbd> again to finish.
 4. Press <kbd>F9</kbd> and watch it type the line for you.
@@ -59,12 +61,14 @@ Want it ten times? Open **Options** on the toolbar and set **Repeat** to 10. Cli
 
 ## Download
 
-Needs **Windows 11 x64, version 25H2 or newer**. Not sure which file to take? Take the **Full installer**.
+ReTasked needs **Windows 11 x64, version 25H2 or newer**.
 
 | | Installer | Portable ZIP |
 | --- | --- | --- |
-| **Full** - works right away | [EXE, 85 MB](https://github.com/golab5234/ReTasked/releases/download/v0.4.0/ReTasked-0.4.0-setup-x64.exe) | [ZIP, 105 MB](https://github.com/golab5234/ReTasked/releases/download/v0.4.0/ReTasked-0.4.0-portable-x64.zip) |
-| **Slim** - needs [.NET Desktop Runtime 10 x64](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) | [EXE, 4.2 MB](https://github.com/golab5234/ReTasked/releases/download/v0.4.0/ReTasked-0.4.0-slim-setup-x64.exe) | [ZIP, 14 MB](https://github.com/golab5234/ReTasked/releases/download/v0.4.0/ReTasked-0.4.0-slim-portable-x64.zip) |
+| **ReTasked** (Slim) - uses the [.NET Desktop Runtime 10](https://aka.ms/dotnet/10.0/windowsdesktop-runtime-win-x64.exe) on your PC | [**EXE, 4.2 MB**](https://github.com/golab5234/ReTasked/releases/download/v0.4.0/ReTasked-0.4.0-slim-setup-x64.exe) | [**ZIP, 14 MB**](https://github.com/golab5234/ReTasked/releases/download/v0.4.0/ReTasked-0.4.0-slim-portable-x64.zip) |
+| **Full** - .NET included, for a PC without internet or without .NET | [EXE, 85 MB](https://github.com/golab5234/ReTasked/releases/download/v0.4.0/ReTasked-0.4.0-setup-x64.exe) | [ZIP, 105 MB](https://github.com/golab5234/ReTasked/releases/download/v0.4.0/ReTasked-0.4.0-portable-x64.zip) |
+
+Both have the same features, in English and Polish. The .NET runtime is a free 60 MB download from Microsoft that you install once.
 
 - **Installer** - adds a Start menu shortcut and a normal uninstall entry. It installs for your Windows account only.
 - **Portable ZIP** - extract the whole archive to a folder and open `ReTasked.exe`. Keep the other files next to it.
@@ -79,17 +83,17 @@ ReTasked has no code signature yet. SmartScreen may show a warning, and Smart Ap
 You can check that your file is the one published here. Open PowerShell in your download folder and run
 
 ```powershell
-Get-FileHash .\ReTasked-0.4.0-setup-x64.exe -Algorithm SHA256
+Get-FileHash .\ReTasked-0.4.0-slim-setup-x64.exe -Algorithm SHA256
 ```
 
-Use your own file name in the command. Compare the whole hash with its entry in [SHA256SUMS](https://github.com/golab5234/ReTasked/releases/download/v0.4.0/SHA256SUMS) for Full or [SHA256SUMS-slim](https://github.com/golab5234/ReTasked/releases/download/v0.4.0/SHA256SUMS-slim) for Slim. If they differ, do not run the file.
+Use your own file name in the command. Compare the whole hash with its entry in [SHA256SUMS-slim](https://github.com/golab5234/ReTasked/releases/download/v0.4.0/SHA256SUMS-slim), or in [SHA256SUMS](https://github.com/golab5234/ReTasked/releases/download/v0.4.0/SHA256SUMS) for the Full version. If they differ, do not run the file.
 
 <details>
 <summary>Verify where the file was built with the GitHub CLI</summary>
 
 ```powershell
-gh attestation verify .\ReTasked-0.4.0-setup-x64.exe --repo golab5234/ReTasked --source-ref refs/tags/v0.4.0
 gh attestation verify .\ReTasked-0.4.0-slim-setup-x64.exe --repo golab5234/ReTasked --signer-workflow golab5234/ReTasked/.github/workflows/slim.yml
+gh attestation verify .\ReTasked-0.4.0-setup-x64.exe --repo golab5234/ReTasked --source-ref refs/tags/v0.4.0
 ```
 
 Full builds come from the release tag. The Slim workflow checks that the application and installer sources match that tag before building. Attestations verify the origin of a file and do not guarantee its safety.
@@ -152,6 +156,8 @@ Click the minus sign to minimize it and restore it from the tray or taskbar. To 
 </details>
 
 ## FAQ
+
+**Why are there two sizes?** The small one uses the .NET runtime installed in Windows. The Full version carries its own copy, so it is larger but needs nothing else.
 
 **Is it really free?** Yes. ReTasked is open source under the [MIT licence](LICENSE), with no paid version.
 
