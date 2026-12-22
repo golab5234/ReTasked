@@ -89,6 +89,7 @@ Every control type of the app has an implicit style in Styles.xaml built from To
 Three cards side by side: add a step, the steps, the details of the selected step; below them the state (nothing changed, changes not applied, a field to correct). The three columns stay visible in the smallest window (760 x 380) and with the large interface size; there the explanations and the words on Undo, Redo and Delete go away and stay as tooltips.
 
 - One icon for each kind of step, the same in the list and on the button that adds it.
+- The place of a click or a move is pointed at: the editor hides, every monitor gets a light cover with a cross pointer and a hint in the half without the pointer, and the cover takes the click. The pixels can still be typed.
 - Pauses from 10 ms are thin lines between the steps; shorter ones only in the details.
 - Neighbouring mouse moves are one step when less than 100 ms lies between them and the place is of the same kind. This is only a view: the actions stay as recorded.
 - A field has a name, a unit, one sentence of help and, when wrong, a red frame with an icon and a sentence that says what to enter. The sentence also goes to the help text of the input for screen readers.

@@ -10,6 +10,7 @@ using ReTasked.Core.Model;
 using ReTasked.Diagnostics;
 using ReTasked.Localization;
 using ReTasked.Core.Mapping;
+using ReTasked.Core.Ports;
 using ReTasked.Platform.Monitors;
 using ReTasked.Platform.Screen;
 using ReTasked.Platform.Shell;
@@ -25,6 +26,9 @@ public partial class EditorWindow : Window
     private readonly MacroEditor _edit;
     private readonly Func<Macro, bool> _apply;
     private readonly DispatcherTimer _capture = new() { Interval = TimeSpan.FromSeconds(6) };
+    private readonly DispatcherTimer _pointing = new() { Interval = TimeSpan.FromMilliseconds(100) };
+    private Action? _cancelPoint;
+    private WindowRef? _pointedIn;
     private readonly DispatcherTimer _picking = new() { Interval = TimeSpan.FromMilliseconds(50) };
     private readonly GdiPixelSource _pixels = new(); // the same reader as playback
     private readonly ResourceDictionary? _theme; // tests only; the running program has it in its own resources
@@ -49,6 +53,14 @@ public partial class EditorWindow : Window
 
     /// <summary>Nothing is recorded or played (set by the app): pointing a pixel reads keys in this window only then.</summary>
     public Func<bool>? CanPick { get; set; }
+
+    /// <summary>The window chosen on the bar; 0 = none.</summary>
+    public Func<nint>? ChosenWindow { get; set; }
+
+    public IWindowSource Windows { get; init; } = new Win32WindowSource();
+
+    /// <summary>Lets the user click a place on the screen; returns what cancels it. Tests put their own answer here.</summary>
+    public Func<Action<PixelPoint?>, Action> PointAt { get; init; }
 
     /// <summary>The bar in screen pixels (set by the app), for the warning about a point under it.</summary>
     public Func<PixelRect?>? BarBounds { get; set; }
@@ -171,12 +183,17 @@ public partial class EditorWindow : Window
         var screen = SystemParameters.WorkArea;
         (MinWidth, MinHeight) = (Math.Min(MinWidth, screen.Width), Math.Min(MinHeight, screen.Height));
         (Width, Height) = (Math.Min(Width, screen.Width), Math.Min(Height, screen.Height));
+        PointAt = done => PointWindow.Open(_theme, done);
         _fields = [DelayField, HoldField, PlaceField, ColorField, ToleranceField, TimeoutField, TextField];
         _edit = new MacroEditor(macro);
         _apply = apply;
         AddList.IsEnabled = !_edit.ReadOnly;
         _capture.Tick += (_, _) => EndCapture();
         _picking.Tick += (_, _) => ShowPicking();
+        _pointing.Tick += (_, _) =>
+        {
+            if (CanPick?.Invoke() == false) { CancelPointing(); } // a shortcut started a macro or a recording
+        };
         Deactivated += (_, _) =>
         {
             EndCapture();
@@ -406,13 +423,15 @@ public partial class EditorWindow : Window
         WindowInfo.Visibility = VisibleIf(!atCursor && inside is not null);
         WindowInfo.Text = inside is null ? "" : Format("Editor.Window.Info", inside.Window);
         First.IsEnabled = Second.IsEnabled = target is null or { Space: CoordSpace.Screen } or { InWindow: not null };
+        PointButton.Visibility = VisibleIf(target is not null);
+        PointButton.IsEnabled = First.IsEnabled;
         FirstLabel.Visibility = SecondPanel.Visibility = VisibleIf(a is not WheelAction);
         var (header, help, first, second, x, y) = a switch
         {
             WheelAction w => ("Editor.Wheel.Amount", "Editor.Wheel.Help", null, null, Math.Abs((long)w.Delta), 0L),
             MouseDeltaAction d => ("Editor.Offset", "Editor.Delta.Help", "Editor.Dx", "Editor.Dy", d.Dx, d.Dy),
             PixelWaitAction p => ("Editor.Place", "Editor.Place.Help", "Editor.X", "Editor.Y", p.X, p.Y),
-            _ => (inside is null ? "Editor.Place" : "Editor.Place.Window", inside is null ? "Editor.Place.Help" : null, "Editor.X", "Editor.Y", target?.X ?? 0L, target?.Y ?? 0L),
+            _ => (inside is null ? "Editor.Place" : "Editor.Place.Window", inside is null ? "Editor.Place.PointHelp" : null, "Editor.X", "Editor.Y", target?.X ?? 0L, target?.Y ?? 0L),
         };
         PlaceField.Header = Loc.Get(header);
         PlaceField.Help = help is null ? null : Loc.Get(help);
@@ -549,7 +568,7 @@ public partial class EditorWindow : Window
         {
             if (Math.Abs((long)x) <= WindowPoint.MaxOffset && Math.Abs((long)y) <= WindowPoint.MaxOffset)
             {
-                return MouseTarget.ForWindow(inside with { X = x, Y = y });
+                return MouseTarget.ForWindow(new WindowPoint(_pointedIn ?? inside.Window, x, y));
             }
             wrong[PlaceField] = (Format("Editor.Error.Offset", WindowPoint.MaxOffset), null);
             return null;
@@ -647,6 +666,74 @@ public partial class EditorWindow : Window
         var seen = $"#{rgb:X6} ({x}, {y})";
         ShowResult(Format(PixelWaitAction.Within(want, rgb, tolerance) ? "Editor.Pixel.TestMatch" : "Editor.Pixel.TestNoMatch", seen));
     }
+
+    private void OnPoint(object sender, RoutedEventArgs e)
+    {
+        if (_cancelPoint is not null) { return; }
+        if (CanPick?.Invoke() == false)
+        {
+            Say(Loc.Get("Editor.Pixel.NotIdle"));
+            return;
+        }
+
+        (First.Text, Second.Text) = (_original.First, _original.Second); // whatever was typed there is about to be replaced
+        if (!SaveFields() || _selection is not [{ IsGroup: false } step] || Target(step.Action) is not { } target) { return; }
+        nint handle = 0;
+        if (target.InWindow is { } inside)
+        {
+            handle = FindWindow(inside.Window);
+            if (handle == 0) { return; }
+            WindowList.BringToFront(handle);
+        }
+
+        _cancelPoint = PointAt(at => Pointed(at, handle, target.InWindow?.Window));
+        _pointing.Start();
+        Hide();
+    }
+
+    /// <summary>The open window of a position, found as playback finds it; says why there is none.</summary>
+    private nint FindWindow(WindowRef window)
+    {
+        var chosen = ChosenWindow?.Invoke() ?? 0;
+        var found = WindowMapper.Find([window], chosen, Windows);
+        if (found.Mapper is null && chosen != 0) { found = WindowMapper.Find([window], 0, Windows); }
+        if (found.Mapper is null) { Say(Format(found.ProblemKey!, found.Window!)); }
+        return found.Mapper?.First ?? 0;
+    }
+
+    private void Pointed(PixelPoint? at, nint handle, WindowRef? window)
+    {
+        if (_cancelPoint is null) { return; } // this window is closing
+        _cancelPoint = null;
+        _pointing.Stop();
+        // Before the editor is back: it may cover the place.
+        var view = handle != 0 && at is { } p && Windows.Reaches(handle, p) ? Windows.View(handle) : null;
+        Show();
+        Activate();
+        PointButton.Focus();
+        if (at is not { } point) { return; }
+        if (window is not null)
+        {
+            var now = view is null ? null : window with { Width = view.Width, Height = view.Height, Dpi = WindowMapper.DpiAt(view, Win32MonitorSource.Current()) };
+            if (now is null || now.Problem() is not null)
+            {
+                Say(Format("Editor.Place.Outside", window.ShortName));
+                return;
+            }
+
+            _pointedIn = now;
+            point = new PixelPoint(point.X - view!.Origin.X, point.Y - view.Origin.Y);
+        }
+
+        First.Text = point.X.ToString(Culture);
+        Second.Text = point.Y.ToString(Culture);
+        var saved = SaveFields();
+        _pointedIn = null;
+        if (saved) { Say(Format("Editor.Place.Pointed", point.X, point.Y)); }
+    }
+
+    /// <summary>Ends pointing at a place without a result; the editor is on the screen again.</summary>
+    public void CancelPointing() => _cancelPoint?.Invoke();
 
     private void OnPick(object sender, RoutedEventArgs e)
     {
@@ -889,8 +976,8 @@ public partial class EditorWindow : Window
         }
         Refresh([new(null, index, !apart)]);
         // Straight to what the new step needs first.
-        Control next = sender == AddKey ? KeyChoice : sender == AddButton ? ButtonChoice : sender == AddColor ? PickButton : sender == AddTyped ? TypedText : First;
         UpdateLayout(); // a field that was hidden until now cannot take the focus before this
+        Control next = sender == AddKey ? KeyChoice : sender == AddMove || (sender == AddButton && PlaceField.Visibility == Visibility.Visible) ? PointButton : sender == AddButton ? ButtonChoice : sender == AddColor ? PickButton : sender == AddTyped ? TypedText : First;
         next.Focus();
         (next as TextBox)?.SelectAll();
     }
@@ -959,6 +1046,9 @@ public partial class EditorWindow : Window
     {
         EndCapture();
         EndPick();
+        _pointing.Stop();
+        (var cancel, _cancelPoint) = (_cancelPoint, null);
+        cancel?.Invoke();
         if (!ConfirmDiscard()) { e.Cancel = true; }
         base.OnClosing(e);
     }

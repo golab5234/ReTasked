@@ -442,6 +442,13 @@ Enter starts a new line. Some games do not see text typed this way: use "Key" st
   <data name="Editor.Button.Which" xml:space="preserve"><value>Which button</value></data>
   <data name="Editor.X" xml:space="preserve"><value>X (px)</value></data>
   <data name="Editor.Y" xml:space="preserve"><value>Y (px)</value></data>
+  <data name="Editor.Place.Point" xml:space="preserve"><value>Point with the mouse</value></data>
+  <data name="Editor.Place.Point.Tip" xml:space="preserve"><value>The editor hides. Click the place on the screen and the position is filled in for you.</value></data>
+  <data name="Editor.Place.Point.Title" xml:space="preserve"><value>Click the place the macro should go to</value></data>
+  <data name="Editor.Place.Point.Hint" xml:space="preserve"><value>The program below does not get this click. Esc or the right mouse button cancels.</value></data>
+  <data name="Editor.Place.PointHelp" xml:space="preserve"><value>You can also type the pixels: X from the left, Y from the top.</value></data>
+  <data name="Editor.Place.Pointed" xml:space="preserve"><value>The place is now ({0}, {1}).</value></data>
+  <data name="Editor.Place.Outside" xml:space="preserve"><value>This place does not belong to the window {0}. Point at a place in that window.</value></data>
   <data name="Editor.Place.Help" xml:space="preserve"><value>X counts from the left, Y from the top.</value></data>
   <data name="Editor.Dx" xml:space="preserve"><value>Right</value></data>
   <data name="Editor.Dy" xml:space="preserve"><value>Down</value></data>

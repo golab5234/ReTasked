@@ -442,6 +442,13 @@ Enter zaczyna nową linię. Część gier nie widzi tekstu wpisywanego w ten spo
   <data name="Editor.Button.Which" xml:space="preserve"><value>Który przycisk</value></data>
   <data name="Editor.X" xml:space="preserve"><value>X (px)</value></data>
   <data name="Editor.Y" xml:space="preserve"><value>Y (px)</value></data>
+  <data name="Editor.Place.Point" xml:space="preserve"><value>Wskaż kursorem</value></data>
+  <data name="Editor.Place.Point.Tip" xml:space="preserve"><value>Edytor się schowa. Kliknij miejsce na ekranie, a pozycja wpisze się sama.</value></data>
+  <data name="Editor.Place.Point.Title" xml:space="preserve"><value>Kliknij miejsce, w które ma trafiać makro</value></data>
+  <data name="Editor.Place.Point.Hint" xml:space="preserve"><value>Program pod spodem nie dostanie tego kliknięcia. Esc albo prawy przycisk myszy anuluje.</value></data>
+  <data name="Editor.Place.PointHelp" xml:space="preserve"><value>Możesz też wpisać piksele: X od lewej, Y od góry.</value></data>
+  <data name="Editor.Place.Pointed" xml:space="preserve"><value>Wskazano miejsce ({0}, {1}).</value></data>
+  <data name="Editor.Place.Outside" xml:space="preserve"><value>To miejsce nie należy do okna {0}. Wskaż miejsce w tym oknie.</value></data>
   <data name="Editor.Place.Help" xml:space="preserve"><value>X liczy się od lewej, Y od góry.</value></data>
   <data name="Editor.Dx" xml:space="preserve"><value>W prawo</value></data>
   <data name="Editor.Dy" xml:space="preserve"><value>W dół</value></data>

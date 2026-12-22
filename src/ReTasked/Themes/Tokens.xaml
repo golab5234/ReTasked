@@ -37,6 +37,7 @@
     <!-- Theme independent -->
     <Color x:Key="Color.Brand">#6C4CE0</Color>
     <SolidColorBrush x:Key="Brush.Brand" Color="{StaticResource Color.Brand}" />
+    <SolidColorBrush x:Key="Brush.Scrim" Color="#40000000" /> <!-- the whole screen while the user points at a place; never fully transparent, else clicks go through -->
 
     <!-- Active theme (dark by default; replaced at run time) -->
     <Color x:Key="Color.Surface.Base">#141318</Color>

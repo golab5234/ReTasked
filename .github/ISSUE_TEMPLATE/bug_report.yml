@@ -7,7 +7,7 @@ body:
     attributes:
       label: ReTasked version
       description: Shown in Diagnostics, filled in when you open this form from the program.
-      placeholder: "0.7.0, Slim installer"
+      placeholder: "0.7.1, Slim installer"
     validations:
       required: true
   - type: input

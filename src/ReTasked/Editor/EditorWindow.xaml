@@ -292,6 +292,11 @@
                             </ComboBox>
                         </local:Field>
                         <local:Field x:Name="PlaceField">
+                          <StackPanel>
+                            <Button x:Name="PointButton" Click="OnPoint" ToolTip="{l:Tr Editor.Place.Point.Tip}" Margin="0,0,0,8" AutomationProperties.Name="{l:Tr Editor.Place.Point}"
+                                    AutomationProperties.HelpText="{l:Tr Editor.Place.Point.Tip}" AutomationProperties.AutomationId="PlacePoint">
+                                <StackPanel Orientation="Horizontal"><t:IconView Style="{StaticResource StepIcon}" Data="{StaticResource Icon.Point}" /><TextBlock Text="{l:Tr Editor.Place.Point}" /></StackPanel>
+                            </Button>
                             <UniformGrid Rows="1">
                                 <StackPanel x:Name="FirstPanel">
                                     <TextBlock x:Name="FirstLabel" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,0,0,2" />
@@ -302,6 +307,7 @@
                                     <TextBox x:Name="Second" Style="{StaticResource Input}" />
                                 </StackPanel>
                             </UniformGrid>
+                          </StackPanel>
                         </local:Field>
                         <TextBlock x:Name="PlaceInfo" Style="{StaticResource Note}" Margin="0,0,0,14" />
                         <TextBlock x:Name="WindowInfo" Style="{StaticResource Note}" Margin="0,0,0,14" AutomationProperties.AutomationId="WindowInfo" />
