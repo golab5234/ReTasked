@@ -4,6 +4,13 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Added
+- Windows 10 support: the program is built for Windows 10 version 2004 (build 19041) and newer, and for every Windows 11. Before, it was built for Windows 11 only.
+- Manifests for winget and Scoop in `packaging/`, updated after each release.
+
+### Fixed
+- On a Windows that does not know the timer setting of Windows 11, the program still turns efficiency mode off for itself, and Diagnostics says when the state cannot be read.
+
 ## [0.5.0]
 
 Close ReTasked before upgrading. Macros that type text or use window positions cannot be played by older versions.

@@ -55,6 +55,12 @@ jobs:
           $ExecutionContext.SessionState.LanguageMode = 'ConstrainedLanguage'
           & ./tools/smoke.ps1 -Require
           exit $LASTEXITCODE
+      - name: Crash reports of the event log
+        if: failure()
+        shell: powershell
+        run: |
+          Get-WinEvent -FilterHashtable @{ LogName = 'Application'; ProviderName = '.NET Runtime', 'Application Error' } -ErrorAction SilentlyContinue | Select-Object -First 10 | ForEach-Object { Write-Host $_.TimeCreated; Write-Host $_.Message }
+          exit 0
       - name: PSScriptAnalyzer UseCompatibleSyntax 5.1 on every tracked script
         shell: powershell
         run: |
@@ -74,4 +80,54 @@ jobs:
             artifacts/verify.log
             artifacts/smoke
             artifacts/ui
+          if-no-files-found: warn
+
+  # Windows Server 2022 (build 20348) has the Windows 10 generation of the system: the calls that came with Windows 11 are missing there.
+  windows-10-generation:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # check-features.ps1 compares docs/features.json with origin/main
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - name: Install NSIS 3.13.0
+        shell: powershell
+        run: |
+          choco install nsis --version 3.13.0 -y --no-progress
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          $mk = 'C:\Program Files (x86)\NSIS\makensis.exe'
+          & $mk /VERSION
+      - name: Windows version
+        shell: powershell
+        run: Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion' | Select-Object ProductName, CurrentBuild, UBR | Format-List
+      - name: Verify (build without warnings, tests, features)
+        shell: powershell
+        run: |
+          & ./tools/verify.ps1
+          exit $LASTEXITCODE
+      - name: Crash reports of the event log
+        if: failure()
+        shell: powershell
+        run: |
+          Get-WinEvent -FilterHashtable @{ LogName = 'Application'; ProviderName = '.NET Runtime', 'Application Error' } -ErrorAction SilentlyContinue | Select-Object -First 10 | ForEach-Object { Write-Host $_.TimeCreated; Write-Host $_.Message }
+          exit 0
+      - name: Smoke (start the real app)
+        shell: powershell
+        run: |
+          & ./tools/smoke.ps1 -Require
+          exit $LASTEXITCODE
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: test-results-windows-10-generation
+          path: |
+            artifacts/test-results
+            artifacts/verify.log
+            artifacts/smoke
           if-no-files-found: warn

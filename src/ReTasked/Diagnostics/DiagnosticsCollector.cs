@@ -33,7 +33,7 @@ public static class DiagnosticsCollector
 
         var proc = SystemProbe.Process();
         r.Add("Process", "Priority class", proc.Priority);
-        r.Add("Process", "Throttling", string.Join(" ", PowerThrottling.Check()) is { Length: > 0 } w ? w : "none detected");
+        r.Add("Process", "Throttling", string.Join(" ", PowerThrottling.Check()) is { Length: > 0 } w ? w : PowerThrottling.CanRead ? "none detected" : "efficiency mode cannot be read on this Windows");
         r.Add("Process", "Handles", proc.Handles);
         r.Add("Process", "Threads", proc.Threads);
         r.Add("Process", "Private memory (MB)", proc.PrivateMb);

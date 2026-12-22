@@ -195,11 +195,43 @@ public sealed class SafetyTests
     }
 
     [Fact]
+    public void M2_060_A_Windows_without_the_timer_flag_still_leaves_efficiency_mode()
+    {
+        const uint ExecutionSpeed = 1, IgnoreTimer = 4;
+        var calls = new List<(uint Control, uint State)>();
+        Assert.True(PowerThrottling.OptOut((control, state) =>
+        {
+            calls.Add((control, state));
+            return (control & IgnoreTimer) == 0; // Windows 10 refuses a mask with a flag it does not know
+        }));
+        Assert.Equal([(ExecutionSpeed | IgnoreTimer, 0u), (ExecutionSpeed, 0u)], calls);
+
+        calls.Clear();
+        Assert.True(PowerThrottling.OptOut((control, state) =>
+        {
+            calls.Add((control, state));
+            return true;
+        }));
+        Assert.Equal([(ExecutionSpeed | IgnoreTimer, 0u)], calls);
+    }
+
+    [Fact]
     public void M1_036_EcoQos_on_our_process_is_detected_and_explained()
     {
         try
         {
             Assert.True(PowerThrottling.ForceEcoQos());
+            if (PowerThrottling.Read() is not { } forced)
+            {
+                // Windows before 11 sets the state but does not report it: nothing is claimed, and opting out still works.
+                Assert.True(Environment.OSVersion.Version.Build < 22000, "Windows 11 reports the state.");
+                Assert.False(PowerThrottling.CanRead);
+                Assert.False(PowerThrottling.IsEcoQos());
+                Assert.True(PowerThrottling.OptOut());
+                return;
+            }
+
+            Assert.Equal((1u, 1u), forced);
             Assert.True(PowerThrottling.IsEcoQos());
             Assert.Contains(PowerThrottling.Check(), l => l.Contains("Efficiency mode", StringComparison.Ordinal));
             Assert.True(PowerThrottling.OptOut());

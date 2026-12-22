@@ -3,9 +3,10 @@
 How ReTasked is built and why. Measurements behind these choices are in RESEARCH.md.
 
 ## Platform and project settings
-- Windows 11 x64 only. C# on .NET 10, WPF.
+- Windows 10 (version 2004, build 19041) and newer, and every Windows 11, x64 only. C# on .NET 10, WPF.
 - Projects: `ReTasked.Core` (macro model, file format, timing, mapping; no Windows calls), `ReTasked.Platform` (Windows API), `ReTasked` (the WPF program) and `ReTasked.InputHelper` (the elevated helper).
-- Application project: `<TargetFramework>net10.0-windows10.0.22621.0</TargetFramework>`, `<SupportedOSPlatformVersion>10.0.22621.0</SupportedOSPlatformVersion>`, `UseWPF`, `RuntimeIdentifier win-x64`. The Full edition is self-contained, the Slim edition uses the installed .NET Desktop Runtime. No `WindowsPackageType`, no Windows App SDK, no `Microsoft.Windows.SDK.Contracts`: the TFM brings the WinRT projection (Microsoft.Windows.SDK.NET.dll and WinRT.Runtime.dll, both Microsoft-signed).
+- Application project: `<TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>`, `<SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>`, `UseWPF`, `RuntimeIdentifier win-x64`. The Full edition is self-contained, the Slim edition uses the installed .NET Desktop Runtime. No `WindowsPackageType`, no Windows App SDK, no `Microsoft.Windows.SDK.Contracts`: the TFM brings the WinRT projection (Microsoft.Windows.SDK.NET.dll and WinRT.Runtime.dll, both Microsoft-signed).
+- Calls that Windows 10 does not know in full: the timer flag of `SetProcessInformation` (falls back to the efficiency-mode flag alone) and the dark title bar attribute of `DwmSetWindowAttribute` (the error code is ignored). Windows version numbers are never compared.
 - No single-file publish: the libraries lie beside the program.
 - Every package version is pinned exactly in Directory.Packages.props, with lock files and NuGet audit on.
 

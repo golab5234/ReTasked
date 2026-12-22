@@ -3,7 +3,7 @@
 How ReTasked looks and behaves on screen. All values live in one resource dictionary, `src/ReTasked/Themes/Tokens.xaml`; XAML never uses a literal colour, size or duration outside it. Icons live in `src/ReTasked/Themes/Icons.xaml`.
 
 ## Principles
-- Looks like a native Windows 11 (Fluent 2) application: Segoe UI Variable (system font, not bundled), rounded corners, the Windows accent colour.
+- Looks like a native Windows 11 (Fluent 2) application, also on Windows 10: Segoe UI Variable (system font, not bundled; Segoe UI on Windows 10), rounded corners, the Windows accent colour.
 - Dark by default, light and high contrast in settings; switching needs no restart.
 - OLED-friendly: no large bright areas, no pure white text on pure black, nothing static and bright for hours, no endless animation.
 - State is never shown by colour alone: every state also has a shape and a text label.

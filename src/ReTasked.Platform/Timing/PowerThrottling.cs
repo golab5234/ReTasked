@@ -11,7 +11,11 @@ public static unsafe class PowerThrottling
     private const uint Both = Kernel32.ProcessPowerThrottlingExecutionSpeed | Kernel32.ProcessPowerThrottlingIgnoreTimerResolution;
 
     /// <summary>HighQoS for the playback duration.</summary>
-    public static bool OptOut() => Set(Both, 0);
+    public static bool OptOut() => OptOut(Set);
+
+    /// <summary>IGNORE_TIMER_RESOLUTION came with Windows 11. A Windows that refuses the call because of it gets the part it knows
+    /// (Windows 10 never ignores the timer resolution of a hidden window anyway).</summary>
+    internal static bool OptOut(Func<uint, uint, bool> set) => set(Both, 0) || set(Kernel32.ProcessPowerThrottlingExecutionSpeed, 0);
 
     /// <summary>Back to the default: Windows decides.</summary>
     public static bool Restore() => Set(0, 0);
@@ -19,13 +23,17 @@ public static unsafe class PowerThrottling
     /// <summary>Turns EcoQoS on for this process (used by the self-test of the detection).</summary>
     internal static bool ForceEcoQos() => Set(Kernel32.ProcessPowerThrottlingExecutionSpeed, Kernel32.ProcessPowerThrottlingExecutionSpeed);
 
-    /// <summary>True when execution-speed throttling (EcoQoS) is explicitly on for this process.</summary>
-    public static bool IsEcoQos()
+    /// <summary>True when execution-speed throttling (EcoQoS) is explicitly on for this process; false also when it cannot be read.</summary>
+    public static bool IsEcoQos() => Read() is { } s && (s.Control & s.State & Kernel32.ProcessPowerThrottlingExecutionSpeed) != 0;
+
+    /// <summary>False on a Windows that can set the throttling state but not report it (before Windows 11).</summary>
+    public static bool CanRead => Read() is not null;
+
+    internal static (uint Control, uint State)? Read()
     {
         var s = new ProcessPowerThrottlingState { Version = Kernel32.ProcessPowerThrottlingCurrentVersion };
         return Kernel32.GetProcessInformation(Kernel32.GetCurrentProcess(), Kernel32.ProcessPowerThrottling, &s, (uint)sizeof(ProcessPowerThrottlingState))
-            && (s.ControlMask & Kernel32.ProcessPowerThrottlingExecutionSpeed) != 0
-            && (s.StateMask & Kernel32.ProcessPowerThrottlingExecutionSpeed) != 0;
+            ? (s.ControlMask, s.StateMask) : null;
     }
 
     public static int PriorityClass() => (int)Kernel32.GetPriorityClass(Kernel32.GetCurrentProcess());

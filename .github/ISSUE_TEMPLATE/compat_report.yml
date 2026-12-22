@@ -33,7 +33,7 @@ body:
     id: setup
     attributes:
       label: Windows version, display scaling, fullscreen mode
-      placeholder: "Windows 11 25H2, 150%, borderless window"
+      placeholder: "Windows 10 22H2, 150%, borderless window"
   - type: textarea
     id: notes
     attributes:
