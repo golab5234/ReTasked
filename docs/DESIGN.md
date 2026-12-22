@@ -7,7 +7,7 @@ How ReTasked looks and behaves on screen. All values live in one resource dictio
 - Dark by default, light and high contrast in settings; switching needs no restart.
 - OLED-friendly: no large bright areas, no pure white text on pure black, nothing static and bright for hours, no endless animation.
 - State is never shown by colour alone: every state also has a shape and a text label.
-- Mica only in the editor and settings windows. The compact bar is a solid surface.
+- All surfaces are solid: no Mica and no transparency.
 
 ## Colour tokens
 Keys are `Color.*` (Color) with a matching `Brush.*` (SolidColorBrush) of the same name.
@@ -46,7 +46,7 @@ Keys are `Color.*` (Color) with a matching `Brush.*` (SolidColorBrush) of the sa
 | Icon.S / M / L | 16 / 20 / 24 |
 | Stroke.Width | 1 |
 
-UI size S / M / L scales the whole tree with one LayoutTransform: 0.875 / 1.0 / 1.25, set separately for the bar and the editor.
+UI size S / M / L scales the whole tree with one LayoutTransform: 0.875 / 1.0 / 1.25, for the bar and every window.
 
 ## Type scale (Segoe UI Variable; size / line height in DIP)
 | Token | Size / line | Weight | Use |
@@ -73,7 +73,7 @@ All animations are off when Windows "Animation effects" is off (`SPI_GETCLIENTAR
 - Never takes focus from a game; every bar command also has a global hotkey; a "bar keyboard mode" makes it reachable by keyboard and screen readers; "Move bar to..." is the alternative to dragging.
 - Snaps to work-area edges whatever side the taskbar is on; remembers its position per monitor layout and comes back to a visible screen when a monitor is unplugged.
 - Idle: the bar stays awake while a dialog or another visible ReTasked window is open. Notifications and minimized windows do not hold it awake. After idle time it can dim or hide at a screen edge, sliding out on mouse-over.
-- Excluded from screen capture, so it never appears in screenshots used for image matching.
+- Excluded from screen capture, so it never appears in screenshots.
 - Defaults: dims after 5 s, hides at a free outer edge after 10 s (never over the taskbar or towards a neighbouring monitor), drifts by up to 2 px once a minute while dimmed. The idle states are click-through; a 15 Hz cursor poll wakes the bar.
 - Global hotkeys of the bar commands: Ctrl+Shift+F1 Open, F2 Save, F3 Loop, F4 Speed, F5 Settings, F6 Editor, F7 Advanced, F9 bar keyboard mode, F10 move the bar to the next position. Ctrl+Shift with F-keys types no character on any layout (Ctrl+Alt letters are AltGr letters on Polish keyboards).
 - The Advanced panel turns bar keyboard mode on while it is open, so its fields can be typed into; Esc closes it.
@@ -86,4 +86,4 @@ Every control type of the app has an implicit style in Styles.xaml built from To
 
 ## Accessibility
 
-Full keyboard support in the editor and settings, `AutomationProperties.Name` and `HelpText` on every icon button, automation peers for the bar, timeline, shortcut recorder and state indicator, WCAG 2.2 AA contrast, Axe.Windows checks in UI tests.
+Full keyboard support in the editor, library and settings, `AutomationProperties.Name` on every control without a visible label, live regions for messages and previews that change, and WCAG 2.2 AA contrast.

@@ -37,6 +37,15 @@ A fish bites when it wants, and a page loads when it is ready. Pick a point on t
 
 <img src="docs/screenshots/demo-wait-colour.gif" width="860" alt="Animation: in a fishing game a macro casts the line, waits until a green sign appears at one point on the screen and reels in. The first fish bites after 1 second and the second after 3 seconds.">
 
+### One key for each macro
+
+Give a saved macro its own shortcut and start it from any program, without opening it first.
+
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="docs/screenshots/library-light.png">
+  <img src="docs/screenshots/library-dark.png" width="760" alt="The macro library: a list of five macros. Farm loop starts with F6, Fishing with F7 and Greeting in chat with Ctrl+Shift+G.">
+</picture>
+
 <sub>The toolbar and editor in the animations are the real ReTasked interface. The games are drawn examples. Before you use a macro in a game, [check that its rules allow it](#faq).</sub>
 
 ### More that comes with it
@@ -45,7 +54,10 @@ A fish bites when it wants, and a page loads when it is ready. Pick a point on t
 | --- | --- |
 | **Loop and speed** | Repeat a macro a set number of times or until you stop it, from 0.25x to 8x speed. |
 | **Auto clicker** | Choose the button, place, interval and number of clicks. Nothing to record. |
-| **Your own shortcuts** | Change the keys for Record, Play, Stop and every toolbar button. |
+| **Your own shortcuts** | Change the keys for Record, Play, Stop and every toolbar button, and give your macros their own. |
+| **Type text** | Add a text the macro types for you, in any language and with any keyboard layout. |
+| **Follow a window** | Record clicks inside one window and they still land after the window moves. |
+| **Simpler mouse path** | Remove needless mouse moves from a recording. Clicks, drags and pauses stay. |
 | **Macro library** | Search, rename and duplicate your macros. Deleted ones go to a trash folder. |
 | **TinyTask files** | Open your old `.rec` recordings and save them as ReTasked macros. |
 | **Always a way out** | <kbd>F12</kbd> or moving the mouse into a screen corner stops playback, and held keys are released. |
@@ -104,7 +116,7 @@ Full builds come from the release tag. The Slim workflow checks that the applica
 
 Your recordings stay on your PC. ReTasked always shows when it is recording or playing.
 
-**Stop recording before you type a password**, or press <kbd>Pause</kbd> to pause keyboard recording. ReTasked skips password fields it recognises, but some apps report them late or not at all.
+**Stop recording before you type a password**, or press <kbd>Pause</kbd> to pause keyboard recording. ReTasked skips password fields it recognises, but some apps report them late or not at all. Do not put passwords into a **Type text** action either: anyone who opens the macro file can read the text.
 
 Update checks are off until you turn them on in **Menu > Settings > Updates**. Then ReTasked asks GitHub at most once a day, and you decide whether to download. More in [privacy details](PRIVACY.md) and [known limitations](SECURITY.md#known-limits).
 
@@ -129,6 +141,45 @@ Ctrl-click or Shift-click selects several rows, so you can change their delay or
 3. Click **Test** to compare the pixel now, then **Apply macro**.
 
 The time limit is 30 seconds unless you change it. After that the macro stops or goes on, as you choose. Fullscreen games and protected video may not be readable, and HDR can change colours. Versions before 0.4.0 refuse to play a macro with a colour wait.
+
+</details>
+
+<details>
+<summary><b>Start a macro with its own shortcut</b></summary>
+
+1. Click **Menu** on the toolbar and open **Macro library...**.
+2. Select the macro, click **Shortcut...** and then the field, and press the keys.
+
+The shortcut works in every program while ReTasked is running, but not while something is recorded or played. ReTasked refuses keys that type text, belong to Windows or are already used, and tells you why. A macro from someone else opens its preview the first time. After you approve it, the shortcut starts it at once until the file changes.
+
+</details>
+
+<details>
+<summary><b>Let a macro type a text</b></summary>
+
+1. Click **Actions**, choose **Type text** in the list and click **Insert after**.
+2. Write the text, with new lines if you need them, and click **Apply macro**.
+
+The text goes to the field that is active at that moment, about 400 characters per second. It does not use the clipboard. A new line presses Enter, which sends the message in many chats. Some games do not accept text sent this way.
+
+</details>
+
+<details>
+<summary><b>Record clicks inside one window</b></summary>
+
+1. Click **Options** and choose the window under **Target window**.
+2. Turn on **Record positions inside this window** and record as usual.
+
+Playback finds the window by its title and program and brings it to the front. If the title changes, for example with the open document, choose the window under **Target window** before you play. ReTasked does not click when the window is missing, minimised, covered or too small for the position. It stops and tells you why.
+
+Positions are pixels and do not scale. If the content of the window moves when you resize it, play the macro at the size it was recorded in. **Wait for colour** always uses a point on the screen.
+
+</details>
+
+<details>
+<summary><b>Remove needless mouse moves</b></summary>
+
+Click **Actions**, then **Simplify path...**. Enter how many pixels the path may change, and ReTasked shows how many actions will stay. Select rows first to simplify only a part. One Undo brings everything back. It is not available for recordings made in Game mode.
 
 </details>
 
@@ -164,6 +215,10 @@ Click the minus sign to minimize it and restore it from the tray or taskbar. To 
 **Does it work on Windows 10?** No. It needs Windows 11 x64, version 25H2 or newer.
 
 **Can I use macros in games?** Check the game's rules first. Some games block synthetic input or penalise automation. If macros are allowed but the mouse does not move, try Game mode and the Input Tester in Diagnostics. ReTasked uses Windows `SendInput` and has no kernel driver or hidden input mode.
+
+**Can a macro from someone else start by itself?** No. Opening a file never plays it. The first time you play it, a preview shows every action, including the text it types and the window it clicks in, and asks for your approval.
+
+**Can an older version play my new macros?** Yes, unless they type text or use window positions. Versions before 0.5.0 refuse to play those and do not skip the unknown actions.
 
 **Why does playback pause in an administrator window?** Windows restricts input from apps running with fewer privileges. Run the target normally if possible. The optional elevated helper asks for consent each time. Only approve it when you started it yourself.
 
