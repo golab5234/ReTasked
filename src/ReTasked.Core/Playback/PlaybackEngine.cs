@@ -53,6 +53,14 @@ public enum PlaybackOutcome
 /// <param name="MessageKey">A localisation key that explains the end better than the outcome (a pixel wait that timed out...).</param>
 public sealed record PlaybackResult(PlaybackOutcome Outcome, int Iterations, int Stalls, string Reason, Exception? Error = null, string? MessageKey = null);
 
+/// <summary>An action cannot be played as recorded (its window is gone...): playback ends with this message and the action is not sent.</summary>
+/// <param name="key">Localisation key.</param>
+/// <param name="argument">What the message names.</param>
+public sealed class PlaybackProblemException(string key, string argument) : Exception(argument)
+{
+    public string Key { get; } = key;
+}
+
 /// <summary>Why playback must wait (an elevated foreground window, the secure desktop...). Null = go on.</summary>
 public interface IPauseSource
 {
@@ -97,6 +105,9 @@ public sealed class PlaybackEngine(
 
     /// <summary>Where a pixel wait reads now (the monitors may have changed); default: the stored point.</summary>
     public Func<PixelWaitAction, (PixelPoint? Point, string? ProblemKey)>? ResolvePixel { get; set; }
+
+    /// <summary>Called right before an action, and before every part of a text, is sent; it throws <see cref="PlaybackProblemException"/> to end playback instead.</summary>
+    public Action<MacroAction>? BeforeInput { get; set; }
 
     public PlaybackResult Run(IReadOnlyList<MacroAction> actions, IActionTranslator translator, PlaybackOptions options)
     {
@@ -199,6 +210,18 @@ public sealed class PlaybackEngine(
                         continue;
                     }
 
+                    if (actions[i] is TypeTextAction text)
+                    {
+                        if (TypeText(text, scheduler, deadline, pollTicks, options) is { } end)
+                        {
+                            return end with { Iterations = iterations, Stalls = scheduler.Stalls };
+                        }
+
+                        Sent?.Invoke(now);
+                        continue;
+                    }
+
+                    BeforeInput?.Invoke(actions[i]);
                     var n = Filter(buffer[..translator.Translate(actions[i], buffer)], options.OwnHotkeyVks, options.OwnChords);
                     if (!held.Send(sink, buffer[..n], stop))
                     {
@@ -235,6 +258,10 @@ public sealed class PlaybackEngine(
             }
 
             return Result(PlaybackOutcome.Completed);
+        }
+        catch (PlaybackProblemException p)
+        {
+            return new PlaybackResult(PlaybackOutcome.Failed, iterations, scheduler.Stalls, p.Message, null, p.Key);
         }
         catch (Exception ex)
         {
@@ -315,6 +342,83 @@ public sealed class PlaybackEngine(
 
             return false;
         }
+    }
+
+    /// <summary>Characters per call and milliseconds between calls of typed text: about 400 characters a second, whatever the playback speed.</summary>
+    public const int TextBatch = 4;
+    public const int TextIntervalMs = 10;
+
+    /// <summary>Types a text in small calls that press and release every character, so a stop between two calls leaves nothing held.
+    /// The schedule stands still meanwhile: the next action keeps its distance to the END of the text. Null = go on.</summary>
+    private PlaybackResult? TypeText(TypeTextAction action, Scheduler scheduler, long deadline, long pausePollTicks, PlaybackOptions options)
+    {
+        var text = action.Text;
+        scheduler.Pause(clock.Now);
+        var interval = Math.Max(1, clock.Frequency * TextIntervalMs / 1000);
+        Span<InputEvent> buffer = stackalloc InputEvent[HeldInputSet.MaxBatch];
+        var i = 0;
+        while (i < text.Length)
+        {
+            if (CheckStop())
+            {
+                return new PlaybackResult(PlaybackOutcome.Stopped, 0, 0, stop.Reason);
+            }
+
+            if (Pauses?.PauseReason() is { } reason)
+            {
+                if (!WaitWhilePaused(scheduler, reason, deadline, pausePollTicks, moveSchedule: false))
+                {
+                    return new PlaybackResult(PlaybackOutcome.Stopped, 0, 0, stop.Reason);
+                }
+
+                continue;
+            }
+
+            if (clock.Now >= deadline)
+            {
+                return new PlaybackResult(PlaybackOutcome.LimitReached, 0, 0, "The time limit was reached.");
+            }
+
+            BeforeInput?.Invoke(action);
+            var n = 0;
+            for (var units = 0; units < TextBatch && i < text.Length; units++)
+            {
+                var c = text[i++];
+                if (c is '\n' or '\t')
+                {
+                    // Programs react to the key, not to the character; the rest waits, because the key may move the focus.
+                    var (vk, scan) = c == '\n' ? (0x0D, 0x1C) : (0x09, 0x0F);
+                    buffer[n++] = InputEvent.Key(vk, scan, false, true);
+                    buffer[n++] = InputEvent.Key(vk, scan, false, false);
+                    break;
+                }
+
+                buffer[n++] = InputEvent.Unicode(c, true);
+                buffer[n++] = InputEvent.Unicode(c, false);
+                if (char.IsHighSurrogate(c) && i < text.Length)
+                {
+                    c = text[i++]; // both halves in the same call
+                    buffer[n++] = InputEvent.Unicode(c, true);
+                    buffer[n++] = InputEvent.Unicode(c, false);
+                }
+            }
+
+            n = Filter(buffer[..n], options.OwnHotkeyVks, options.OwnChords);
+            if (!held.Send(sink, buffer[..n], stop))
+            {
+                return stop.IsSet
+                    ? new PlaybackResult(PlaybackOutcome.Stopped, 0, 0, stop.Reason)
+                    : new PlaybackResult(PlaybackOutcome.Blocked, 0, 0, "Windows blocked the input (a window with higher privileges?).");
+            }
+
+            if (!waiter.WaitUntil(Math.Min(deadline, clock.Now + interval)))
+            {
+                return new PlaybackResult(PlaybackOutcome.Stopped, 0, 0, stop.Reason);
+            }
+        }
+
+        scheduler.Resume(clock.Now);
+        return null;
     }
 
     /// <summary>A pixel wait: the schedule stands still, the pixel is read every <see cref="PixelPollMs"/> ms of real time, paused time

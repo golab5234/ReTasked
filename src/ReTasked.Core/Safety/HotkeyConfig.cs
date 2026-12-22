@@ -144,6 +144,33 @@ public static partial class HotkeyRules
         and not (0x07 or 0x0A or 0x0B or 0x0E or 0x0F or 0x16 or 0x1A or (>= 0x3A and <= 0x40) or 0x5E or (>= 0x88 and <= 0x8F)
             or (>= 0x97 and <= 0x9F) or 0xB8 or 0xB9 or (>= 0xC1 and <= 0xDA) or 0xE0 or 0xE5 or 0xE7 or 0xE8 or 0xFC);
 
+    /// <summary>Why <paramref name="key"/> cannot start a macro: a key rule, or a shortcut of the program (Other). Null = it can.</summary>
+    public static HotkeyProblem? MacroProblem(Hotkey key, HotkeySettings settings)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        if (KeyProblem(HotkeyCommand.Play, key) is { } kind)
+        {
+            return new HotkeyProblem(HotkeyCommand.Play, kind);
+        }
+
+        var twin = settings.Assigned().FirstOrDefault(a => a.Key == key);
+        if (twin != default)
+        {
+            return new HotkeyProblem(HotkeyCommand.Play, HotkeyProblemKind.Duplicate, twin.Command);
+        }
+
+        return settings.EmergencyStop is { } stop && key.Vk == stop.Vk
+            ? new HotkeyProblem(HotkeyCommand.Play, HotkeyProblemKind.StopKeyReused, HotkeyCommand.EmergencyStop)
+            : null;
+    }
+
+    /// <summary>The first macro shortcut that a program configuration would take, or null.</summary>
+    public static Hotkey? MacroConflict(HotkeySettings settings, IEnumerable<Hotkey> macros)
+    {
+        ArgumentNullException.ThrowIfNull(macros);
+        return macros.Where(m => MacroProblem(m, settings) is not null).Select(m => (Hotkey?)m).FirstOrDefault();
+    }
+
     public static IReadOnlyList<HotkeyWarning> Warnings(HotkeySettings settings)
     {
         ArgumentNullException.ThrowIfNull(settings);

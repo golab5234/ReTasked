@@ -198,6 +198,107 @@ public sealed class MacroEditor
         return Remove(remove);
     }
 
+    /// <summary>The largest allowed deviation of a simplified path, in pixels.</summary>
+    public const int MaxTolerance = 100;
+
+    /// <summary>A pause this long after a move means that the cursor rests there on purpose (a tooltip, a menu that opens): the move stays.</summary>
+    private const long RestUs = 100_000;
+
+    /// <summary>Longer runs are simplified piece by piece, so that no path makes the work grow with the square of its length.</summary>
+    private const int MaxRun = 1024;
+
+    /// <summary>Game-mode movement is relative: leaving steps out would turn the camera differently.</summary>
+    public bool CanSimplify => !ReadOnly && !GameMode;
+
+    /// <summary>How many actions stay after <see cref="Simplify"/> with the same arguments.</summary>
+    public int CountAfterSimplify(IReadOnlyCollection<int>? rows, int tolerance) => _steps.Count - Needless(rows, tolerance).Count;
+
+    /// <summary>Removes the moves that change the path by no more than <paramref name="tolerance"/> pixels, in the given rows or everywhere.
+    /// The other actions keep their times. One undo step.</summary>
+    public bool Simplify(IReadOnlyCollection<int>? rows, int tolerance)
+    {
+        if (!CanSimplify || tolerance is < 0 or > MaxTolerance) { return false; }
+        var remove = Needless(rows, tolerance);
+        if (remove.Count == 0) { return true; }
+        var steps = ImmutableList.CreateBuilder<Step>();
+        long carried = 0;
+        for (var i = 0; i < _steps.Count; i++)
+        {
+            var step = _steps[i];
+            carried += step.Delay;
+            if (remove.Contains(i)) { continue; }
+            steps.Add(step with { Delay = carried });
+            carried = 0;
+        }
+        return Commit(steps.ToImmutable());
+    }
+
+    private HashSet<int> Needless(IReadOnlyCollection<int>? rows, int tolerance)
+    {
+        var remove = new HashSet<int>();
+        if (!CanSimplify || tolerance is < 0 or > MaxTolerance) { return remove; }
+        var selected = rows is null ? null : rows.Select(r => Rows[r].Index).ToHashSet();
+        var held = new HashSet<MouseButton>();
+        var run = new List<(int Index, MouseTarget Target)>();
+        var actions = Actions;
+        for (var i = 0; i < actions.Count; i++)
+        {
+            if (actions[i] is MouseMoveAction m && held.Count == 0 && selected?.Contains(i) != false)
+            {
+                if (run.Count == MaxRun || (run.Count > 0 && (!SamePlace(run[^1].Target, m.Target) || actions[i].TimeUs - actions[i - 1].TimeUs >= RestUs)))
+                {
+                    Reduce(run, tolerance, remove);
+                    run.Clear();
+                }
+                run.Add((i, m.Target));
+                continue;
+            }
+            Reduce(run, tolerance, remove);
+            run.Clear();
+            if (actions[i] is MouseButtonAction b)
+            {
+                if (b.Down) { held.Add(b.Button); } else { held.Remove(b.Button); }
+            }
+        }
+        Reduce(run, tolerance, remove);
+        return remove;
+    }
+
+    private static bool SamePlace(MouseTarget a, MouseTarget b) =>
+        a.Space == b.Space && a.InWindow?.Window == b.InWindow?.Window && a.Monitor == b.Monitor;
+
+    /// <summary>Ramer-Douglas-Peucker with the distance to the segment (not to its endless line). Both ends of the run always stay.</summary>
+    private static void Reduce(List<(int Index, MouseTarget Target)> run, int tolerance, HashSet<int> remove)
+    {
+        var parts = new Stack<(int From, int To)>();
+        parts.Push((0, run.Count - 1));
+        while (parts.TryPop(out var part))
+        {
+            var far = -1;
+            double largest = (double)tolerance * tolerance;
+            for (var i = part.From + 1; i < part.To; i++)
+            {
+                var d = SquaredDistance(run[i].Target, run[part.From].Target, run[part.To].Target);
+                if (d > largest) { (far, largest) = (i, d); }
+            }
+            if (far >= 0)
+            {
+                parts.Push((part.From, far));
+                parts.Push((far, part.To));
+                continue;
+            }
+            for (var i = part.From + 1; i < part.To; i++) { remove.Add(run[i].Index); }
+        }
+    }
+
+    private static double SquaredDistance(MouseTarget p, MouseTarget a, MouseTarget b)
+    {
+        double dx = (double)b.X - a.X, dy = (double)b.Y - a.Y, px = (double)p.X - a.X, py = (double)p.Y - a.Y;
+        var length = (dx * dx) + (dy * dy);
+        var t = length == 0 ? 0 : Math.Clamp(((px * dx) + (py * dy)) / length, 0, 1);
+        return ((px - (t * dx)) * (px - (t * dx))) + ((py - (t * dy)) * (py - (t * dy)));
+    }
+
     public bool Delete(int index) => Remove([index]);
 
     private bool Remove(HashSet<int> indices)

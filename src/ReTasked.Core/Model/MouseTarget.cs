@@ -21,6 +21,17 @@ public sealed record MouseTarget(
     double? WindowNx = null,
     double? WindowNy = null)
 {
+    /// <summary>Set for a position inside a window. X and Y are then its offsets, NOT a place on the screen, and only
+    /// <see cref="Mapping.WindowMapper"/> can turn them into one.</summary>
+    public WindowPoint? InWindow { get; init; }
+
+    public static MouseTarget ForWindow(WindowPoint point)
+    {
+        ArgumentNullException.ThrowIfNull(point);
+        var w = point.Window;
+        return new MouseTarget(point.X, point.Y, new MonitorInfo("window", new PixelRect(0, 0, w.Width, w.Height), w.Dpi, false), 0, 0, CoordSpace.Client) { InWindow = point };
+    }
+
     /// <summary>Builds a screen-space target; the normalised values use pixel centres so the same monitor maps back to the same pixel.</summary>
     public static MouseTarget FromScreen(int x, int y, MonitorInfo monitor)
     {

@@ -13,6 +13,9 @@ public enum InputKind : byte
     MoveRelative,
     Button,
     Wheel,
+
+    /// <summary>One UTF-16 unit (in Scan) typed without the keyboard layout.</summary>
+    Unicode,
 }
 
 /// <summary>One event for the input sink. Value type, so the playback loop does not allocate.</summary>
@@ -29,7 +32,9 @@ public readonly record struct InputEvent(InputKind Kind, int Vk, int Scan, bool 
     /// <summary>Raw signed wheel delta in <see cref="X"/>; never rounded to 120.</summary>
     public static InputEvent Wheel(int delta, bool horizontal) => new(InputKind.Wheel, 0, 0, false, false, delta, 0, default, horizontal);
 
-    public bool IsPress => Down && Kind is InputKind.Key or InputKind.Button;
+    public static InputEvent Unicode(char unit, bool down) => new(InputKind.Unicode, 0, unit, false, down, 0, 0, default, false);
 
-    public bool IsRelease => !Down && Kind is InputKind.Key or InputKind.Button;
+    public bool IsPress => Down && Kind is InputKind.Key or InputKind.Button or InputKind.Unicode;
+
+    public bool IsRelease => !Down && Kind is InputKind.Key or InputKind.Button or InputKind.Unicode;
 }

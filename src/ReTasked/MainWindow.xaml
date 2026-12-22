@@ -222,8 +222,12 @@
 
                     <TextBlock Grid.Row="8" Grid.ColumnSpan="2" Style="{StaticResource Text.Section}" Text="{l:Tr Adv.Target}" />
                     <TextBlock Grid.Row="9" Style="{StaticResource Text.Label}" Text="{l:Tr Adv.Window}" />
-                    <ComboBox x:Name="TargetBox" Grid.Row="9" Grid.Column="1" MinWidth="240" MaxWidth="360" HorizontalAlignment="Left" DropDownOpened="OnTargetsOpened" SelectionChanged="OnAdvancedChanged"
-                              AutomationProperties.Name="{l:Tr Adv.Target}" AutomationProperties.AutomationId="TargetBox" />
+                    <StackPanel Grid.Row="9" Grid.Column="1" HorizontalAlignment="Left">
+                        <ComboBox x:Name="TargetBox" MinWidth="240" MaxWidth="360" HorizontalAlignment="Left" DropDownOpened="OnTargetsOpened" SelectionChanged="OnAdvancedChanged"
+                                  AutomationProperties.Name="{l:Tr Adv.Target}" AutomationProperties.AutomationId="TargetBox" />
+                        <CheckBox x:Name="InWindowBox" IsEnabled="False" Content="{l:Tr Adv.InWindow}" ToolTip="{l:Tr Adv.Tip.InWindow}" Click="OnAdvancedChanged"
+                                  AutomationProperties.AutomationId="InWindowBox" AutomationProperties.HelpText="{l:Tr Adv.Tip.InWindow}" ToolTipService.ShowOnDisabled="True" />
+                    </StackPanel>
 
                     <TextBlock Grid.Row="10" Grid.ColumnSpan="2" Style="{StaticResource Text.Section}" Text="{l:Tr Adv.Clicker}" />
                     <TextBlock Grid.Row="11" Style="{StaticResource Text.Label}" Text="{l:Tr Adv.Clicker.Where}" />

@@ -65,13 +65,15 @@ public sealed class MacroSession : IDisposable
     private Thread? _player;
     private volatile HotkeySettings _settings = HotkeySettings.Default;
     private volatile bool _hotkeysSuspended;
+    private volatile IReadOnlyList<Hotkey> _macroKeys = [];
+    private int _stopRequests;
 
     public MacroSession(HookThread hooks, DraftStore? draft = null)
     {
         _hooks = hooks;
         _draft = draft;
         _sink = new SendInputSink(_signature);
-        _filter = new HookEventFilter(_signature) { OwnHotkeyVks = OwnVks, OwnChords = _settings.Chords };
+        _filter = new HookEventFilter(_signature) { OwnHotkeyVks = OwnVks, OwnChords = OwnChords };
         _exitGuard = ExitGuard.Install(_held, _sink, _filter, _stop);
     }
 
@@ -117,6 +119,12 @@ public sealed class MacroSession : IDisposable
     /// <summary>A window brought to the front when playback starts; 0 = the window in front at Play.</summary>
     public nint TargetWindow { get; set; }
 
+    /// <summary>Record positions inside <see cref="TargetWindow"/> instead of screen positions.</summary>
+    public bool RecordInWindow { get; set; }
+
+    /// <summary>The windows of the desktop (tests use their own).</summary>
+    internal IWindowSource Windows { get; init; } = new Win32WindowSource();
+
     public HotkeySettings Hotkeys => _settings;
 
     /// <summary>" (F10)" with the current Record shortcut, empty when it is off: for texts that name it.</summary>
@@ -136,7 +144,7 @@ public sealed class MacroSession : IDisposable
         {
             _settings = settings;
             _filter.OwnHotkeyVks = OwnVks;
-            _filter.OwnChords = settings.Chords;
+            _filter.OwnChords = OwnChords;
             _poller.StopVk = settings.EmergencyStop?.Vk ?? 0;
             ApplyCorner();
         }
@@ -146,7 +154,70 @@ public sealed class MacroSession : IDisposable
             DetachHelper(); // a helper that did not take the new stop key must not keep watching the old one
         }
 
-        return _hotkeysSuspended ? _hotkeys.Results : _hotkeys.Apply(settings);
+        return _hotkeysSuspended ? _hotkeys.Results : _hotkeys.Apply(settings, _macroKeys);
+    }
+
+    /// <summary>Replaces the shortcuts of the library macros. They act only while nothing is recorded or played and, like the program's
+    /// own shortcuts, are never recorded or replayed. Returns the RegisterHotKey results.</summary>
+    public IReadOnlyList<MacroHotkeyRegistration> ApplyMacroHotkeys(IReadOnlyList<Hotkey> keys)
+    {
+        ArgumentNullException.ThrowIfNull(keys);
+        if (keys.Distinct().Count() != keys.Count || HotkeyRules.MacroConflict(_settings, keys) is not null)
+        {
+            throw new ArgumentException("The macro shortcuts break the rules.", nameof(keys));
+        }
+
+        lock (_gate)
+        {
+            _macroKeys = [.. keys];
+            _filter.OwnHotkeyVks = OwnVks;
+            _filter.OwnChords = OwnChords;
+        }
+
+        if (!_hotkeysSuspended)
+        {
+            _hotkeys.Apply(_settings, _macroKeys);
+        }
+
+        return _hotkeys.MacroResults;
+    }
+
+    public IReadOnlyList<Hotkey> MacroHotkeys => _macroKeys;
+
+    /// <summary>A macro shortcut was pressed while idle (registrar thread), with the ticket for <see cref="PlayLibrary"/>.</summary>
+    public event Action<Hotkey, int>? MacroHotkeyPressed;
+
+    /// <summary>Grows with every stop request: a stop pressed while a macro file is still being read cancels its start.</summary>
+    public int StopTicket => Volatile.Read(ref _stopRequests);
+
+    internal void OnMacroHotkey(Hotkey key)
+    {
+        if (CaptureShortcut is { } capture)
+        {
+            capture(key.Vk);
+            return;
+        }
+
+        if (Mode == SessionMode.Idle && !_hotkeysSuspended)
+        {
+            MacroHotkeyPressed?.Invoke(key, StopTicket);
+        }
+    }
+
+    /// <summary>Plays a library macro the user approved, with the playback options of the bar. The macro in memory is kept.
+    /// False when it did not start: something is recorded or played, or Stop was pressed since <paramref name="ticket"/>.</summary>
+    public bool PlayLibrary(Macro macro, int ticket)
+    {
+        lock (_gate)
+        {
+            if (Mode != SessionMode.Idle || ticket != StopTicket)
+            {
+                return false;
+            }
+
+            Play(macro, null, ticket);
+            return Mode != SessionMode.Idle;
+        }
     }
 
     /// <summary>While a shortcut is being typed in the settings: no shortcut acts (RegisterHotKey off, hook commands ignored) so the
@@ -160,7 +231,7 @@ public sealed class MacroSession : IDisposable
 
         _hotkeysSuspended = suspend;
         // The stop key stays registered: it is in no other shortcut, so typing a shortcut never needs it to reach the window.
-        _hotkeys.Apply(suspend ? new HotkeySettings(null, null, _settings.EmergencyStop, Bar: []) : _settings);
+        _hotkeys.Apply(suspend ? new HotkeySettings(null, null, _settings.EmergencyStop, Bar: []) : _settings, suspend ? [] : _macroKeys);
     }
 
     public bool HotkeysSuspended => _hotkeysSuspended;
@@ -197,7 +268,10 @@ public sealed class MacroSession : IDisposable
     /// <summary>For tests: the filter that keeps the program's own keys out of recordings.</summary>
     internal HookEventFilter Filter => _filter;
 
-    private IReadOnlySet<int> OwnVks => new HashSet<int>(_settings.Vks) { PauseKeyboardVk };
+    private IReadOnlySet<int> OwnVks =>
+        new HashSet<int>(_settings.Vks.Concat(_macroKeys.Where(k => k.Modifiers == HotkeyModifiers.None).Select(k => k.Vk))) { PauseKeyboardVk };
+
+    private IReadOnlySet<Hotkey> OwnChords => new HashSet<Hotkey>(_settings.Chords.Concat(_macroKeys.Where(k => k.Modifiers != HotkeyModifiers.None)));
 
     private IInputSink ActiveSink => _helper is { IsAlive: true } h ? h : _sink;
 
@@ -297,9 +371,10 @@ public sealed class MacroSession : IDisposable
         _raw.MouseReport = OnRaw;
         var hotkeysOk = _hotkeys.Start(TimeSpan.FromSeconds(2));
         _hotkeys.Pressed += Command;
+        _hotkeys.MacroPressed += OnMacroHotkey;
         if (hotkeysOk)
         {
-            _hotkeys.Apply(_settings);
+            _hotkeys.Apply(_settings, _macroKeys);
         }
 
         _poller.Session = _session;
@@ -444,8 +519,14 @@ public sealed class MacroSession : IDisposable
             else if (Mode == SessionMode.Idle)
             {
                 var layout = Win32MonitorSource.Current();
+                WindowRecorder? window = null;
+                if (RecordInWindow && !TryStartWindow(layout, out window))
+                {
+                    return;
+                }
+
                 var start = Stopwatch.GetTimestamp();
-                var recorder = new Recorder(Stopwatch.Frequency, start, layout, RecordMouseMode ?? CursorProbe.AutoMode());
+                var recorder = new Recorder(Stopwatch.Frequency, start, layout, window is null ? RecordMouseMode ?? CursorProbe.AutoMode() : MouseRecordMode.Desktop) { Window = window };
                 _recorder = recorder;
                 _draftFailed = false;
                 _draft?.Reset();
@@ -464,12 +545,29 @@ public sealed class MacroSession : IDisposable
         }
     }
 
+    /// <summary>Recording inside a window needs a chosen window that exists and records positions, not game movement. False = told why.</summary>
+    private bool TryStartWindow(MonitorLayout layout, out WindowRecorder? window)
+    {
+        window = null;
+        var problem = TargetWindow == 0 ? "State.WindowPick"
+            : RecordMouseMode == MouseRecordMode.Game ? "State.WindowNotGame"
+            : !WindowList.BringToFront(TargetWindow) ? "State.TargetGone"
+            : (window = WindowRecorder.Start(Windows, TargetWindow, layout)) is null ? "State.WindowUnusable"
+            : null;
+        if (problem is not null)
+        {
+            Changed?.Invoke(Mode, problem, null);
+        }
+
+        return problem is null;
+    }
+
     public void Play() => Play(null, null);
 
     /// <summary>Plays a generated macro (the autoclicker) through the same engine and stop layers; the last recording is kept.</summary>
     public void PlayGenerated(Macro macro, int loops) => Play(macro, loops);
 
-    private void Play(Macro? generated, int? loops)
+    private void Play(Macro? generated, int? loops, int? startTicket = null)
     {
         lock (_gate)
         {
@@ -478,19 +576,40 @@ public sealed class MacroSession : IDisposable
                 return;
             }
 
+            var ticket = startTicket ?? StopTicket;
             if ((generated ?? LastMacro) is not { Actions.Count: > 0 } macro)
             {
                 Changed?.Invoke(Mode, "State.NothingToPlay", RecordHint);
                 return;
             }
 
-            if (ActionTranslator.IsGameMode(macro.Actions) && macro.Actions.Any(a => a is MouseMoveAction))
+            // In Game mode a button presses where the cursor is: a button "inside a window" would skip every check of that window.
+            if (ActionTranslator.IsGameMode(macro.Actions) && macro.Actions.Any(a => a is MouseMoveAction || WindowMapper.TargetOf(a)?.InWindow is not null))
             {
                 Changed?.Invoke(Mode, "State.MixedMoves", null);
                 return;
             }
 
+            if (WindowMapper.HasUnknownWindow(macro.Actions))
+            {
+                Changed?.Invoke(Mode, "State.WindowUnknown", null);
+                return;
+            }
+
             var target = TargetWindow != 0 ? TargetWindow : KeyState.ForegroundWindow();
+            WindowMapper? windows = null;
+            if (WindowMapper.WindowsOf(macro.Actions) is { Count: > 0 } needed)
+            {
+                (windows, var problem, var name) = WindowMapper.Find(needed, TargetWindow, Windows);
+                if (windows is null)
+                {
+                    Changed?.Invoke(Mode, problem, name);
+                    return;
+                }
+
+                target = windows.First;
+            }
+
             if (!SendInputSink.KeysMatchLayout(macro.Actions, target))
             {
                 Changed?.Invoke(Mode, "State.KeyMismatch", null);
@@ -504,13 +623,18 @@ public sealed class MacroSession : IDisposable
             }
 
             _stop.Reset();
-            if (TargetWindow != 0 && !WindowList.BringToFront(TargetWindow))
+            if (StopTicket != ticket)
+            {
+                return; // Stop was pressed after the start was asked for (it counts before it sets the flag, so the reset cannot hide it)
+            }
+
+            if ((windows is not null || TargetWindow != 0) && !WindowList.BringToFront(target))
             {
                 Changed?.Invoke(Mode, "State.TargetGone", null);
                 return;
             }
 
-            _session.TargetWindow = KeyState.ForegroundWindow();
+            _session.TargetWindow = windows is null ? KeyState.ForegroundWindow() : target;
             var layout = Win32MonitorSource.Current();
             _playLayout = layout;
             _cursorOwner.Reset();
@@ -519,13 +643,13 @@ public sealed class MacroSession : IDisposable
             var options = new PlaybackOptions
             {
                 OwnHotkeyVks = OwnVks,
-                OwnChords = _settings.Chords,
+                OwnChords = OwnChords,
                 WaitForModifierRelease = true,
                 Loops = loops ?? Loops,
                 SpeedPermille = SpeedPermille,
                 JitterUs = JitterUs,
             };
-            _player = new Thread(() => RunPlayback(macro, layout, options)) { IsBackground = true, Name = "ReTasked playback", Priority = ThreadPriority.Highest };
+            _player = new Thread(() => RunPlayback(macro, layout, options, windows)) { IsBackground = true, Name = "ReTasked playback", Priority = ThreadPriority.Highest };
             _player.Start();
         }
     }
@@ -533,6 +657,7 @@ public sealed class MacroSession : IDisposable
     /// <summary>Stop button, tray, F12: immediate stop of playback or end of recording.</summary>
     public void Stop(string reason)
     {
+        Interlocked.Increment(ref _stopRequests);
         _stop.Request(StopMode.Immediately, reason);
         lock (_gate)
         {
@@ -587,7 +712,7 @@ public sealed class MacroSession : IDisposable
         RecordingFinished?.Invoke(macro);
     }
 
-    private void RunPlayback(Macro macro, MonitorLayout layout, PlaybackOptions options)
+    private void RunPlayback(Macro macro, MonitorLayout layout, PlaybackOptions options, WindowMapper? windows)
     {
         var warnings = PowerThrottling.Check();
         PowerThrottling.OptOut();
@@ -602,12 +727,20 @@ public sealed class MacroSession : IDisposable
         PlaybackResult result;
         using (var waiter = new HighResWaiter(_stop))
         {
+            // A minimised window needs a moment to come back (its corner is wrong until then), and any window to become the active one.
+            for (var i = 0; windows is not null && i < 40 && !_stop.IsSet
+                && (Windows.View(windows.First) is { Minimised: true } || (i < 10 && !Windows.InFront(windows.First))); i++)
+            {
+                Thread.Sleep(25);
+            }
+
             var engine = new PlaybackEngine(QpcClock.Instance, waiter, ActiveSink, _stop, _held, _filter, _keepAwake)
             {
                 Pauses = _session,
                 Paused = key => SetMode(SessionMode.Paused, key),
                 Resumed = () => SetMode(SessionMode.Playing, "State.Playing"),
                 Pixels = _pixels,
+                BeforeInput = windows is null ? null : windows.CheckInput,
                 ResolvePixel = w => PixelMapper.Resolve(w, _playLayout ?? layout),
             };
             if (_settings.EmergencyStop is { } stopKey)
@@ -616,11 +749,12 @@ public sealed class MacroSession : IDisposable
             }
 
             var translator = new ActionTranslator(
-                t =>
+                a =>
                 {
                     // The layout is read again when monitors change during playback (RefreshLayout).
                     var current = _playLayout ?? layout;
-                    var p = CoordinateMapper.Map(t, current);
+                    var at = WindowMapper.TargetOf(a)!;
+                    var p = at.InWindow is null ? CoordinateMapper.Map(at, current) : windows!.Map(a, current);
                     _cursorOwner.Placed(p);
                     return AbsoluteMapper.ToSendInput(p.X, p.Y, current.VirtualDesktop);
                 },
@@ -641,9 +775,13 @@ public sealed class MacroSession : IDisposable
                 PlaybackOutcome.LimitReached => "State.Limit",
                 _ => "State.Failed",
             };
-            SetMode(SessionMode.Idle, key, warnings.Count > 0 ? string.Join(" ", warnings) : result.Reason);
+            SetMode(SessionMode.Idle, key, EndArgument(result, warnings));
         }
     }
+
+    /// <summary>What the end message names. Power warnings only join the general messages: a message with its own key names a window.</summary>
+    internal static string EndArgument(PlaybackResult result, IReadOnlyList<string> warnings) =>
+        warnings.Count > 0 && result.MessageKey is null ? string.Join(" ", warnings) : result.Reason;
 
     private static string PauseKey(KeyboardPause pause, MouseRecordMode mode) => pause switch
     {
@@ -704,6 +842,11 @@ public sealed class MacroSession : IDisposable
         {
             lock (_gate)
             {
+                if (r.Kind == HookKind.Mouse && _recorder is { Window: { } window } recorder)
+                {
+                    window.Observe(r.Qpc, recorder.Layout);
+                }
+
                 _privacy?.AddHook(r, Stopwatch.GetTimestamp());
             }
         }

@@ -7,7 +7,10 @@ namespace ReTasked.Core.Storage;
 /// <summary>Writes a file through a temporary file in the same folder and a rename, so a crash never leaves half a file.</summary>
 public static class AtomicFile
 {
-    public static void WriteMacro(string path, Macro macro)
+    public static void WriteMacro(string path, Macro macro) => WriteMacro(path, macro, out _);
+
+    /// <summary>Writes a macro and gives the SHA-256 of exactly the content that was written, whatever happens to the file afterwards.</summary>
+    public static void WriteMacro(string path, Macro macro, out string sha256)
     {
         ArgumentNullException.ThrowIfNull(path);
         ArgumentNullException.ThrowIfNull(macro);
@@ -20,6 +23,8 @@ public static class AtomicFile
             {
                 MacroWriter.Write(macro, s);
                 s.Flush(flushToDisk: true);
+                s.Position = 0;
+                sha256 = Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(s));
             }
 
             File.Move(tmp, path, overwrite: true);
@@ -36,6 +41,15 @@ public static class AtomicFile
     public static Macro ReadMacro(string path)
     {
         using var s = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+        return MacroReader.Read(s);
+    }
+
+    /// <summary>Reads a macro and the SHA-256 of exactly the content that was read: nobody can write the file in between.</summary>
+    public static Macro ReadMacro(string path, out string sha256)
+    {
+        using var s = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+        sha256 = Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(s));
+        s.Position = 0;
         return MacroReader.Read(s);
     }
 
@@ -257,14 +271,13 @@ public enum SaveError
 }
 
 /// <param name="EmergencyPath">Where the emergency copy was written when the save failed (null when it worked or the copy failed too).</param>
-public sealed record SaveResult(bool Ok, SaveError Error, string? EmergencyPath, string? Message);
+/// <param name="Sha256">Of the content that was written (null when it failed).</param>
+public sealed record SaveResult(bool Ok, SaveError Error, string? EmergencyPath, string? Message, string? Sha256 = null);
 
 /// <summary>Saves a macro to the user's chosen path; on any failure writes an emergency copy to LocalAppData and reports it.
 /// Never throws for IO problems.</summary>
 public sealed class MacroSaver(string emergencyFolder, Action<string, Macro>? writeTarget = null)
 {
-    private readonly Action<string, Macro> _write = writeTarget ?? AtomicFile.WriteMacro;
-
     public string EmergencyFolder { get; } = emergencyFolder;
 
     public SaveResult Save(Macro macro, string path, DateTime local)
@@ -272,8 +285,17 @@ public sealed class MacroSaver(string emergencyFolder, Action<string, Macro>? wr
         ArgumentNullException.ThrowIfNull(macro);
         try
         {
-            _write(path, macro);
-            return new SaveResult(true, SaveError.None, null, null);
+            string? sha256 = null;
+            if (writeTarget is null)
+            {
+                AtomicFile.WriteMacro(path, macro, out sha256);
+            }
+            else
+            {
+                writeTarget(path, macro);
+            }
+
+            return new SaveResult(true, SaveError.None, null, null, sha256);
         }
         catch (Exception e) when (e is UnauthorizedAccessException or IOException or NotSupportedException or ArgumentException)
         {

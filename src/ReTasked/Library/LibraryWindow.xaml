@@ -4,7 +4,7 @@
         xmlns:l="clr-namespace:ReTasked.Localization"
         Title="{l:Tr Library.Title}"
         AutomationProperties.AutomationId="LibraryWindow"
-        Width="760" Height="460" MinWidth="480" MinHeight="300"
+        Width="800" Height="460" MinWidth="480" MinHeight="300"
         WindowStartupLocation="CenterScreen"
         Background="{DynamicResource Brush.Surface.Base}">
     <Window.Resources>
@@ -14,6 +14,22 @@
             <Setter Property="BorderBrush" Value="{DynamicResource Brush.Stroke.Subtle}" />
             <Setter Property="HorizontalContentAlignment" Value="Left" />
             <Setter Property="Padding" Value="8,4" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="GridViewColumnHeader">
+                        <Grid Background="{TemplateBinding Background}">
+                            <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
+                            <Thumb x:Name="PART_HeaderGripper" Width="8" HorizontalAlignment="Right" Cursor="SizeWE">
+                                <Thumb.Template>
+                                    <ControlTemplate TargetType="Thumb">
+                                        <Border Background="Transparent" BorderBrush="{DynamicResource Brush.Stroke.Control}" BorderThickness="0,0,1,0" />
+                                    </ControlTemplate>
+                                </Thumb.Template>
+                            </Thumb>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
     </Window.Resources>
     <Grid Margin="{StaticResource Padding.Window}">
@@ -33,16 +49,22 @@
                   AutomationProperties.Name="{l:Tr Library.Title}" AutomationProperties.AutomationId="LibraryList">
             <ListView.View>
                 <GridView>
-                    <GridViewColumn Header="{l:Tr Library.Name}" Width="280" DisplayMemberBinding="{Binding Name}" />
+                    <GridViewColumn Header="{l:Tr Library.Name}" Width="260" DisplayMemberBinding="{Binding Name}" />
+                    <GridViewColumn Header="{l:Tr Library.Shortcut}" Width="140" DisplayMemberBinding="{Binding Shortcut}" />
                     <GridViewColumn Header="{l:Tr Library.Modified}" Width="150" DisplayMemberBinding="{Binding Modified}" />
                     <GridViewColumn Header="{l:Tr Library.Size}" Width="80" DisplayMemberBinding="{Binding SizeText}" />
                 </GridView>
             </ListView.View>
         </ListView>
-        <TextBlock x:Name="CountText" Grid.Row="2" Style="{StaticResource Text.Caption}" Margin="{StaticResource Gap.S}" />
+        <StackPanel Grid.Row="2" Margin="{StaticResource Gap.S}">
+            <TextBlock x:Name="CountText" Style="{StaticResource Text.Caption}" />
+            <TextBlock x:Name="ShortcutNotice" Style="{StaticResource Text.Body}" TextWrapping="Wrap" Visibility="Collapsed"
+                       AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="LibraryShortcutNotice" />
+        </StackPanel>
         <DockPanel Grid.Row="3" Margin="{StaticResource Gap.S}">
             <WrapPanel Orientation="Horizontal" HorizontalAlignment="Right">
                 <Button x:Name="OpenBtn" Style="{StaticResource PrimaryButton}" Click="OnOpen" Content="{l:Tr Library.Open}" AutomationProperties.AutomationId="LibraryOpen" />
+                <Button x:Name="ShortcutBtn" Style="{StaticResource TextButton}" Click="OnShortcut" Content="{l:Tr Library.ShortcutButton}" AutomationProperties.AutomationId="LibraryShortcut" />
                 <Button x:Name="RenameBtn" Style="{StaticResource TextButton}" Click="OnRename" Content="{l:Tr Library.Rename}" AutomationProperties.AutomationId="LibraryRename" />
                 <Button x:Name="DuplicateBtn" Style="{StaticResource TextButton}" Click="OnDuplicate" Content="{l:Tr Library.Duplicate}" AutomationProperties.AutomationId="LibraryDuplicate" />
                 <Button x:Name="DeleteBtn" Style="{StaticResource TextButton}" Click="OnDelete" Content="{l:Tr Library.Delete}" AutomationProperties.AutomationId="LibraryDelete" />

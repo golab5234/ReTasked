@@ -1,9 +1,7 @@
 using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Input;
 using System.Windows.Automation;
-using System.Windows.Interop;
 using ReTasked.Core.Safety;
 using ReTasked.Localization;
 using ReTasked.Platform.Safety;
@@ -14,12 +12,13 @@ namespace ReTasked.Preferences;
 /// the shortcut off, rule breaks are refused with the reason, and an accepted change is applied everywhere at once and saved.</summary>
 public partial class HotkeysPanel : UserControl
 {
-    private const int WmKeyDown = 0x100, WmKeyUp = 0x101, WmSysKeyDown = 0x104, WmSysKeyUp = 0x105;
+    private readonly HotkeyCapture _capture = new();
     private readonly Dictionary<HotkeyCommand, Button> _buttons = [];
     private HotkeySettings _keys = HotkeySettings.Default;
     private Func<HotkeySettings, IReadOnlyList<HotkeyRegistration>?> _apply = _ => null;
     private Action<bool> _suspend = _ => { };
     private Func<bool> _idle = () => true;
+    private Func<IReadOnlyList<(string File, Hotkey Key)>> _macros = () => [];
     private HotkeyCommand? _capturing;
 
     public HotkeysPanel()
@@ -68,12 +67,15 @@ public partial class HotkeysPanel : UserControl
     /// <param name="apply">Applies a checked configuration to the running program and saves it; returns the RegisterHotKey results (null without a session).</param>
     /// <param name="suspend">Pauses (true) and restores (false) every global shortcut while a shortcut is typed.</param>
     /// <param name="idle">Nothing is recorded or played.</param>
-    public void Bind(HotkeySettings keys, bool repaired, Func<HotkeySettings, IReadOnlyList<HotkeyRegistration>?> apply, Action<bool> suspend, Func<bool> idle)
+    /// <param name="macros">Shortcuts of library macros: a program shortcut may not take one.</param>
+    public void Bind(HotkeySettings keys, bool repaired, Func<HotkeySettings, IReadOnlyList<HotkeyRegistration>?> apply, Action<bool> suspend, Func<bool> idle,
+        Func<IReadOnlyList<(string File, Hotkey Key)>>? macros = null)
     {
         _keys = keys;
         _apply = apply;
         _suspend = suspend;
         _idle = idle;
+        _macros = macros ?? (() => []);
         Show(repaired ? Loc.Get("Hotkeys.Repaired") : null);
         Refresh();
     }
@@ -117,84 +119,18 @@ public partial class HotkeysPanel : UserControl
         }
 
         _capturing = command;
-        _suspend(true);
-        ComponentDispatcher.ThreadFilterMessage += OnMessage;
+        _capture.Start(_suspend, key => Change(command, key), () =>
+        {
+            _capturing = null;
+            Refresh();
+        });
         Show(null);
         Refresh();
         ((Button)sender).Focus();
     }
 
     /// <summary>Ends typing a shortcut; the global shortcuts always come back (focus lost, Alt+Tab, window closed).</summary>
-    public void EndCapture()
-    {
-        if (_capturing is null)
-        {
-            return;
-        }
-
-        _capturing = null;
-        ComponentDispatcher.ThreadFilterMessage -= OnMessage;
-        _suspend(false);
-        Refresh();
-    }
-
-    private void OnMessage(ref MSG msg, ref bool handled)
-    {
-        if (_capturing is not { } command || msg.message is not (WmKeyDown or WmSysKeyDown or WmKeyUp or WmSysKeyUp))
-        {
-            return;
-        }
-
-        handled = true; // nothing typed while capturing reaches a control or a menu (F10 and Alt open none)
-        if (msg.message is WmKeyUp or WmSysKeyUp)
-        {
-            return;
-        }
-
-        var vk = (int)msg.wParam & 0xFF;
-        var mods = Modifiers();
-        if (vk is 0x10 or 0x11 or 0x12 or >= 0xA0 and <= 0xA5 or 0x5B or 0x5C or 0xE5)
-        {
-            return; // wait for the key that goes with the modifiers
-        }
-
-        if (vk == 0x1B && mods == HotkeyModifiers.None)
-        {
-            EndCapture();
-            return;
-        }
-
-        Hotkey? key = vk is 0x2E or 0x08 && mods == HotkeyModifiers.None ? null : new Hotkey(vk, mods);
-        EndCapture();
-        Change(command, key);
-    }
-
-    private static HotkeyModifiers Modifiers()
-    {
-        var m = HotkeyModifiers.None;
-        var k = Keyboard.Modifiers;
-        if (k.HasFlag(ModifierKeys.Control))
-        {
-            m |= HotkeyModifiers.Control;
-        }
-
-        if (k.HasFlag(ModifierKeys.Alt))
-        {
-            m |= HotkeyModifiers.Alt;
-        }
-
-        if (k.HasFlag(ModifierKeys.Shift))
-        {
-            m |= HotkeyModifiers.Shift;
-        }
-
-        if (k.HasFlag(ModifierKeys.Windows) || Keyboard.IsKeyDown(Key.LWin) || Keyboard.IsKeyDown(Key.RWin))
-        {
-            m |= HotkeyModifiers.Win;
-        }
-
-        return m;
-    }
+    public void EndCapture() => _capture.End();
 
     private void OnReset(object sender, RoutedEventArgs e)
     {
@@ -206,7 +142,11 @@ public partial class HotkeysPanel : UserControl
     private void OnResetAll(object sender, RoutedEventArgs e)
     {
         EndCapture();
-        Commit(HotkeySettings.Default with { CornerFailsafe = _keys.CornerFailsafe }, null, null);
+        var defaults = HotkeySettings.Default with { CornerFailsafe = _keys.CornerFailsafe };
+        if (!TakesMacroKey(defaults))
+        {
+            Commit(defaults, null, null);
+        }
     }
 
     /// <summary>Checks one change against all rules; a refused change leaves everything as it was.</summary>
@@ -227,7 +167,22 @@ public partial class HotkeysPanel : UserControl
             return;
         }
 
-        Commit(candidate, command, key);
+        if (!TakesMacroKey(candidate))
+        {
+            Commit(candidate, command, key);
+        }
+    }
+
+    private bool TakesMacroKey(HotkeySettings candidate)
+    {
+        var macros = _macros().Where(m => HotkeyRules.MacroProblem(m.Key, _keys) is null).ToList(); // one that is off already cannot block a change
+        if (HotkeyRules.MacroConflict(candidate, macros.Select(m => m.Key)) is not { } taken)
+        {
+            return false;
+        }
+
+        Show(Format("Hotkeys.Problem.Macro", taken, System.IO.Path.GetFileNameWithoutExtension(macros.First(m => m.Key == taken).File)));
+        return true;
     }
 
     private void Commit(HotkeySettings candidate, HotkeyCommand? command, Hotkey? key)
@@ -251,14 +206,18 @@ public partial class HotkeysPanel : UserControl
         }
     }
 
-    private static string Explain(HotkeyProblem p, HotkeySettings candidate)
+    private static string Explain(HotkeyProblem p, HotkeySettings candidate) =>
+        Explain(p, candidate.KeyOf(p.Command)?.ToString() ?? string.Empty, candidate.EmergencyStop?.ToString());
+
+    /// <summary>The reason why <paramref name="key"/> is refused, in the language of the interface.</summary>
+    public static string Explain(HotkeyProblem p, string key, string? stopKey)
     {
-        var key = candidate.KeyOf(p.Command)?.ToString() ?? string.Empty;
+        ArgumentNullException.ThrowIfNull(p);
         return p.Kind switch
         {
             HotkeyProblemKind.Duplicate => Format("Hotkeys.Problem.Duplicate", key, Loc.Get(NameKey(p.Other ?? p.Command))),
             HotkeyProblemKind.TypingKey => Format("Hotkeys.Problem.TypingKey", key),
-            HotkeyProblemKind.StopKeyReused => Format("Hotkeys.Problem.StopKeyReused", candidate.EmergencyStop?.ToString() ?? key),
+            HotkeyProblemKind.StopKeyReused => Format("Hotkeys.Problem.StopKeyReused", stopKey ?? key),
             _ => Loc.Get("Hotkeys.Problem." + p.Kind),
         };
     }

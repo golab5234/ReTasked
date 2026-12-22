@@ -13,11 +13,24 @@ internal static class ActionCodec
     private static readonly HashSet<string> DeltaKeys = ["type", "t", "dx", "dy"];
     private static readonly HashSet<string> PixelKeys = ["type", "t", "critical", "x", "y", "color", "tolerance", "timeoutMs", "onTimeout", "hdr", "monitor"];
 
+    private static readonly HashSet<string> TextKeys = ["type", "t", "critical", "text"];
+
+    /// <summary>Type name of typed text, always critical: an older version refuses to play instead of leaving the text out.</summary>
+    public const string TypeTextType = "typeText";
+
+    private static readonly HashSet<string> WindowMoveKeys = ["type", "t", "critical", "win", "ox", "oy"];
+    private static readonly HashSet<string> WindowButtonKeys = ["type", "t", "critical", "button", "down", "win", "ox", "oy"];
+
+    /// <summary>Moves and buttons inside a window: types of their own and always critical, because an older version would play the "client"
+    /// space of a normal move as a screen position.</summary>
+    public const string WindowMoveType = "windowMove";
+    public const string WindowButtonType = "windowButton";
+
     /// <summary>Type name of the pixel wait. It is always written with "critical": true, so an older version refuses to play the macro
     /// instead of silently skipping the wait.</summary>
     public const string PixelWaitType = "waitPixel";
 
-    public static JsonObject ToJson(MacroAction action, Func<MonitorInfo, int> monitorIndex)
+    public static JsonObject ToJson(MacroAction action, Func<MonitorInfo, int> monitorIndex, Func<WindowRef, int> windowIndex)
     {
         JsonObject o;
         switch (action)
@@ -26,6 +39,14 @@ internal static class ActionCodec
                 return (JsonObject)u.Raw.DeepClone();
             case KeyAction k:
                 o = new JsonObject { ["type"] = "key", ["t"] = k.TimeUs, ["vk"] = k.Vk, ["sc"] = k.ScanCode, ["ext"] = k.Extended, ["down"] = k.Down };
+                break;
+            case MouseMoveAction { Target.InWindow: { } at } m:
+                o = new JsonObject { ["type"] = WindowMoveType, ["t"] = m.TimeUs, ["critical"] = true };
+                WriteWindowPoint(o, at, windowIndex);
+                break;
+            case MouseButtonAction { Target.InWindow: { } at } b:
+                o = new JsonObject { ["type"] = WindowButtonType, ["t"] = b.TimeUs, ["critical"] = true, ["button"] = ButtonName(b.Button), ["down"] = b.Down };
+                WriteWindowPoint(o, at, windowIndex);
                 break;
             case MouseMoveAction m:
                 o = new JsonObject { ["type"] = "move", ["t"] = m.TimeUs };
@@ -40,6 +61,9 @@ internal static class ActionCodec
                 break;
             case MouseDeltaAction d:
                 o = new JsonObject { ["type"] = "delta", ["t"] = d.TimeUs, ["dx"] = d.Dx, ["dy"] = d.Dy };
+                break;
+            case TypeTextAction x:
+                o = new JsonObject { ["type"] = TypeTextType, ["t"] = x.TimeUs, ["critical"] = true, ["text"] = x.Text };
                 break;
             case PixelWaitAction p:
                 o = new JsonObject
@@ -84,7 +108,7 @@ internal static class ActionCodec
     /// <summary>Longest accepted action time (366 days in microseconds): a hostile "t" near the long range would wrap the playback deadline.</summary>
     public const long MaxTimeUs = 366L * 24 * 3600 * 1_000_000;
 
-    public static MacroAction FromJson(JsonObject o, IReadOnlyList<MonitorInfo> monitors)
+    public static MacroAction FromJson(JsonObject o, IReadOnlyList<MonitorInfo> monitors, IReadOnlyList<WindowRef>? windows = null)
     {
         var type = MacroJson.ReadString(o, "type");
         var t = MacroJson.ReadLong(o, "t");
@@ -111,9 +135,32 @@ internal static class ActionCodec
             },
             "wheel" => new WheelAction(t, MacroJson.ReadInt(o, "delta"), MacroJson.ReadBool(o, "horizontal")) { Extra = MacroJson.Unknown(o, WheelKeys) },
             "delta" => new MouseDeltaAction(t, MacroJson.ReadInt(o, "dx"), MacroJson.ReadInt(o, "dy")) { Extra = MacroJson.Unknown(o, DeltaKeys) },
+            WindowMoveType => new MouseMoveAction(t, ReadWindowPoint(o, windows)) { Extra = MacroJson.Unknown(o, WindowMoveKeys) },
+            WindowButtonType => new MouseButtonAction(t, ParseButton(MacroJson.ReadString(o, "button")), MacroJson.ReadBool(o, "down"), ReadWindowPoint(o, windows))
+            {
+                Extra = MacroJson.Unknown(o, WindowButtonKeys),
+            },
             PixelWaitType => ReadPixelWait(o, t),
+            TypeTextType => ReadText(o, t),
             _ => new UnknownAction(t, type, (JsonObject)o.DeepClone(), o["critical"] is JsonValue c && c.GetValueKind() == System.Text.Json.JsonValueKind.True),
         };
+    }
+
+    private static TypeTextAction ReadText(JsonObject o, long t)
+    {
+        string text;
+        try
+        {
+            text = MacroJson.ReadString(o, "text");
+        }
+        catch (InvalidOperationException e)
+        {
+            throw new MacroFormatException("macro.json: a text to type has half of a character.", e);
+        }
+
+        return TypeTextAction.Problem(text) is { } problem
+            ? throw new MacroFormatException("macro.json: a text to type is invalid: " + problem + ".")
+            : new TypeTextAction(t, text) { Extra = MacroJson.Unknown(o, TextKeys) };
     }
 
     private static PixelWaitAction ReadPixelWait(JsonObject o, long t)
@@ -166,6 +213,28 @@ internal static class ActionCodec
             o["wnx"] = t.WindowNx;
             o["wny"] = t.WindowNy;
         }
+    }
+
+    private static void WriteWindowPoint(JsonObject o, WindowPoint at, Func<WindowRef, int> windowIndex)
+    {
+        o["win"] = windowIndex(at.Window);
+        o["ox"] = at.X;
+        o["oy"] = at.Y;
+    }
+
+    private static MouseTarget ReadWindowPoint(JsonObject o, IReadOnlyList<WindowRef>? windows)
+    {
+        var win = MacroJson.ReadInt(o, "win");
+        if (windows is null || win < 0 || win >= windows.Count)
+        {
+            throw new MacroFormatException("macro.json: a mouse action refers to a window that is not listed.");
+        }
+
+        var x = MacroJson.ReadInt(o, "ox");
+        var y = MacroJson.ReadInt(o, "oy");
+        return x is < -WindowPoint.MaxOffset or > WindowPoint.MaxOffset || y is < -WindowPoint.MaxOffset or > WindowPoint.MaxOffset
+            ? throw new MacroFormatException("macro.json: a position inside a window is out of range.")
+            : MouseTarget.ForWindow(new WindowPoint(windows[win], x, y));
     }
 
     private static MouseTarget ReadTarget(JsonObject o, IReadOnlyList<MonitorInfo> monitors)

@@ -684,6 +684,32 @@
         </Setter>
     </Style>
 
+    <!-- A row of a list with columns (the macro library): the same selection colours as every other list. -->
+    <Style TargetType="ListViewItem">
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Primary}" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ListViewItem">
+                    <Border x:Name="Root" Background="Transparent" BorderBrush="Transparent" BorderThickness="{StaticResource Stroke.Thickness}"
+                            CornerRadius="4" Padding="0,3,0,3" SnapsToDevicePixels="True">
+                        <GridViewRowPresenter />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource Brush.Bar.Hover}" />
+                            <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource Brush.Bar.HoverBorder}" />
+                        </Trigger>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource Brush.Selected}" />
+                            <Setter Property="Foreground" Value="{DynamicResource Brush.OnSelected}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <!-- Menus (the bar's menu, the context menus): a dark rounded card, items 32 px high, a check mark column, a chevron for a submenu. -->
     <Style TargetType="ContextMenu">
         <Setter Property="LayoutTransform" Value="{DynamicResource Ui.Scale}" />

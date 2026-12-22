@@ -23,16 +23,17 @@ public partial class EditorWindow : Window
     private readonly DispatcherTimer _capture = new() { Interval = TimeSpan.FromSeconds(6) };
     private readonly DispatcherTimer _picking = new() { Interval = TimeSpan.FromMilliseconds(50) };
     private readonly GdiPixelSource _pixels = new(); // the same reader as playback
+    private readonly ResourceDictionary? _theme; // tests only; the running program has it in its own resources
     private KeyChoiceItem? _control;
     private int[] _selection = [];
     private bool _loading = true;
     private bool _applied;
     private static CultureInfo Culture => CultureInfo.CurrentCulture;
     private readonly record struct Fields(string Delay, string Hold, string First, string Second, bool Flag, int Button, KeyChoiceItem? Key,
-        string Color, string Tolerance, string Timeout, int OnTimeout);
+        string Color, string Tolerance, string Timeout, int OnTimeout, string Text);
     private Fields _original;
     private Fields Current => new(Delay.Text, Hold.Text, First.Text, Second.Text, Flag.IsChecked == true,
-        ButtonChoice.SelectedIndex, KeyChoice.SelectedItem as KeyChoiceItem, ColorBox.Text, ToleranceBox.Text, TimeoutBox.Text, OnTimeoutChoice.SelectedIndex);
+        ButtonChoice.SelectedIndex, KeyChoice.SelectedItem as KeyChoiceItem, ColorBox.Text, ToleranceBox.Text, TimeoutBox.Text, OnTimeoutChoice.SelectedIndex, TypedText.Text);
 
     /// <summary>Nothing is recorded or played (set by the app): pointing a pixel reads keys in this window only then.</summary>
     public Func<bool>? CanPick { get; set; }
@@ -51,20 +52,23 @@ public partial class EditorWindow : Window
         {
             KeyAction k => $"{Loc.Get("Editor.Key")} {new KeyChoiceItem(k.Vk, k.ScanCode, k.Extended)} {State(k.Down)}",
             MouseButtonAction b when game => $"{Loc.Get("Editor." + b.Button)} {State(b.Down)} {Loc.Get("Editor.AtCursor")}",
-            MouseButtonAction b => $"{Loc.Get("Editor." + b.Button)} {State(b.Down)} ({b.Target.X}, {b.Target.Y})",
-            MouseMoveAction m => $"{Loc.Get("Editor.Move")} ({m.Target.X}, {m.Target.Y})",
+            MouseButtonAction b => $"{Loc.Get("Editor." + b.Button)} {State(b.Down)} {Place(b.Target)}",
+            MouseMoveAction m => $"{Loc.Get("Editor.Move")} {Place(m.Target)}",
             MouseDeltaAction d => $"{Loc.Get("Editor.Delta")} ({d.Dx}, {d.Dy})",
             WheelAction w => $"{Loc.Get(w.Horizontal ? "Editor.Horizontal" : "Editor.Wheel")} {w.Delta}",
             PixelWaitAction p => string.Format(Culture, Loc.Get("Editor.Pixel.Row"), p.ColorText, p.Tolerance, p.X, p.Y, Seconds(p.TimeoutMs),
                 Loc.Get(p.OnTimeout == PixelTimeoutAction.Stop ? "Editor.Pixel.ThenStop" : "Editor.Pixel.ThenContinue")),
+            TypeTextAction x => string.Format(Culture, Loc.Get("Editor.Text.Row"), x.Text.Length, TypeTextAction.Visible(x.Text, 60).First() + (x.Text.Length > 60 ? "..." : "")),
             _ => MacroPreview.Describe(action),
         };
+        private static string Place(MouseTarget t) => $"({t.X}, {t.Y})" + (t.InWindow is null ? "" : " " + Loc.Get("Editor.Window.Row"));
         public override string ToString() => Time + " ms  " + Description;
     }
 
     public EditorWindow(Macro macro, Func<Macro, bool> apply, ResourceDictionary? themeResources = null)
     {
         if (themeResources is not null) { Resources.MergedDictionaries.Add(themeResources); }
+        _theme = themeResources;
         InitializeComponent();
         _edit = new MacroEditor(macro);
         _apply = apply;
@@ -136,6 +140,7 @@ public partial class EditorWindow : Window
         _selection = Timeline.SelectedItems.Cast<Row>().Select(r => r.Number).Order().ToArray();
         Undo.IsEnabled = _edit.CanUndo;
         Redo.IsEnabled = _edit.CanRedo;
+        Simplify.IsEnabled = _edit.CanSimplify && _edit.Actions.Any(a => a is MouseMoveAction);
         Remove.IsEnabled = Apply.IsEnabled = !_edit.ReadOnly && _selection.Length > 0;
         Properties.Visibility = Apply.IsEnabled ? Visibility.Visible : Visibility.Collapsed;
         Status.Text = Loc.Get(_edit.ReadOnly ? "Editor.ReadOnly" : _selection.Length > 1 ? "Editor.Multiple" : "Editor.Hint");
@@ -148,11 +153,13 @@ public partial class EditorWindow : Window
             Delay.Text = single ? Ms(_edit.Delay(i)) : "";
             Hold.Text = paired ? Ms(_edit.Delay(i + 1)) : "0";
             Hold.Visibility = HoldLabel.Visibility = VisibleIf(single && paired);
-            First.IsEnabled = Second.IsEnabled = target is null or { Space: CoordSpace.Screen };
+            First.IsEnabled = Second.IsEnabled = target is null or { Space: CoordSpace.Screen } or { InWindow: not null };
             FirstLabel.Text = a is WheelAction ? Loc.Get("Editor.Amount") : a is MouseDeltaAction ? "dX" : "X";
             First.Text = (a is WheelAction w ? w.Delta : a is MouseDeltaAction d ? d.Dx : a is PixelWaitAction px ? px.X : target?.X ?? 0).ToString(Culture);
             SecondLabel.Text = a is MouseDeltaAction ? "dY" : "Y";
             Second.Text = (a is MouseDeltaAction delta ? delta.Dy : a is PixelWaitAction py ? py.Y : target?.Y ?? 0).ToString(Culture);
+            WindowInfo.Visibility = VisibleIf(single && target?.InWindow is not null);
+            WindowInfo.Text = target?.InWindow is { } inside ? string.Format(Culture, Loc.Get("Editor.Window.Info"), inside.Window) : "";
             PixelPanel.Visibility = VisibleIf(single && a is PixelWaitAction);
             if (a is PixelWaitAction pixel)
             {
@@ -162,7 +169,13 @@ public partial class EditorWindow : Window
                 OnTimeoutChoice.SelectedIndex = (int)pixel.OnTimeout;
                 PixelInfo.Text = PixelNotes(pixel, i);
             }
-            bool coordinates = single && a is not KeyAction && !(a is MouseButtonAction && _edit.GameMode);
+            TextPanel.Visibility = VisibleIf(single && a is TypeTextAction);
+            if (a is TypeTextAction text)
+            {
+                TypedText.Text = text.Text;
+                TextInfo.Text = (_edit.InsideHeldInput(i) ? Loc.Get("Editor.Text.Held") + Environment.NewLine + Environment.NewLine : "") + Loc.Get("Editor.Text.Hint");
+            }
+            bool coordinates = single && a is not (KeyAction or TypeTextAction) && !(a is MouseButtonAction && _edit.GameMode);
             First.Visibility = FirstLabel.Visibility = VisibleIf(coordinates);
             Second.Visibility = SecondLabel.Visibility = VisibleIf(coordinates && a is not WheelAction);
             ButtonChoice.Visibility = VisibleIf(single && a is MouseButtonAction);
@@ -195,7 +208,12 @@ public partial class EditorWindow : Window
             || !int.TryParse(f.Second, NumberStyles.Integer, Culture, out int y)) { return Invalid(); }
         var action = _edit.Actions[_edit.Rows[_selection[0]].Index];
         var target = Target(action);
-        if (target is not null && (x != target.X || y != target.Y))
+        if (target?.InWindow is { } inside)
+        {
+            if (Math.Abs((long)x) > WindowPoint.MaxOffset || Math.Abs((long)y) > WindowPoint.MaxOffset) { return Invalid(); }
+            target = MouseTarget.ForWindow(inside with { X = x, Y = y });
+        }
+        else if (target is not null && (x != target.X || y != target.Y))
         {
             // Typed pixels are screen pixels of the monitors connected now; the recorded monitor only when none of them has the point.
             var monitor = Win32MonitorSource.Current().Monitors.FirstOrDefault(m => m.Bounds.Contains(x, y))
@@ -211,9 +229,18 @@ public partial class EditorWindow : Window
             MouseDeltaAction => new MouseDeltaAction(0, x, y),
             WheelAction => new WheelAction(0, x, f.Flag),
             PixelWaitAction p => BuildPixel(p, x, y, f),
+            TypeTextAction => BuildText(f.Text),
             _ => null,
         };
         return (updated is not null && _edit.EditRow(_selection[0], updated, delay, hold)) || Invalid();
+    }
+
+    private TypeTextAction? BuildText(string typed)
+    {
+        var text = TypeTextAction.Normalise(typed);
+        if (TypeTextAction.Problem(text) is null) { return new TypeTextAction(0, text); }
+        TextInfo.Text = string.Format(Culture, Loc.Get("Editor.Text.Invalid"), TypeTextAction.MaxLength);
+        return null;
     }
 
     /// <summary>The edited wait; a moved point takes the monitor it is on now and that monitor's HDR state. Null when a value is wrong.</summary>
@@ -418,7 +445,7 @@ public partial class EditorWindow : Window
             History(e.Key == Key.Z);
             e.Handled = true;
         }
-        else if (e.OriginalSource is TextBox && e.Key is Key.Enter or Key.Escape)
+        else if (e.OriginalSource is TextBox box && (e.Key == Key.Escape || (e.Key == Key.Enter && box != TypedText)))
         {
             if (e.Key == Key.Escape) { LoadFields(); } else { SaveFields(); }
             e.Handled = true;
@@ -447,6 +474,14 @@ public partial class EditorWindow : Window
         var monitor = Win32MonitorSource.Current().Primary;
         var target = MouseTarget.FromScreen(monitor.Bounds.X + monitor.Bounds.Width / 2,
             monitor.Bounds.Y + monitor.Bounds.Height / 2, monitor);
+        // A macro that works inside a window stays there: a new point starts in the middle of the window of the nearest action before it,
+        // or, in front of the first one, of the first action after it.
+        var near = _edit.Actions.Take(index).Select(WindowMapper.TargetOf).LastOrDefault(t => t is not null)
+            ?? _edit.Actions.Skip(index).Select(WindowMapper.TargetOf).FirstOrDefault(t => t is not null);
+        if (near?.InWindow is { Window: var w })
+        {
+            target = MouseTarget.ForWindow(new WindowPoint(w, w.Width / 2, w.Height / 2));
+        }
         MacroAction action = Kind.SelectedIndex switch
         {
             0 => new KeyAction(0, 65, 0, false, true),
@@ -454,12 +489,14 @@ public partial class EditorWindow : Window
             2 => new MouseButtonAction(0, MouseButton.Left, true, target),
             3 => new MouseDeltaAction(0, 0, 0),
             4 => new WheelAction(0, 120, false),
-            _ => NewPixelWait(monitor),
+            5 => NewPixelWait(monitor),
+            _ => new TypeTextAction(0, Loc.Get("Editor.Text.New")),
         };
         if (_edit.Insert(index, action, 0))
         {
             Refresh([index]);
-            Delay.Focus();
+            if (action is TypeTextAction) { TypedText.Focus(); TypedText.SelectAll(); }
+            else { Delay.Focus(); }
         }
         else { Status.Text = Loc.Get("State.MixedMoves"); }
     }
@@ -479,6 +516,21 @@ public partial class EditorWindow : Window
         int index = Indices()[0];
         if (_edit.DeleteRows(_selection)) { Refresh([index]); }
         else { Status.Text = Loc.Get("Editor.KeepDelta"); }
+    }
+
+    /// <summary>Works on the selected rows when there are at least two, else on the whole macro.</summary>
+    private void OnSimplify(object sender, RoutedEventArgs e)
+    {
+        if (!SaveFields()) { return; }
+        int[]? rows = _selection.Length > 1 ? _selection : null;
+        int index = Indices().FirstOrDefault();
+        int before = _edit.Actions.Count;
+        var window = new SimplifyWindow(before, rows?.Length, t => _edit.CountAfterSimplify(rows, t), _theme) { Owner = this };
+        if (window.ShowDialog() == true && _edit.Simplify(rows, window.Tolerance))
+        {
+            Refresh([rows is null ? 0 : index]);
+            Status.Text = string.Format(Culture, Loc.Get("Editor.Simplify.Done"), before - _edit.Actions.Count, _edit.Actions.Count);
+        }
     }
 
     private void OnApply(object sender, RoutedEventArgs e)

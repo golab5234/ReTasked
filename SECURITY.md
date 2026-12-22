@@ -16,6 +16,8 @@ Anything that lets a normal program or user gain more than they should: the elev
 ## Design rules that protect you
 - The main program never runs elevated. The input helper starts only after consent, at every start.
 - No kernel drivers and no hidden mode, ever.
-- Foreign macros are never played automatically.
+- Foreign macros are never played automatically. A shortcut opens the preview first, and an approval belongs to the exact content of the file.
+- The emergency stop works in every mode, and every key and button the program pressed is released when playback ends.
+- A macro recorded inside a window never falls back to screen positions: without the right window it stops and does not click or type.
 - Optional update checks request public release metadata once a day. Unsigned builds never fetch installers. See [Privacy](PRIVACY.md).
 - Releases are built by GitHub Actions on GitHub-hosted runners and carry a build attestation (`gh attestation verify`) and SHA256SUMS.

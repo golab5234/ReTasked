@@ -75,8 +75,8 @@ public sealed class PixelWaitFormatTests
         var summary = MacroPreview.Summarise(m.Actions);
         Assert.Equal(1, summary.PixelWaits);
         Assert.Contains("wait for colour #12AB34", MacroPreview.Describe(Wait()), StringComparison.Ordinal);
-        Assert.Equal(1, RecExporter.LostPixelWaits(m));
-        Assert.Equal(0, RecExporter.LostPixelWaits(SampleMacro()));
+        Assert.Equal(1, RecExporter.LostActions(m));
+        Assert.Equal(0, RecExporter.LostActions(SampleMacro()));
     }
 
     [Fact]

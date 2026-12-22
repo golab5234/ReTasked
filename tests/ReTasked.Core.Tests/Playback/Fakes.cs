@@ -97,7 +97,7 @@ internal sealed class TrackingSink : IInputSink
 
     private void Apply(InputEvent e)
     {
-        if (e.Kind == InputKind.Key)
+        if (e.Kind is InputKind.Key or InputKind.Unicode)
         {
             if (e.Down)
             {
