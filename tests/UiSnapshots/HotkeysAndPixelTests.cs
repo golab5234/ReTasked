@@ -182,8 +182,7 @@ public class HotkeysAndPixelTests
         try
         {
             window.Show();
-            ((ComboBox)window.FindName("Kind")).SelectedIndex = 5;
-            ((Button)window.FindName("Insert")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            ((Button)window.FindName("AddColor")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             ((Button)window.FindName("Apply")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             var wait = Assert.IsType<PixelWaitAction>(Assert.IsType<Macro>(applied).Actions[^1]);
             Assert.Equal((PixelWaitAction.DefaultTolerance, PixelWaitAction.DefaultTimeoutMs, PixelTimeoutAction.Stop),

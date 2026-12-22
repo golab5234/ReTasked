@@ -2,145 +2,357 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:l="clr-namespace:ReTasked.Localization"
+        xmlns:t="clr-namespace:ReTasked.Themes"
         xmlns:local="clr-namespace:ReTasked.Editor"
         Title="{l:Tr Editor.Title}" AutomationProperties.AutomationId="EditorWindow"
-        Width="860" Height="520" MinWidth="640" MinHeight="390"
+        Width="1040" Height="660" MinWidth="760" MinHeight="380"
         WindowStartupLocation="CenterScreen" Background="{DynamicResource Brush.Surface.Base}">
-    <Grid Margin="{StaticResource Padding.Window}">
+    <!-- Three columns: add a step, the steps, the details of the selected step. Below them: are there changes that the macro does not use yet. -->
+    <Grid x:Name="Root" Margin="12" SizeChanged="OnLayoutSize">
+        <Grid.Resources>
+            <Style x:Key="Panel" TargetType="Border" BasedOn="{StaticResource Card}">
+                <Setter Property="Padding" Value="0" />
+            </Style>
+            <Style x:Key="Heading" TargetType="TextBlock" BasedOn="{StaticResource Text.Body}">
+                <Setter Property="FontWeight" Value="{StaticResource Type.Weight.Strong}" />
+                <Setter Property="TextWrapping" Value="Wrap" />
+                <Setter Property="AutomationProperties.HeadingLevel" Value="Level1" />
+            </Style>
+            <Style x:Key="Note" TargetType="TextBlock" BasedOn="{StaticResource Text.Caption}">
+                <Setter Property="TextWrapping" Value="Wrap" />
+            </Style>
+            <Style x:Key="StepIcon" TargetType="t:IconView">
+                <Setter Property="Width" Value="{StaticResource Icon.S}" />
+                <Setter Property="Height" Value="{StaticResource Icon.S}" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+                <Setter Property="Margin" Value="0,0,8,0" />
+            </Style>
+            <Style x:Key="AddButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                <Setter Property="HorizontalContentAlignment" Value="Left" />
+                <Setter Property="Padding" Value="10,0,10,0" />
+                <Setter Property="Margin" Value="0,0,0,6" />
+                <Setter Property="ToolTipService.ShowOnDisabled" Value="True" />
+            </Style>
+            <Style x:Key="ToolButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                <Setter Property="Padding" Value="10,0,10,0" />
+                <Setter Property="Margin" Value="0,2,8,2" />
+                <Setter Property="ToolTipService.ShowOnDisabled" Value="True" />
+            </Style>
+            <Style TargetType="local:Field">
+                <Setter Property="Focusable" Value="False" />
+                <Setter Property="Margin" Value="0,0,0,14" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="local:Field">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource Text.Body}" TextWrapping="Wrap" Text="{TemplateBinding Header}" Margin="0,0,0,4" />
+                                <Grid>
+                                    <ContentPresenter />
+                                    <TextBlock Style="{StaticResource Text.Caption}" Text="{TemplateBinding Unit}" HorizontalAlignment="Right" Margin="0,0,10,0" IsHitTestVisible="False" />
+                                </Grid>
+                                <DockPanel x:Name="ErrorLine" Margin="0,4,0,0">
+                                    <t:IconView Data="{StaticResource Icon.Warning}" Foreground="{DynamicResource Brush.State.Recording}" Width="14" Height="14" Margin="0,1,6,0" VerticalAlignment="Top" />
+                                    <TextBlock x:Name="ErrorText" Style="{StaticResource Text.Caption}" Foreground="{DynamicResource Brush.State.Recording}" TextWrapping="Wrap"
+                                               Text="{TemplateBinding Error}" AutomationProperties.LiveSetting="Assertive" />
+                                </DockPanel>
+                                <TextBlock x:Name="HelpText" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Text="{TemplateBinding Help}" Margin="0,4,0,0" />
+                            </StackPanel>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="Error" Value="{x:Null}">
+                                    <Setter TargetName="ErrorLine" Property="Visibility" Value="Collapsed" />
+                                </Trigger>
+                                <Trigger Property="Help" Value="{x:Null}">
+                                    <Setter TargetName="HelpText" Property="Visibility" Value="Collapsed" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style x:Key="Input" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+                <Setter Property="Margin" Value="0" />
+            </Style>
+            <Style x:Key="UnitInput" TargetType="TextBox" BasedOn="{StaticResource Input}">
+                <Setter Property="Padding" Value="8,0,32,0" />
+            </Style>
+            <Style x:Key="Choice" TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
+                <Setter Property="Margin" Value="0" />
+            </Style>
+        </Grid.Resources>
         <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition/>
-            <RowDefinition Height="Auto"/>
+            <RowDefinition />
+            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
-        <WrapPanel Margin="{StaticResource Gap.S}">
-            <ComboBox x:Name="Kind" Width="190" AutomationProperties.Name="{l:Tr Editor.Type}">
-                <ComboBoxItem Content="{l:Tr Editor.Key}"/>
-                <ComboBoxItem Content="{l:Tr Editor.Move}"/>
-                <ComboBoxItem Content="{l:Tr Editor.Button}"/>
-                <ComboBoxItem Content="{l:Tr Editor.Delta}"/>
-                <ComboBoxItem Content="{l:Tr Editor.Wheel}"/>
-                <ComboBoxItem Content="{l:Tr Editor.PixelWait}"/>
-                <ComboBoxItem Content="{l:Tr Editor.TypeText}"/>
-            </ComboBox>
-            <Button x:Name="Insert" Style="{StaticResource TextButton}" Content="{l:Tr Editor.Insert}" Click="OnInsert"/>
-            <Button x:Name="Remove" Style="{StaticResource TextButton}" Content="{l:Tr Library.Delete}" Click="OnRemove"/>
-            <Button x:Name="Undo" Style="{StaticResource TextButton}" Content="{l:Tr Editor.Undo}" ToolTip="Ctrl+Z" Click="OnUndo"/>
-            <Button x:Name="Redo" Style="{StaticResource TextButton}" Content="{l:Tr Editor.Redo}" ToolTip="Ctrl+Y" Click="OnRedo"/>
-            <Button x:Name="Simplify" Style="{StaticResource TextButton}" Content="{l:Tr Editor.Simplify}" ToolTip="{l:Tr Editor.Simplify.Tip}"
-                    ToolTipService.ShowOnDisabled="True" Click="OnSimplify" AutomationProperties.AutomationId="EditorSimplify"
-                    AutomationProperties.HelpText="{l:Tr Editor.Simplify.Tip}"/>
-        </WrapPanel>
-        <Grid Grid.Row="1">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition/>
-                <ColumnDefinition Width="230"/>
-            </Grid.ColumnDefinitions>
-            <DockPanel Margin="{StaticResource Gap.S}">
-                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="9,0,0,4">
-                    <TextBlock Width="110" TextAlignment="Right" Style="{StaticResource Text.Caption}" Text="{l:Tr Editor.Time}"/>
-                    <TextBlock Margin="14,0,0,0" Style="{StaticResource Text.Caption}" Text="{l:Tr Editor.Action}"/>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition x:Name="StepsColumn" Width="1.75*" />
+            <ColumnDefinition Width="*" MaxWidth="380" />
+        </Grid.ColumnDefinitions>
+
+        <Border x:Name="AddPanel" Style="{StaticResource Panel}" Margin="0,0,10,0">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Top" Margin="12,8,12,6">
+                    <TextBlock Style="{StaticResource Heading}" Text="{l:Tr Editor.Add}" />
+                    <TextBlock x:Name="AddHelp" Style="{StaticResource Note}" MaxWidth="170" HorizontalAlignment="Left" Text="{l:Tr Editor.Add.Help}" />
                 </StackPanel>
-                <local:TimelineList x:Name="Timeline" SelectionMode="Extended" AutomationProperties.Name="{l:Tr Editor.Timeline}"
-                         SelectionChanged="OnSelect" VirtualizingPanel.IsVirtualizing="True"
-                         VirtualizingPanel.VirtualizationMode="Recycling" ScrollViewer.CanContentScroll="True"
-                         Background="{DynamicResource Brush.Surface.Raised}" Foreground="{DynamicResource Brush.Text.Primary}"
-                         BorderBrush="{DynamicResource Brush.Stroke.Subtle}">
+                <Border DockPanel.Dock="Top" Height="1" Background="{DynamicResource Brush.Stroke.Subtle}" />
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                    <StackPanel x:Name="AddList" Margin="10,8,10,4">
+                        <TextBlock x:Name="AddKeyboard" Style="{StaticResource Text.Caption}" Margin="2,0,0,4" Text="{l:Tr Editor.Add.Keyboard}" />
+                        <Button x:Name="AddKey" Style="{StaticResource AddButton}" Click="OnAdd" ToolTip="{l:Tr Editor.Add.Key.Tip}" AutomationProperties.Name="{l:Tr Editor.Key}"
+                                AutomationProperties.HelpText="{l:Tr Editor.Add.Key.Tip}" AutomationProperties.AutomationId="AddKey">
+                            <StackPanel Orientation="Horizontal"><t:IconView Style="{StaticResource StepIcon}" Data="{StaticResource Icon.Key}" /><TextBlock Text="{l:Tr Editor.Key}" /></StackPanel>
+                        </Button>
+                        <Button x:Name="AddTyped" Style="{StaticResource AddButton}" Click="OnAdd" ToolTip="{l:Tr Editor.Add.Text.Tip}" AutomationProperties.Name="{l:Tr Editor.TypeText}"
+                                AutomationProperties.HelpText="{l:Tr Editor.Add.Text.Tip}" AutomationProperties.AutomationId="AddTyped">
+                            <StackPanel Orientation="Horizontal"><t:IconView Style="{StaticResource StepIcon}" Data="{StaticResource Icon.Text}" /><TextBlock Text="{l:Tr Editor.TypeText}" /></StackPanel>
+                        </Button>
+                        <TextBlock x:Name="AddMouse" Style="{StaticResource Text.Caption}" Margin="2,6,0,4" Text="{l:Tr Editor.Add.Mouse}" />
+                        <Button x:Name="AddButton" Style="{StaticResource AddButton}" Click="OnAdd" ToolTip="{l:Tr Editor.Add.Button.Tip}" AutomationProperties.Name="{l:Tr Editor.Button}"
+                                AutomationProperties.HelpText="{l:Tr Editor.Add.Button.Tip}" AutomationProperties.AutomationId="AddButton">
+                            <StackPanel Orientation="Horizontal"><t:IconView Style="{StaticResource StepIcon}" Data="{StaticResource Icon.Click}" /><TextBlock Text="{l:Tr Editor.Button}" /></StackPanel>
+                        </Button>
+                        <Button x:Name="AddMove" Style="{StaticResource AddButton}" Click="OnAdd" ToolTip="{l:Tr Editor.Add.Move.Tip}" AutomationProperties.Name="{l:Tr Editor.Move}"
+                                AutomationProperties.HelpText="{l:Tr Editor.Add.Move.Tip}" AutomationProperties.AutomationId="AddMove">
+                            <StackPanel Orientation="Horizontal"><t:IconView Style="{StaticResource StepIcon}" Data="{StaticResource Icon.Move}" /><TextBlock Text="{l:Tr Editor.Move}" /></StackPanel>
+                        </Button>
+                        <Button x:Name="AddWheel" Style="{StaticResource AddButton}" Click="OnAdd" ToolTip="{l:Tr Editor.Add.Wheel.Tip}" AutomationProperties.Name="{l:Tr Editor.Wheel}"
+                                AutomationProperties.HelpText="{l:Tr Editor.Add.Wheel.Tip}" AutomationProperties.AutomationId="AddWheel">
+                            <StackPanel Orientation="Horizontal"><t:IconView Style="{StaticResource StepIcon}" Data="{StaticResource Icon.Wheel}" /><TextBlock Text="{l:Tr Editor.Wheel}" /></StackPanel>
+                        </Button>
+                        <Button x:Name="AddDelta" Style="{StaticResource AddButton}" Click="OnAdd" ToolTip="{l:Tr Editor.Add.Delta.Tip}" AutomationProperties.Name="{l:Tr Editor.Delta}"
+                                AutomationProperties.HelpText="{l:Tr Editor.Add.Delta.Tip}" AutomationProperties.AutomationId="AddDelta">
+                            <StackPanel Orientation="Horizontal"><t:IconView Style="{StaticResource StepIcon}" Data="{StaticResource Icon.Delta}" /><TextBlock Text="{l:Tr Editor.Delta}" /></StackPanel>
+                        </Button>
+                        <TextBlock x:Name="AddWait" Style="{StaticResource Text.Caption}" Margin="2,6,0,4" Text="{l:Tr Editor.Add.Wait}" />
+                        <Button x:Name="AddColor" Style="{StaticResource AddButton}" Click="OnAdd" ToolTip="{l:Tr Editor.Add.Color.Tip}" AutomationProperties.Name="{l:Tr Editor.PixelWait}"
+                                AutomationProperties.HelpText="{l:Tr Editor.Add.Color.Tip}" AutomationProperties.AutomationId="AddColor">
+                            <StackPanel Orientation="Horizontal"><t:IconView Style="{StaticResource StepIcon}" Data="{StaticResource Icon.Color}" /><TextBlock Text="{l:Tr Editor.PixelWait}" /></StackPanel>
+                        </Button>
+                    </StackPanel>
+                </ScrollViewer>
+            </DockPanel>
+        </Border>
+
+        <!-- Tab goes to the buttons, the list and then the line below it, which the layout needs before the list. -->
+        <Border x:Name="StepsPanel" Grid.Column="1" Style="{StaticResource Panel}" Margin="0,0,10,0">
+            <DockPanel KeyboardNavigation.TabNavigation="Local">
+                <Grid DockPanel.Dock="Top" Margin="12,8,4,6">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Heading}" Text="{l:Tr Editor.Timeline}" />
+                        <TextBlock x:Name="StepsHelp" Style="{StaticResource Note}" Margin="0,0,8,0" Text="{l:Tr Editor.Timeline.Help}" />
+                    </StackPanel>
+                    <WrapPanel x:Name="Tools" Grid.Column="1" VerticalAlignment="Center">
+                        <Button x:Name="Undo" TabIndex="1" Style="{StaticResource ToolButton}" Click="OnUndo" ToolTip="{l:Tr Editor.Undo.Tip}" AutomationProperties.Name="{l:Tr Editor.Undo}" AutomationProperties.HelpText="{l:Tr Editor.Undo.Tip}">
+                            <StackPanel Orientation="Horizontal"><t:IconView Style="{StaticResource StepIcon}" Data="{StaticResource Icon.Undo}" /><TextBlock x:Name="UndoText" Text="{l:Tr Editor.Undo}" /></StackPanel>
+                        </Button>
+                        <Button x:Name="Redo" TabIndex="1" Style="{StaticResource ToolButton}" Click="OnRedo" ToolTip="{l:Tr Editor.Redo.Tip}" AutomationProperties.Name="{l:Tr Editor.Redo}" AutomationProperties.HelpText="{l:Tr Editor.Redo.Tip}">
+                            <StackPanel Orientation="Horizontal"><t:IconView Style="{StaticResource StepIcon}" Data="{StaticResource Icon.Redo}" /><TextBlock x:Name="RedoText" Text="{l:Tr Editor.Redo}" /></StackPanel>
+                        </Button>
+                        <Button x:Name="Remove" TabIndex="1" Style="{StaticResource ToolButton}" Click="OnRemove" ToolTip="{l:Tr Editor.Remove.Tip}" AutomationProperties.Name="{l:Tr Editor.Remove}" AutomationProperties.HelpText="{l:Tr Editor.Remove.Tip}">
+                            <StackPanel Orientation="Horizontal"><t:IconView Style="{StaticResource StepIcon}" Data="{StaticResource Icon.Delete}" /><TextBlock x:Name="RemoveText" Text="{l:Tr Editor.Remove}" /></StackPanel>
+                        </Button>
+                    </WrapPanel>
+                </Grid>
+                <Border DockPanel.Dock="Top" Height="1" Background="{DynamicResource Brush.Stroke.Subtle}" />
+                <WrapPanel x:Name="SimplifyLine" DockPanel.Dock="Bottom" Margin="12,4,4,4">
+                    <Button x:Name="Simplify" TabIndex="3" Style="{StaticResource ToolButton}" ToolTip="{l:Tr Editor.Simplify.Tip}" Click="OnSimplify" AutomationProperties.AutomationId="EditorSimplify"
+                            AutomationProperties.Name="{l:Tr Editor.Simplify}" AutomationProperties.HelpText="{l:Tr Editor.Simplify.Tip}">
+                        <StackPanel Orientation="Horizontal"><t:IconView Style="{StaticResource StepIcon}" Data="{StaticResource Icon.Path}" /><TextBlock Text="{l:Tr Editor.Simplify}" /></StackPanel>
+                    </Button>
+                    <TextBlock x:Name="SimplifyHelp" Style="{StaticResource Note}" Text="{l:Tr Editor.Simplify.Short}" />
+                </WrapPanel>
+                <Border DockPanel.Dock="Bottom" Height="1" Background="{DynamicResource Brush.Stroke.Subtle}" />
+                <local:TimelineList x:Name="Timeline" TabIndex="2" SelectionMode="Extended" AutomationProperties.Name="{l:Tr Editor.Timeline}" AutomationProperties.HelpText="{l:Tr Editor.Timeline.Help}"
+                                    SelectionChanged="OnSelect" PreviewKeyDown="OnTimelineKey" VirtualizingPanel.IsVirtualizing="True"
+                                    VirtualizingPanel.VirtualizationMode="Recycling" ScrollViewer.CanContentScroll="True" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                    Background="Transparent" Foreground="{DynamicResource Brush.Text.Primary}" BorderThickness="0" Padding="4">
                     <ListBox.ItemContainerStyle>
                         <Style TargetType="ListBoxItem">
-                            <Setter Property="MinHeight" Value="30"/>
-                            <Setter Property="VerticalContentAlignment" Value="Center"/>
-                            <Setter Property="Background" Value="Transparent"/>
+                            <Setter Property="AutomationProperties.Name" Value="{Binding Spoken, Mode=OneTime}" />
+                            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+                            <Setter Property="FontFamily" Value="{StaticResource Font.Family}" />
+                            <Setter Property="FontSize" Value="{StaticResource Type.Body.Size}" />
+                            <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Primary}" />
                             <Setter Property="Template">
                                 <Setter.Value>
                                     <ControlTemplate TargetType="ListBoxItem">
-                                        <Border Background="{TemplateBinding Background}" Padding="4,0">
-                                            <ContentPresenter VerticalAlignment="Center"/>
-                                        </Border>
+                                        <StackPanel Background="Transparent">
+                                            <StackPanel x:Name="Pause" Orientation="Horizontal" Margin="28,2,0,2">
+                                                <t:IconView Data="{StaticResource Icon.Speed}" Width="12" Height="12" Margin="0,0,6,0" Foreground="{DynamicResource Brush.Text.Secondary}" />
+                                                <TextBlock Style="{StaticResource Text.Caption}" Text="{Binding Pause, Mode=OneTime}" />
+                                            </StackPanel>
+                                            <Grid x:Name="Main" Background="Transparent">
+                                                <Border x:Name="Fill" CornerRadius="{StaticResource Radius.Field}" Background="Transparent" />
+                                                <Border x:Name="Ring" CornerRadius="{StaticResource Radius.Field}" BorderThickness="2" BorderBrush="{DynamicResource Brush.Text.Primary}" Visibility="Collapsed" />
+                                                <DockPanel MinHeight="32" Margin="4,0,8,0">
+                                                    <TextBlock x:Name="Number" MinWidth="18" TextAlignment="Right" FontSize="{StaticResource Type.Caption.Size}" VerticalAlignment="Center" Text="{Binding Number, Mode=OneTime}" />
+                                                    <Border Width="24">
+                                                        <Button x:Name="Expander" Style="{StaticResource BarButton}" Focusable="False" MinWidth="24" MinHeight="24" Width="24" Height="24" Margin="0" Padding="0"
+                                                                Foreground="{TemplateBinding Foreground}" Click="OnExpand" Tag="{Binding}" AutomationProperties.Name="{l:Tr Editor.Expand}">
+                                                            <t:IconView x:Name="Arrow" Data="{StaticResource Icon.Chevron}" Width="12" Height="12" RenderTransformOrigin="0.5,0.5">
+                                                                <t:IconView.RenderTransform><RotateTransform Angle="-90" /></t:IconView.RenderTransform>
+                                                            </t:IconView>
+                                                        </Button>
+                                                    </Border>
+                                                    <t:IconView x:Name="Icon" Style="{StaticResource StepIcon}" Margin="0,0,8,0" />
+                                                    <TextBlock Text="{Binding Description, Mode=OneTime}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,5,0,6" />
+                                                </DockPanel>
+                                            </Grid>
+                                        </StackPanel>
+                                        <ControlTemplate.Triggers>
+                                            <DataTrigger Binding="{Binding HasPause}" Value="False"><Setter TargetName="Pause" Property="Visibility" Value="Collapsed" /></DataTrigger>
+                                            <DataTrigger Binding="{Binding IsGroup}" Value="False"><Setter TargetName="Expander" Property="Visibility" Value="Collapsed" /></DataTrigger>
+                                            <DataTrigger Binding="{Binding Open}" Value="True">
+                                                <Setter TargetName="Arrow" Property="RenderTransform"><Setter.Value><RotateTransform Angle="0" /></Setter.Value></Setter>
+                                                <Setter TargetName="Expander" Property="AutomationProperties.Name" Value="{l:Tr Editor.Collapse}" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Icon}" Value="Key"><Setter TargetName="Icon" Property="Data" Value="{StaticResource Icon.Key}" /></DataTrigger>
+                                            <DataTrigger Binding="{Binding Icon}" Value="Text"><Setter TargetName="Icon" Property="Data" Value="{StaticResource Icon.Text}" /></DataTrigger>
+                                            <DataTrigger Binding="{Binding Icon}" Value="Click"><Setter TargetName="Icon" Property="Data" Value="{StaticResource Icon.Click}" /></DataTrigger>
+                                            <DataTrigger Binding="{Binding Icon}" Value="Move"><Setter TargetName="Icon" Property="Data" Value="{StaticResource Icon.Move}" /></DataTrigger>
+                                            <DataTrigger Binding="{Binding Icon}" Value="Wheel"><Setter TargetName="Icon" Property="Data" Value="{StaticResource Icon.Wheel}" /></DataTrigger>
+                                            <DataTrigger Binding="{Binding Icon}" Value="Delta"><Setter TargetName="Icon" Property="Data" Value="{StaticResource Icon.Delta}" /></DataTrigger>
+                                            <DataTrigger Binding="{Binding Icon}" Value="Color"><Setter TargetName="Icon" Property="Data" Value="{StaticResource Icon.Color}" /></DataTrigger>
+                                            <Trigger SourceName="Main" Property="IsMouseOver" Value="True"><Setter TargetName="Fill" Property="Background" Value="{DynamicResource Brush.Surface.Overlay}" /></Trigger>
+                                            <Trigger Property="IsSelected" Value="True">
+                                                <Setter TargetName="Fill" Property="Background" Value="{DynamicResource Brush.Accent}" />
+                                                <Setter Property="Foreground" Value="{DynamicResource Brush.OnAccent}" />
+                                            </Trigger>
+                                            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Ring" Property="Visibility" Value="Visible" /></Trigger>
+                                        </ControlTemplate.Triggers>
                                     </ControlTemplate>
                                 </Setter.Value>
                             </Setter>
-                            <Style.Triggers>
-                                <Trigger Property="IsSelected" Value="True">
-                                    <Setter Property="Background" Value="{DynamicResource {x:Static SystemColors.HighlightBrushKey}}"/>
-                                    <Setter Property="Foreground" Value="{DynamicResource {x:Static SystemColors.HighlightTextBrushKey}}"/>
-                                </Trigger>
-                            </Style.Triggers>
                         </Style>
                     </ListBox.ItemContainerStyle>
-                    <ListBox.ItemTemplate>
-                        <DataTemplate>
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="{Binding Time}" Width="110" TextAlignment="Right" Margin="4,0,14,0"/>
-                                <TextBlock Text="{Binding Description}"/>
-                            </StackPanel>
-                        </DataTemplate>
-                    </ListBox.ItemTemplate>
                 </local:TimelineList>
             </DockPanel>
-            <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" Margin="{StaticResource Gap.S}">
-                <StackPanel x:Name="Properties" LostKeyboardFocus="OnFieldExit">
-                    <TextBlock Style="{StaticResource Text.Body}" Text="{l:Tr Editor.Delay}"/>
-                    <TextBox x:Name="Delay" AutomationProperties.Name="{l:Tr Editor.Delay}" Margin="0,4,0,12"/>
-                    <TextBlock x:Name="HoldLabel" Style="{StaticResource Text.Body}" Text="{l:Tr Editor.Hold}"/>
-                    <TextBox x:Name="Hold" AutomationProperties.Name="{l:Tr Editor.Hold}" Margin="0,4,0,12"/>
-                    <ComboBox x:Name="KeyChoice" AutomationProperties.Name="{l:Tr Editor.Key}" SelectionChanged="OnChoice" Margin="0,0,0,4"/>
-                    <Button x:Name="CaptureKey" Style="{StaticResource TextButton}" Content="{l:Tr Editor.Capture}" Click="OnCapture" Margin="0,0,0,8"/>
-                    <TextBlock x:Name="FirstLabel" Style="{StaticResource Text.Body}"/>
-                    <TextBox x:Name="First" AutomationProperties.LabeledBy="{Binding ElementName=FirstLabel}" Margin="0,4,0,12"/>
-                    <TextBlock x:Name="SecondLabel" Style="{StaticResource Text.Body}"/>
-                    <TextBox x:Name="Second" AutomationProperties.LabeledBy="{Binding ElementName=SecondLabel}" Margin="0,4,0,12"/>
-                    <TextBlock x:Name="WindowInfo" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,0,0,12" Visibility="Collapsed"
-                               AutomationProperties.AutomationId="WindowInfo"/>
-                    <ComboBox x:Name="ButtonChoice" SelectionChanged="OnChoice" AutomationProperties.Name="{l:Tr Editor.Button}" Margin="0,0,0,8">
-                        <ComboBoxItem Content="{l:Tr Editor.Left}"/>
-                        <ComboBoxItem Content="{l:Tr Editor.Right}"/>
-                        <ComboBoxItem Content="{l:Tr Editor.Middle}"/>
-                        <ComboBoxItem Content="{l:Tr Editor.X1}"/>
-                        <ComboBoxItem Content="{l:Tr Editor.X2}"/>
-                    </ComboBox>
-                    <CheckBox x:Name="Flag" MinHeight="28" Click="OnChoice"/>
-                    <StackPanel x:Name="TextPanel" Visibility="Collapsed">
-                        <TextBlock x:Name="TypedLabel" Style="{StaticResource Text.Body}" Text="{l:Tr Editor.Text.Label}"/>
-                        <TextBox x:Name="TypedText" AcceptsReturn="True" TextWrapping="Wrap" Height="150" VerticalContentAlignment="Top"
-                                 VerticalScrollBarVisibility="Auto" Margin="0,4,0,12"
-                                 AutomationProperties.LabeledBy="{Binding ElementName=TypedLabel}" AutomationProperties.AutomationId="TypedText"/>
-                        <TextBlock x:Name="TextInfo" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"
-                                   AutomationProperties.AutomationId="TextInfo"/>
-                    </StackPanel>
-                    <StackPanel x:Name="PixelPanel" Visibility="Collapsed">
-                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                            <Button x:Name="PickButton" Style="{StaticResource TextButton}" Content="{l:Tr Editor.Pixel.Pick}" Click="OnPick"
-                                    AutomationProperties.AutomationId="PixelPick"/>
-                            <Button x:Name="TestButton" Style="{StaticResource TextButton}" Content="{l:Tr Editor.Pixel.Test}" Click="OnTest"
-                                    AutomationProperties.AutomationId="PixelTest"/>
-                        </StackPanel>
-                        <TextBlock x:Name="ColorLabel" Style="{StaticResource Text.Body}" Text="{l:Tr Editor.Pixel.Color}"/>
-                        <DockPanel Margin="0,4,0,12">
-                            <Border x:Name="Swatch" DockPanel.Dock="Left" Width="28" Height="28" Margin="0,0,8,0" BorderThickness="1"
-                                    BorderBrush="{DynamicResource Brush.Text.Primary}" AutomationProperties.Name="{l:Tr Editor.Pixel.Color}"/>
-                            <TextBox x:Name="ColorBox" AutomationProperties.LabeledBy="{Binding ElementName=ColorLabel}" TextChanged="OnColorText"/>
-                        </DockPanel>
-                        <TextBlock x:Name="ToleranceLabel" Style="{StaticResource Text.Body}" Text="{l:Tr Editor.Pixel.Tolerance}"/>
-                        <TextBox x:Name="ToleranceBox" AutomationProperties.LabeledBy="{Binding ElementName=ToleranceLabel}" Margin="0,4,0,12"/>
-                        <TextBlock x:Name="TimeoutLabel" Style="{StaticResource Text.Body}" Text="{l:Tr Editor.Pixel.Timeout}"/>
-                        <TextBox x:Name="TimeoutBox" AutomationProperties.LabeledBy="{Binding ElementName=TimeoutLabel}" Margin="0,4,0,12"/>
-                        <TextBlock x:Name="OnTimeoutLabel" Style="{StaticResource Text.Body}" Text="{l:Tr Editor.Pixel.OnTimeout}"/>
-                        <ComboBox x:Name="OnTimeoutChoice" SelectionChanged="OnChoice" AutomationProperties.LabeledBy="{Binding ElementName=OnTimeoutLabel}" Margin="0,4,0,12">
-                            <ComboBoxItem Content="{l:Tr Editor.Pixel.Stop}"/>
-                            <ComboBoxItem Content="{l:Tr Editor.Pixel.Continue}"/>
-                        </ComboBox>
-                        <TextBlock x:Name="PixelInfo" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"
-                                   AutomationProperties.AutomationId="PixelInfo"/>
-                    </StackPanel>
+        </Border>
+
+        <Border x:Name="DetailsPanel" Grid.Column="2" Style="{StaticResource Panel}">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Top" Margin="12,8,12,6">
+                    <TextBlock x:Name="DetailsTitle" Style="{StaticResource Heading}" />
+                    <TextBlock x:Name="DetailsKind" Style="{StaticResource Note}" />
                 </StackPanel>
-            </ScrollViewer>
-        </Grid>
-        <DockPanel Grid.Row="2" Margin="{StaticResource Gap.S}">
-            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                <Button x:Name="Apply" Style="{StaticResource PrimaryButton}" Content="{l:Tr Editor.Apply}" Click="OnApply"/>
-                <Button Style="{StaticResource TextButton}" Content="{l:Tr Common.Cancel}" Click="OnCancel"/>
+                <Border DockPanel.Dock="Top" Height="1" Background="{DynamicResource Brush.Stroke.Subtle}" />
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                    <StackPanel x:Name="Properties" Margin="12,10,12,0" LostKeyboardFocus="OnFieldExit" TextBoxBase.TextChanged="OnTyping">
+                        <local:Field x:Name="PressField" Header="{l:Tr Editor.Press}">
+                            <ComboBox x:Name="PressChoice" Style="{StaticResource Choice}" SelectionChanged="OnPress" DropDownClosed="OnPressDone" LostKeyboardFocus="OnPressLeft">
+                                <ComboBoxItem x:Name="PressTap" Content="{l:Tr Editor.Press.Tap}" />
+                                <ComboBoxItem Content="{l:Tr Editor.Press.Down}" />
+                                <ComboBoxItem Content="{l:Tr Editor.Press.Up}" />
+                            </ComboBox>
+                        </local:Field>
+                        <StackPanel x:Name="KeyPanel">
+                            <local:Field Header="{l:Tr Editor.Key.Which}" Help="{l:Tr Editor.Key.Help}" Margin="0,0,0,8">
+                                <ComboBox x:Name="KeyChoice" Style="{StaticResource Choice}" SelectionChanged="OnChoice" />
+                            </local:Field>
+                            <Button x:Name="CaptureKey" Style="{StaticResource TextButton}" Content="{l:Tr Editor.Capture}" Click="OnCapture" Margin="0,0,0,14" />
+                        </StackPanel>
+                        <local:Field x:Name="ButtonField" Header="{l:Tr Editor.Button.Which}">
+                            <ComboBox x:Name="ButtonChoice" Style="{StaticResource Choice}" SelectionChanged="OnChoice">
+                                <ComboBoxItem Content="{l:Tr Editor.Left}" />
+                                <ComboBoxItem Content="{l:Tr Editor.Right}" />
+                                <ComboBoxItem Content="{l:Tr Editor.Middle}" />
+                                <ComboBoxItem Content="{l:Tr Editor.X1}" />
+                                <ComboBoxItem Content="{l:Tr Editor.X2}" />
+                            </ComboBox>
+                        </local:Field>
+                        <StackPanel x:Name="TextPanel">
+                            <local:Field x:Name="TextField" Header="{l:Tr Editor.Text.Label}" Margin="0,0,0,8">
+                                <TextBox x:Name="TypedText" Style="{StaticResource Input}" AcceptsReturn="True" TextWrapping="Wrap" Height="130" Padding="8,6,8,6" VerticalContentAlignment="Top"
+                                         VerticalScrollBarVisibility="Auto" AutomationProperties.AutomationId="TypedText" />
+                            </local:Field>
+                            <TextBlock x:Name="TextInfo" Style="{StaticResource Note}" Margin="0,0,0,14" AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="TextInfo" />
+                        </StackPanel>
+                        <WrapPanel x:Name="PickPanel" Margin="0,0,0,8">
+                            <Button x:Name="PickButton" Style="{StaticResource TextButton}" Content="{l:Tr Editor.Pixel.Pick}" ToolTip="{l:Tr Editor.Pixel.Pick.Tip}" Click="OnPick" Margin="0,0,8,6"
+                                    AutomationProperties.HelpText="{l:Tr Editor.Pixel.Pick.Tip}" AutomationProperties.AutomationId="PixelPick" />
+                            <Button x:Name="TestButton" Style="{StaticResource TextButton}" Content="{l:Tr Editor.Pixel.Test}" ToolTip="{l:Tr Editor.Pixel.Test.Tip}" Click="OnTest" Margin="0,0,0,6"
+                                    AutomationProperties.HelpText="{l:Tr Editor.Pixel.Test.Tip}" AutomationProperties.AutomationId="PixelTest" />
+                        </WrapPanel>
+                        <TextBlock x:Name="PixelResult" Style="{StaticResource Note}" Margin="0,0,0,14" AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="PixelResult" />
+                        <local:Field x:Name="WheelField" Header="{l:Tr Editor.Wheel.Direction}">
+                            <ComboBox x:Name="WheelChoice" Style="{StaticResource Choice}" SelectionChanged="OnChoice">
+                                <ComboBoxItem Content="{l:Tr Editor.Wheel.Up}" />
+                                <ComboBoxItem Content="{l:Tr Editor.Wheel.Down}" />
+                                <ComboBoxItem Content="{l:Tr Editor.Wheel.Left}" />
+                                <ComboBoxItem Content="{l:Tr Editor.Wheel.Right}" />
+                            </ComboBox>
+                        </local:Field>
+                        <local:Field x:Name="PlaceField">
+                            <UniformGrid Rows="1">
+                                <StackPanel x:Name="FirstPanel">
+                                    <TextBlock x:Name="FirstLabel" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,0,0,2" />
+                                    <TextBox x:Name="First" Style="{StaticResource Input}" />
+                                </StackPanel>
+                                <StackPanel x:Name="SecondPanel" Margin="8,0,0,0">
+                                    <TextBlock x:Name="SecondLabel" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,0,0,2" />
+                                    <TextBox x:Name="Second" Style="{StaticResource Input}" />
+                                </StackPanel>
+                            </UniformGrid>
+                        </local:Field>
+                        <TextBlock x:Name="PlaceInfo" Style="{StaticResource Note}" Margin="0,0,0,14" />
+                        <TextBlock x:Name="WindowInfo" Style="{StaticResource Note}" Margin="0,0,0,14" AutomationProperties.AutomationId="WindowInfo" />
+                        <StackPanel x:Name="PixelPanel">
+                            <local:Field x:Name="ColorField" Header="{l:Tr Editor.Pixel.Color}" Help="{l:Tr Editor.Pixel.Color.Help}">
+                                <Grid>
+                                    <TextBox x:Name="ColorBox" Style="{StaticResource Input}" Padding="36,0,8,0" TextChanged="OnColorText" />
+                                    <Border x:Name="Swatch" Width="20" Height="20" Margin="8,0,0,0" HorizontalAlignment="Left" CornerRadius="{StaticResource Radius.Field}" IsHitTestVisible="False"
+                                            BorderBrush="{DynamicResource Brush.Stroke.Control}" BorderThickness="{StaticResource Stroke.Thickness}" />
+                                </Grid>
+                            </local:Field>
+                            <local:Field x:Name="ToleranceField" Header="{l:Tr Editor.Pixel.Tolerance}" Help="{l:Tr Editor.Pixel.Tolerance.Help}">
+                                <TextBox x:Name="ToleranceBox" Style="{StaticResource Input}" />
+                            </local:Field>
+                            <local:Field x:Name="TimeoutField" Header="{l:Tr Editor.Pixel.Timeout}" Unit="s">
+                                <TextBox x:Name="TimeoutBox" Style="{StaticResource UnitInput}" />
+                            </local:Field>
+                            <local:Field Header="{l:Tr Editor.Pixel.OnTimeout}">
+                                <ComboBox x:Name="OnTimeoutChoice" Style="{StaticResource Choice}" SelectionChanged="OnChoice">
+                                    <ComboBoxItem Content="{l:Tr Editor.Pixel.Stop}" />
+                                    <ComboBoxItem Content="{l:Tr Editor.Pixel.Continue}" />
+                                </ComboBox>
+                            </local:Field>
+                        </StackPanel>
+                        <StackPanel x:Name="GroupPanel">
+                            <TextBlock x:Name="GroupInfo" Style="{StaticResource Note}" Margin="0,0,0,8" />
+                            <Button x:Name="ShowPoints" Style="{StaticResource TextButton}" Click="OnExpand" Margin="0,0,0,14" />
+                        </StackPanel>
+                        <local:Field x:Name="DelayField" Header="{l:Tr Editor.Delay}" Unit="ms" Help="{l:Tr Editor.Delay.Help}">
+                            <TextBox x:Name="Delay" Style="{StaticResource UnitInput}" />
+                        </local:Field>
+                        <local:Field x:Name="HoldField" Header="{l:Tr Editor.Hold}" Unit="ms" Help="{l:Tr Editor.Hold.Help}">
+                            <TextBox x:Name="Hold" Style="{StaticResource UnitInput}" />
+                        </local:Field>
+                        <TextBlock x:Name="PixelInfo" Style="{StaticResource Note}" Margin="0,0,0,14" AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="PixelInfo" />
+                        <TextBlock x:Name="StartInfo" Style="{StaticResource Note}" Margin="0,0,0,12" />
+                    </StackPanel>
+                </ScrollViewer>
+            </DockPanel>
+        </Border>
+
+        <DockPanel Grid.Row="1" Grid.ColumnSpan="3" Margin="0,10,0,0">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button x:Name="Reject" Style="{StaticResource TextButton}" Click="OnCancel" Margin="8,0,8,0" />
+                <Button x:Name="Apply" Style="{StaticResource PrimaryButton}" Content="{l:Tr Editor.Apply}" Click="OnApply" Margin="0" />
             </StackPanel>
-            <TextBlock x:Name="Status" VerticalAlignment="Center" Style="{StaticResource Text.Caption}" TextWrapping="Wrap"/>
+            <t:IconView x:Name="StateDot" Data="{StaticResource Icon.Dot}" Filled="True" Width="16" Height="16" Margin="4,2,8,0" VerticalAlignment="Top" />
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock x:Name="StateTitle" Style="{StaticResource Text.Body}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="EditorState" />
+                <TextBlock x:Name="Status" Style="{StaticResource Note}" AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="EditorStatus" />
+            </StackPanel>
         </DockPanel>
     </Grid>
 </Window>

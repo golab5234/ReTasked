@@ -39,7 +39,9 @@ public class SimplifyWindowTests
             var editor = new EditorWindow(Path(60), _ => true, ThemeResources.Create(theme));
             editor.Show();
             var list = (ListBox)editor.FindName("Timeline");
-            Assert.Equal(60, list.Items.Count);
+            Assert.Single(list.Items);
+            Points(); // one movement; opened, it lists every point
+            Assert.Equal(61, list.Items.Count);
             editor.Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, () =>
             {
                 var ask = Assert.IsType<SimplifyWindow>(Assert.Single(editor.OwnedWindows.Cast<Window>()));
@@ -60,12 +62,14 @@ public class SimplifyWindowTests
                 go.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             });
             ((Button)editor.FindName("Simplify")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-            Assert.Equal(2, list.Items.Count);
+            Assert.Equal(2, list.Items.Count); // so far apart in time that they are two steps
             TypeTextWindowTests.Snap(editor, $"simplify-editor-{theme}-{language}");
             ((Button)editor.FindName("Undo")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-            Assert.Equal(60, list.Items.Count);
+            Assert.Equal(61, list.Items.Count);
             Assert.False(((Button)editor.FindName("Undo")).IsEnabled); // one step
             editor.Close();
+
+            void Points() => ((Button)editor.FindName("ShowPoints")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         }
         finally
         {
