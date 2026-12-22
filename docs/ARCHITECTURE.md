@@ -44,6 +44,7 @@ How ReTasked is built and why. Measurements behind these choices are in RESEARCH
 - Screen positions store the pixel, the monitor and the relative place on it. Playback maps them to the monitors connected now.
 - Positions inside a window store the title, class and process of the window, the size of its inside, its scale, and an offset in physical pixels from the top-left corner of the client area (`GetClientRect`, `ClientToScreen`). They are own action types (`windowMove`, `windowButton`), always critical.
 - Offsets never scale and never fall back to the screen. Without exactly one matching window playback does not start. It stops before the click when the window is closed or minimised, covered at that place, partly off the screen, too small for the position, or changed in both size and display scale.
+- Every press is checked with `WindowFromPoint`, also on the title bar and outside the window. Key presses, text and the wheel are sent only while a window of the macro is active (the wheel: under the cursor); releases always pass. Dialogs, menus and drop-down lists of the window count as the window.
 - The window is looked at for every action, and for every event when it arrives while recording. Its corner stands still while a button is held, so dragging a window by its title bar records and plays as the same drag.
 
 ## Typed text

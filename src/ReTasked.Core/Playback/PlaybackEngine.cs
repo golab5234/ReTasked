@@ -106,6 +106,9 @@ public sealed class PlaybackEngine(
     /// <summary>Where a pixel wait reads now (the monitors may have changed); default: the stored point.</summary>
     public Func<PixelWaitAction, (PixelPoint? Point, string? ProblemKey)>? ResolvePixel { get; set; }
 
+    /// <summary>Called right before an action, and before every part of a text, is sent; it throws <see cref="PlaybackProblemException"/> to end playback instead.</summary>
+    public Action<MacroAction>? BeforeInput { get; set; }
+
     public PlaybackResult Run(IReadOnlyList<MacroAction> actions, IActionTranslator translator, PlaybackOptions options)
     {
         var scheduler = new Scheduler(clock.Frequency, options.SpeedPermille);
@@ -209,7 +212,7 @@ public sealed class PlaybackEngine(
 
                     if (actions[i] is TypeTextAction text)
                     {
-                        if (TypeText(text.Text, scheduler, deadline, pollTicks, options) is { } end)
+                        if (TypeText(text, scheduler, deadline, pollTicks, options) is { } end)
                         {
                             return end with { Iterations = iterations, Stalls = scheduler.Stalls };
                         }
@@ -218,6 +221,7 @@ public sealed class PlaybackEngine(
                         continue;
                     }
 
+                    BeforeInput?.Invoke(actions[i]);
                     var n = Filter(buffer[..translator.Translate(actions[i], buffer)], options.OwnHotkeyVks, options.OwnChords);
                     if (!held.Send(sink, buffer[..n], stop))
                     {
@@ -346,8 +350,9 @@ public sealed class PlaybackEngine(
 
     /// <summary>Types a text in small calls that press and release every character, so a stop between two calls leaves nothing held.
     /// The schedule stands still meanwhile: the next action keeps its distance to the END of the text. Null = go on.</summary>
-    private PlaybackResult? TypeText(string text, Scheduler scheduler, long deadline, long pausePollTicks, PlaybackOptions options)
+    private PlaybackResult? TypeText(TypeTextAction action, Scheduler scheduler, long deadline, long pausePollTicks, PlaybackOptions options)
     {
+        var text = action.Text;
         scheduler.Pause(clock.Now);
         var interval = Math.Max(1, clock.Frequency * TextIntervalMs / 1000);
         Span<InputEvent> buffer = stackalloc InputEvent[HeldInputSet.MaxBatch];
@@ -374,6 +379,7 @@ public sealed class PlaybackEngine(
                 return new PlaybackResult(PlaybackOutcome.LimitReached, 0, 0, "The time limit was reached.");
             }
 
+            BeforeInput?.Invoke(action);
             var n = 0;
             for (var units = 0; units < TextBatch && i < text.Length; units++)
             {

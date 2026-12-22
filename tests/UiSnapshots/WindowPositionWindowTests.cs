@@ -14,6 +14,25 @@ namespace ReTasked.UiSnapshots;
 /// <summary>Window positions in the editor and the preview, rendered to artifacts/ui/window-*.png.</summary>
 public class WindowPositionWindowTests
 {
+    [WpfFact]
+    public void M2_058_An_action_inserted_before_the_first_position_stays_in_the_window()
+    {
+        var at = MouseTarget.ForWindow(new WindowPoint(new WindowRef("Game", "Game", "game.exe", 800, 600, 96), 5, 5));
+        Macro? applied = null;
+        var editor = new EditorWindow(new Macro { Actions = { new WheelAction(0, 120, false), new MouseMoveAction(10_000, at) } }, m =>
+        {
+            applied = m;
+            return true;
+        }, ThemeResources.Create(AppTheme.Dark));
+        editor.Show();
+        ((ComboBox)editor.FindName("Kind")).SelectedIndex = 1;
+        ((Button)editor.FindName("Insert")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); // after the wheel, before the first position
+        ((Button)editor.FindName("Apply")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Assert.Equal(3, applied!.Actions.Count);
+        var inserted = WindowMapper.TargetOf(applied.Actions[1])!.InWindow!;
+        Assert.Equal((400, 300, "Game"), (inserted.X, inserted.Y, inserted.Window.Title));
+    }
+
     [WpfTheory]
     [InlineData(AppTheme.Dark, "pl")]
     [InlineData(AppTheme.Light, "en")]

@@ -64,6 +64,12 @@ public sealed class MacroShortcutTests : IDisposable
         Message = (key, arg) => _messages.Add((key, arg)),
     };
 
+    private static string Sha(string path)
+    {
+        AtomicFile.ReadMacro(path, out var sha);
+        return sha;
+    }
+
     [Fact]
     public async Task M2_051_A_foreign_macro_asks_once_and_the_consent_is_kept_for_that_content_only()
     {
@@ -94,14 +100,29 @@ public sealed class MacroShortcutTests : IDisposable
         var path = Write("own.retask", "own");
         var s = Service();
         s.Set("own.retask", F6);
-        s.Saved(path, trusted: false);
-        s.Saved(Path.Combine(_root, "elsewhere", "own.retask"), trusted: true);
+        s.Saved(path, Sha(path), trusted: false);
+        s.Saved(Path.Combine(_root, "elsewhere", "own.retask"), Sha(path), trusted: true);
         await s.Pressed(F6, 0);
         Assert.Single(_asked);
-        s.Saved(path, trusted: true);
+        s.Saved(path, Sha(path), trusted: true);
         await s.Pressed(F6, 0);
         Assert.Single(_asked);
         Assert.Equal(["own"], _played);
+    }
+
+    [Fact]
+    public async Task M2_051_A_file_replaced_right_after_the_save_is_not_approved()
+    {
+        var path = Write("own.retask", "own");
+        var s = Service();
+        s.Set("own.retask", F6);
+        AtomicFile.WriteMacro(path, new Macro { Name = "own", Actions = { new WheelAction(0, 120, false) } }, out var written);
+        Write("own.retask", "foreign", wheel: -120); // a sync tool puts another file there before the approval is stored
+        s.Saved(path, written, trusted: true);
+        _answer = false;
+        await s.Pressed(F6, 0);
+        Assert.Single(_asked);
+        Assert.Empty(_played);
     }
 
     [Fact]
@@ -126,7 +147,7 @@ public sealed class MacroShortcutTests : IDisposable
     {
         var path = Write("a.retask", "a");
         var s = Service();
-        s.Saved(path, trusted: true);
+        s.Saved(path, Sha(path), trusted: true);
         s.Set("a.retask", F6);
         var renamed = s.Rename(path, "\u017B\u00F3\u0142w");
         await s.Pressed(F6, 0);

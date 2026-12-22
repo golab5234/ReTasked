@@ -86,7 +86,12 @@ public sealed class TypeTextAction(long timeUs, string text) : MacroAction(timeU
     /// <summary>One line with every hidden character shown as its code (names that come from a file).</summary>
     public static string Printable(string text) => string.Concat(Visible(text, int.MaxValue));
 
-    private static bool Hidden(Rune rune) => rune.Value != ' ' && Rune.GetUnicodeCategory(rune) is UnicodeCategory.Control or UnicodeCategory.Format
+    /// <summary>Characters that show nothing (or only change their neighbour) although their category is a letter, a mark or a symbol:
+    /// combining grapheme joiner, Hangul fillers, Khmer inherent vowels, blank Braille pattern and variation selectors.</summary>
+    private static bool Blank(int c) => c is 0x034F or 0x115F or 0x1160 or 0x17B4 or 0x17B5 or 0x2800 or 0x3164 or 0xFFA0
+        or (>= 0x180B and <= 0x180F) or (>= 0xFE00 and <= 0xFE0F) or (>= 0xE0100 and <= 0xE01EF);
+
+    private static bool Hidden(Rune rune) => Blank(rune.Value) || rune.Value != ' ' && Rune.GetUnicodeCategory(rune) is UnicodeCategory.Control or UnicodeCategory.Format
         or UnicodeCategory.LineSeparator or UnicodeCategory.ParagraphSeparator or UnicodeCategory.SpaceSeparator or UnicodeCategory.PrivateUse
         or UnicodeCategory.OtherNotAssigned or UnicodeCategory.Surrogate;
 }

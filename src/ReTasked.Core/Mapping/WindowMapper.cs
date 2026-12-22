@@ -19,16 +19,20 @@ public sealed class WindowMapper
     public const string TooSmallKey = "State.WindowTooSmall";
     public const string OffScreenKey = "State.WindowOffScreen";
     public const string CoveredKey = "State.WindowCovered";
+    public const string OutsideKey = "State.WindowOutside";
+    public const string NotInFrontKey = "State.WindowNotInFront";
 
     private readonly IWindowSource _source;
     private readonly List<(WindowRef Window, nint Handle)> _windows;
     private readonly HashSet<MouseButton> _held = [];
+    private (WindowRef Window, nint Handle) _last;
     private readonly Dictionary<nint, PixelPoint> _frozen = [];
 
     private WindowMapper(IWindowSource source, List<(WindowRef, nint)> windows)
     {
         _source = source;
         _windows = windows;
+        _last = windows[0];
     }
 
     /// <summary>The window of the first position in the macro: it comes to the front when playback starts.</summary>
@@ -105,7 +109,8 @@ public sealed class WindowMapper
     {
         ArgumentNullException.ThrowIfNull(layout);
         var at = TargetOf(action)?.InWindow ?? throw new ArgumentException("The action has no window position.", nameof(action));
-        var handle = _windows.First(w => w.Window.SameWindow(at.Window)).Handle;
+        _last = _windows.First(w => w.Window.SameWindow(at.Window));
+        var handle = _last.Handle;
         if (_source.View(handle) is not { } view)
         {
             throw Problem(ClosedKey, at);
@@ -168,10 +173,33 @@ public sealed class WindowMapper
             throw Problem(OffScreenKey, at);
         }
 
-        if (inside && !_source.Reaches(handle, point))
+        // Also for the title bar, the menu and places outside the window: whatever is there now may be another program.
+        if (!_source.Reaches(handle, point))
         {
-            throw Problem(CoveredKey, at);
+            throw Problem(inside ? CoveredKey : OutsideKey, at);
         }
+    }
+
+    /// <summary>Keys, text and the wheel have no position, but in a macro of a window they belong to that window as well: they are sent only
+    /// while one of its windows is in front (the wheel: under the cursor). Releases always pass, so nothing stays held.</summary>
+    public void CheckInput(MacroAction action)
+    {
+        if (action is not (KeyAction { Down: true } or TypeTextAction or WheelAction))
+        {
+            return;
+        }
+
+        var wheel = action is WheelAction;
+        foreach (var (_, handle) in _windows)
+        {
+            if (_source.View(handle) is { Minimised: false } && (wheel ? _source.ReachesCursor(handle) : _source.InFront(handle)))
+            {
+                return;
+            }
+        }
+
+        var view = _source.View(_last.Handle);
+        throw new PlaybackProblemException(view is null ? ClosedKey : view.Minimised ? MinimisedKey : wheel ? CoveredKey : NotInFrontKey, _last.Window.ShortName);
     }
 
     /// <summary>The scale of the monitor with the middle of the window (Windows uses the one with its larger part).</summary>

@@ -727,8 +727,9 @@ public sealed class MacroSession : IDisposable
         PlaybackResult result;
         using (var waiter = new HighResWaiter(_stop))
         {
-            // A minimised window needs a moment to come back: its corner is wrong until then.
-            for (var i = 0; windows is not null && i < 40 && Windows.View(windows.First) is { Minimised: true } && !_stop.IsSet; i++)
+            // A minimised window needs a moment to come back (its corner is wrong until then), and any window to become the active one.
+            for (var i = 0; windows is not null && i < 40 && !_stop.IsSet
+                && (Windows.View(windows.First) is { Minimised: true } || (i < 10 && !Windows.InFront(windows.First))); i++)
             {
                 Thread.Sleep(25);
             }
@@ -739,6 +740,7 @@ public sealed class MacroSession : IDisposable
                 Paused = key => SetMode(SessionMode.Paused, key),
                 Resumed = () => SetMode(SessionMode.Playing, "State.Playing"),
                 Pixels = _pixels,
+                BeforeInput = windows is null ? null : windows.CheckInput,
                 ResolvePixel = w => PixelMapper.Resolve(w, _playLayout ?? layout),
             };
             if (_settings.EmergencyStop is { } stopKey)

@@ -41,8 +41,8 @@ public sealed class RecordingKeeper(ISaveDialogs dialogs, MacroSaver saver, Reco
 {
     public Macro? Current { get; private set; }
 
-    /// <summary>The current macro was saved to this path.</summary>
-    public event Action<Macro, string>? Saved;
+    /// <summary>The current macro was saved to this path; the last value is the SHA-256 of the saved content.</summary>
+    public event Action<Macro, string, string?>? Saved;
 
     public bool Unsaved { get; private set; }
 
@@ -191,7 +191,7 @@ public sealed class RecordingKeeper(ISaveDialogs dialogs, MacroSaver saver, Reco
                 Unsaved = false;
                 SavedPath = path;
                 _savedStamp = Stamp(path);
-                Saved?.Invoke(Current, path);
+                Saved?.Invoke(Current, path, result.Sha256);
                 return true;
             }
 

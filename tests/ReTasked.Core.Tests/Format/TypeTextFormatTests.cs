@@ -67,6 +67,17 @@ public sealed class TypeTextFormatTests
     }
 
     [Fact]
+    public void M2_054_Letters_and_symbols_that_look_like_nothing_are_shown_as_codes()
+    {
+        foreach (var c in new[] { 0x034F, 0x115F, 0x1160, 0x2800, 0x3164, 0xFFA0, 0xFE0F, 0xE0100 })
+        {
+            Assert.Equal("a<U+" + c.ToString("X4", System.Globalization.CultureInfo.InvariantCulture) + ">b", TypeTextAction.Printable("a" + char.ConvertFromUtf32(c) + "b"));
+        }
+
+        Assert.Equal("za\u017C\u00F3\u0142\u0107 \U0001F600", TypeTextAction.Printable("za\u017C\u00F3\u0142\u0107 \U0001F600"));
+    }
+
+    [Fact]
     public void M2_052_An_export_to_rec_reports_the_text_it_loses()
     {
         var m = new Macro { Actions = { new TypeTextAction(0, "abc") } };

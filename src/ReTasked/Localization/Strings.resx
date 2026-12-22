@@ -411,4 +411,6 @@ Enter starts a new line. The text is saved when you leave the field. Some games 
   <data name="Editor.Simplify.Do" xml:space="preserve"><value>Simplify</value></data>
   <data name="Editor.Simplify.Done" xml:space="preserve"><value>Removed moves: {0}. Actions now: {1}. Undo brings them back.</value></data>
   <data name="Editor.Simplify.Title" xml:space="preserve"><value>Simplify path</value></data>
+  <data name="State.WindowOutside" xml:space="preserve"><value>Stopped: the next click is outside the window {0} and would hit something else</value></data>
+  <data name="State.WindowNotInFront" xml:space="preserve"><value>Stopped: the window {0} is no longer the active one, so the keys would go elsewhere</value></data>
 </root>

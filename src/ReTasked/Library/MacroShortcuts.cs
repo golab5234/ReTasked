@@ -78,9 +78,8 @@ public sealed class MacroShortcuts(LibraryIndex index, MacroLibrary library)
 
     public string Rename(string path, string newName)
     {
-        var before = Hash(path);
-        var target = Library.Rename(path, newName);
-        index.Renamed(Path.GetFileName(path), Path.GetFileName(target), before, Hash(target));
+        var target = Library.Rename(path, newName, out var before, out var after);
+        index.Renamed(Path.GetFileName(path), Path.GetFileName(target), before, after);
         Save();
         return target;
     }
@@ -93,23 +92,16 @@ public sealed class MacroShortcuts(LibraryIndex index, MacroLibrary library)
         ApplyAll();
     }
 
-    /// <summary>A macro was saved to <paramref name="path"/>. A trusted one (recorded here, or accepted in the preview) needs no preview later.</summary>
-    public void Saved(string path, bool trusted)
+    /// <summary>A macro was saved to <paramref name="path"/>. A trusted one (recorded here, or accepted in the preview) needs no preview later.
+    /// The approval belongs to the content that was written (<paramref name="sha256"/>), not to what lies there now.</summary>
+    public void Saved(string path, string? sha256, bool trusted)
     {
-        if (!trusted || !string.Equals(Path.GetFullPath(path), Path.GetFullPath(PathOf(Path.GetFileName(path))), StringComparison.OrdinalIgnoreCase))
+        if (!trusted || sha256 is null || !string.Equals(Path.GetFullPath(path), Path.GetFullPath(PathOf(Path.GetFileName(path))), StringComparison.OrdinalIgnoreCase))
         {
             return;
         }
 
-        try
-        {
-            index.Trust(Path.GetFileName(path), Hash(path));
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-        {
-            return; // the preview will ask
-        }
-
+        index.Trust(Path.GetFileName(path), sha256);
         Save();
     }
 
@@ -173,12 +165,6 @@ public sealed class MacroShortcuts(LibraryIndex index, MacroLibrary library)
         {
             return (null, string.Empty, "State.OpenFailed");
         }
-    }
-
-    private static string Hash(string path)
-    {
-        using var s = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
-        return Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(s));
     }
 
     private void Save()

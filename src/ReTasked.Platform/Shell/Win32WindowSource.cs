@@ -43,7 +43,19 @@ public sealed unsafe class Win32WindowSource : IWindowSource
 
     public bool Reaches(nint handle, PixelPoint point)
     {
-        var hit = User32.WindowFromPoint(new Point { X = point.X, Y = point.Y });
+        return Belongs(handle, User32.WindowFromPoint(new Point { X = point.X, Y = point.Y }));
+    }
+
+    public bool ReachesCursor(nint handle) => User32.GetCursorPos(out var p) && Belongs(handle, User32.WindowFromPoint(p));
+
+    public bool InFront(nint handle)
+    {
+        var active = User32.GetForegroundWindow();
+        return active == 0 || Belongs(handle, active);
+    }
+
+    private bool Belongs(nint handle, nint hit)
+    {
         var root = User32.GetAncestor(hit, GaRoot);
         if (root == 0)
         {

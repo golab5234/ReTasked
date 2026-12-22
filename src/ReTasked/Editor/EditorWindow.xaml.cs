@@ -474,8 +474,11 @@ public partial class EditorWindow : Window
         var monitor = Win32MonitorSource.Current().Primary;
         var target = MouseTarget.FromScreen(monitor.Bounds.X + monitor.Bounds.Width / 2,
             monitor.Bounds.Y + monitor.Bounds.Height / 2, monitor);
-        // A macro that works inside a window stays there: a new point starts in the middle of the window of the nearest action before it.
-        if (_edit.Actions.Take(index).Select(WindowMapper.TargetOf).LastOrDefault(t => t is not null)?.InWindow is { Window: var w })
+        // A macro that works inside a window stays there: a new point starts in the middle of the window of the nearest action before it,
+        // or, in front of the first one, of the first action after it.
+        var near = _edit.Actions.Take(index).Select(WindowMapper.TargetOf).LastOrDefault(t => t is not null)
+            ?? _edit.Actions.Skip(index).Select(WindowMapper.TargetOf).FirstOrDefault(t => t is not null);
+        if (near?.InWindow is { Window: var w })
         {
             target = MouseTarget.ForWindow(new WindowPoint(w, w.Width / 2, w.Height / 2));
         }

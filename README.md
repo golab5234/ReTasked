@@ -170,7 +170,7 @@ The text goes to the field that is active at that moment, about 400 characters p
 1. Click **Options** and choose the window under **Target window**.
 2. Turn on **Record positions inside this window** and record as usual.
 
-Playback finds the window by its title and program and brings it to the front. If the title changes, for example with the open document, choose the window under **Target window** before you play. ReTasked does not click when the window is missing, minimised, covered or too small for the position. It stops and tells you why.
+Playback finds the window by its title and program and brings it to the front. If the title changes, for example with the open document, choose the window under **Target window** before you play. ReTasked does not click when the window is missing, minimised, covered or too small for the position. It stops and tells you why. The same happens to keys and typed text when another program becomes active, and to clicks you recorded outside the window. Dialogs of the same program count as the window.
 
 Positions are pixels and do not scale. If the content of the window moves when you resize it, play the macro at the size it was recorded in. **Wait for colour** always uses a point on the screen.
 

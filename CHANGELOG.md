@@ -11,7 +11,7 @@ Close ReTasked before upgrading. Macros that type text or use window positions c
 ### Added
 - Shortcuts for saved macros: in the library, give a macro its own keys and start it from any program while nothing is recorded or played. Used and forbidden keys are refused with a message. A macro from someone else opens its preview first, and the approval ends when the file changes. A missing file is shown and not ignored.
 - A "Type text" action in the editor: types any text, including Polish letters, emoji and new lines, with any keyboard layout and without the clipboard.
-- Positions inside a window: record clicks relative to the chosen target window, and they follow it to another place or monitor. Playback stops with a message and does not click when the window is missing, closed, minimised, covered, off the screen, too small or changed in size and scale. The editor shows and changes these positions, and the preview names the window.
+- Positions inside a window: record clicks relative to the chosen target window, and they follow it to another place or monitor. Playback stops with a message and does not click when the window is missing, closed, minimised, covered, off the screen, too small or changed in size and scale, or when the click was recorded outside the window. Keys, text and the wheel stop as well when another program is in front. The editor shows and changes these positions, and the preview names the window.
 - "Simplify path" in the editor removes needless mouse moves within a tolerance you choose and shows how many actions stay. Clicks, drags, keys, the wheel and pauses are kept.
 
 ### Changed

@@ -28,6 +28,10 @@ public sealed partial class WindowSourceTests
         public WindowView? View(nint handle) => real.View(handle);
 
         public bool Reaches(nint handle, PixelPoint point) => real.Reaches(handle, point);
+
+        public bool ReachesCursor(nint handle) => real.ReachesCursor(handle);
+
+        public bool InFront(nint handle) => real.InFront(handle);
     }
 
     private static void OnWindow(Action<nint> test)
@@ -84,6 +88,12 @@ public sealed partial class WindowSourceTests
         var source = new Win32WindowSource();
         var o = source.View(hwnd)!.Origin;
         Assert.True(source.Reaches(hwnd, new PixelPoint(o.X + 20, o.Y + 20)));
+        var title = new PixelPoint(o.X + 60, o.Y - 12);
+        Assert.True(source.Reaches(hwnd, title)); // the title bar belongs to the window...
+        var over = CreateWindowExW(0x8 | 0x80 | 0x08000000, "STATIC", "over", 0x80000000 | 0x10000000 | SsNotify, title.X - 20, title.Y - 20, 40, 40, 0, 0, 0, 0);
+        Assert.False(source.Reaches(hwnd, title)); // ...until something is over it
+        DestroyWindow(over);
+        Assert.False(source.InFront(hwnd)); // it was created without being activated
         var cover = CreateWindowExW(0x8 | 0x80 | 0x08000000, "STATIC", "cover", 0x80000000 | 0x10000000 | SsNotify, o.X + 100, o.Y + 100, 80, 80, 0, 0, 0, 0);
         try
         {

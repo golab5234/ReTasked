@@ -67,6 +67,12 @@ public interface IWindowSource
 
     /// <summary>A click at this point lands in the window or in another window of the same program (a menu), not in something that covers it.</summary>
     bool Reaches(nint handle, Model.PixelPoint point);
+
+    /// <summary>The wheel turned now lands in the window (the same rule, at the cursor).</summary>
+    bool ReachesCursor(nint handle);
+
+    /// <summary>Keys pressed now go to the window or a dialog of it. Also true while Windows has no active window at all.</summary>
+    bool InFront(nint handle);
 }
 
 /// <summary>Reads one screen pixel (physical virtual-desktop coordinates). False when it cannot be read: never a made-up colour.</summary>

@@ -41,6 +41,13 @@ public sealed class WindowPositionTests
         public WindowView? View(nint handle) => Windows.TryGetValue(handle, out var w) ? w.View : null;
 
         public bool Reaches(nint handle, PixelPoint point) => !Covered.Contains(handle);
+
+        /// <summary>The active window; 0 = the one that is asked for.</summary>
+        public nint Active { get; set; }
+
+        public bool ReachesCursor(nint handle) => !Covered.Contains(handle);
+
+        public bool InFront(nint handle) => Active == 0 || Active == handle;
     }
 
     private static readonly WindowRef Game = new("My game", "Game", "game.exe", 800, 600, 96);
@@ -67,6 +74,7 @@ public sealed class WindowPositionTests
             var p = mapper.Map(a, layout ?? Three);
             return (p.X, p.Y);
         }, false);
+        rig.Engine.BeforeInput = mapper.CheckInput;
         var result = rig.Engine.Run(actions, translator, new PlaybackOptions());
         return (result, rig, result.MessageKey);
     }
@@ -262,6 +270,68 @@ public sealed class WindowPositionTests
         var (result, rig, _) = Play(d, Click(5, 5));
         Assert.Equal(WindowMapper.CoveredKey, result!.MessageKey);
         AssertNothingClicked(rig);
+    }
+
+    [Theory]
+    [InlineData(795, -20)] // the close button in the title bar
+    [InlineData(-300, 2000 - 1400)] // another program or the taskbar
+    public void M2_057_A_click_outside_the_inside_of_the_window_is_checked_too(int x, int y)
+    {
+        var d = new Desktop();
+        d.Covered.Add(d.Open("My game", x: 400));
+        var (result, rig, _) = Play(d, Click(x, y));
+        Assert.Equal(WindowMapper.OutsideKey, result!.MessageKey);
+        AssertNothingClicked(rig);
+    }
+
+    [Fact]
+    public void M2_057_Keys_and_text_stop_when_another_window_becomes_active()
+    {
+        foreach (var close in new[] { false, true })
+        {
+            var d = new Desktop();
+            var h = d.Open("My game");
+            var other = d.Open("Mail", "mail.exe", "Mail");
+            MacroAction[] actions = [.. Click(5, 5), new KeyAction(100_000, 0xA0, 0x2A, false, true), new TypeTextAction(200_000, new string('a', 400)), new KeyAction(300_000, 0xA0, 0x2A, false, false)];
+            var (result, rig, _) = Play(d, actions, onWait: n =>
+            {
+                if (n == 20)
+                {
+                    d.Active = other;
+                    if (close)
+                    {
+                        d.Windows.Remove(h);
+                    }
+                }
+            });
+            Assert.Equal(close ? WindowMapper.ClosedKey : WindowMapper.NotInFrontKey, result!.MessageKey);
+            Assert.InRange(rig.Sink.Events.Count(e => e.Kind == InputKind.Unicode && e.Down), 1, 100);
+            Assert.True(rig.Sink.NothingHeld); // Shift was held
+        }
+    }
+
+    [Fact]
+    public void M2_057_A_key_release_is_never_refused()
+    {
+        var d = new Desktop();
+        d.Open("My game");
+        var other = d.Open("Start", "start.exe", "Start");
+        MacroAction[] actions = [Move(0, 5, 5), new KeyAction(100_000, 0x5B, 0x5B, true, true), new KeyAction(150_000, 0x5B, 0x5B, true, false)];
+        var (result, _, _) = Play(d, actions, onWait: n => d.Active = n >= 3 ? other : 0);
+        Assert.Equal(PlaybackOutcome.Completed, result!.Outcome);
+    }
+
+    [Fact]
+    public void M2_057_The_wheel_never_scrolls_another_window()
+    {
+        var d = new Desktop();
+        var h = d.Open("My game");
+        MacroAction[] actions = [Move(0, 5, 5), new WheelAction(100_000, 120, false), new WheelAction(500_000, 120, false)];
+        Assert.Equal(PlaybackOutcome.Completed, Play(d, actions).Result!.Outcome);
+        d.Covered.Add(h);
+        var (result, rig, _) = Play(d, actions);
+        Assert.Equal(WindowMapper.CoveredKey, result!.MessageKey);
+        Assert.DoesNotContain(rig.Sink.Events, e => e.Kind == InputKind.Wheel);
     }
 
     [Fact]

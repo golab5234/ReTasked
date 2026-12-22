@@ -191,7 +191,7 @@ public partial class App : Application
             Message = (key, arg) => Shell?.ShowMessage(key, arg),
         };
         var macrosOff = _shortcuts.ApplyAll();
-        _keeper.Saved += (macro, path) => _shortcuts.Saved(path, session.LastMacroTrusted && ReferenceEquals(session.LastMacro, macro));
+        _keeper.Saved += (macro, path, sha256) => _shortcuts.Saved(path, sha256, session.LastMacroTrusted && ReferenceEquals(session.LastMacro, macro));
 
         window.Attach(session);
         WireSession(window, session);

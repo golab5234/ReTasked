@@ -28,6 +28,10 @@ public sealed partial class WindowSessionTests
         public WindowView? View(nint handle) => _real.View(handle);
 
         public bool Reaches(nint handle, PixelPoint point) => _real.Reaches(handle, point);
+
+        public bool ReachesCursor(nint handle) => _real.ReachesCursor(handle);
+
+        public bool InFront(nint handle) => _real.InFront(handle);
     }
 
     /// <summary>A topmost window of this process with its own message loop that counts the clicks it gets.</summary>
@@ -103,6 +107,11 @@ public sealed partial class WindowSessionTests
             SpinWait.SpinUntil(() => target.Clicks.Count >= 2, 2000);
             Assert.Equal([(37, 53), (37, 53)], target.Clicks);
 
+            // Keys before any click: playback brings the window to the front and waits for it, so they are not refused.
+            var keys = new Macro { Actions = { new KeyAction(0, 0x87, 0x76, false, true), new KeyAction(20_000, 0x87, 0x76, false, false), new MouseMoveAction(30_000, at), new WheelAction(40_000, 0, false) } };
+            Assert.True(session.PlayLibrary(keys, session.StopTicket));
+            Assert.True(SpinWait.SpinUntil(() => session.Mode == SessionMode.Idle, 10_000));
+            Assert.Equal("State.Done", key);
 
             // Closed in the middle: the message names the window and the second click is never sent.
             click.Actions.AddRange([new MouseButtonAction(1_500_000, MouseButton.Left, true, at), new MouseButtonAction(1_520_000, MouseButton.Left, false, at)]);
@@ -250,6 +259,10 @@ public sealed partial class WindowSessionTests
         public WindowView? View(nint handle) => null;
 
         public bool Reaches(nint handle, PixelPoint point) => false;
+
+        public bool ReachesCursor(nint handle) => false;
+
+        public bool InFront(nint handle) => false;
     }
 
     private static Macro Click()

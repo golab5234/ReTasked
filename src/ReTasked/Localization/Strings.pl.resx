@@ -411,4 +411,6 @@ Enter zaczyna nową linię. Tekst zapisuje się po wyjściu z pola. Część gie
   <data name="Editor.Simplify.Do" xml:space="preserve"><value>Uprość</value></data>
   <data name="Editor.Simplify.Done" xml:space="preserve"><value>Usunięte ruchy: {0}. Akcji jest teraz: {1}. Cofnij przywraca całość.</value></data>
   <data name="Editor.Simplify.Title" xml:space="preserve"><value>Uprość ścieżkę</value></data>
+  <data name="State.WindowOutside" xml:space="preserve"><value>Zatrzymano: następne kliknięcie jest poza oknem {0} i trafiłoby w coś innego</value></data>
+  <data name="State.WindowNotInFront" xml:space="preserve"><value>Zatrzymano: okno {0} nie jest już aktywne, więc klawisze trafiłyby gdzie indziej</value></data>
 </root>

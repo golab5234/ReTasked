@@ -23,12 +23,15 @@ public sealed class MacroLibrary(string folder)
                 .Select(f => new LibraryEntry(Path.GetFileNameWithoutExtension(f.Name), f.FullName, f.LastWriteTimeUtc, f.Length))
                 .OrderBy(e => e.Name, StringComparer.CurrentCultureIgnoreCase)];
 
-    public string Rename(string path, string newName)
+    public string Rename(string path, string newName) => Rename(path, newName, out _, out _);
+
+    /// <summary>Also gives the SHA-256 of the content that was read and of the content that was written.</summary>
+    public string Rename(string path, string newName, out string before, out string after)
     {
-        var macro = AtomicFile.ReadMacro(path);
+        var macro = AtomicFile.ReadMacro(path, out before);
         var target = FreePath(AtomicFile.SafeName(newName), except: path);
         macro.Name = Path.GetFileNameWithoutExtension(target);
-        AtomicFile.WriteMacro(target, macro);
+        AtomicFile.WriteMacro(target, macro, out after);
         if (!string.Equals(Path.GetFullPath(target), Path.GetFullPath(path), StringComparison.OrdinalIgnoreCase))
         {
             File.Delete(path);
