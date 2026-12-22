@@ -401,4 +401,14 @@ Enter zaczyna nową linię. Tekst zapisuje się po wyjściu z pola. Część gie
   <data name="State.WindowTooSmall" xml:space="preserve"><value>Zatrzymano: okno {0} jest mniejsze niż przy nagrywaniu i kliknięcie by nie trafiło</value></data>
   <data name="State.WindowOffScreen" xml:space="preserve"><value>Zatrzymano: ta część okna {0} jest poza ekranem</value></data>
   <data name="State.WindowCovered" xml:space="preserve"><value>Zatrzymano: coś zasłania okno {0} w miejscu kliknięcia</value></data>
+  <data name="Editor.Simplify" xml:space="preserve"><value>Uprość ścieżkę...</value></data>
+  <data name="Editor.Simplify.Tip" xml:space="preserve"><value>Usuwa ruchy myszy, które prawie nie zmieniają ścieżki. Kliknięcia, przeciąganie, klawisze, kółko i pauzy zostają. Niedostępne w trybie gry.</value></data>
+  <data name="Editor.Simplify.All" xml:space="preserve"><value>Całe makro. Aby uprościć tylko część, najpierw zaznacz jej wiersze.</value></data>
+  <data name="Editor.Simplify.Selection" xml:space="preserve"><value>Zaznaczone wiersze: {0}</value></data>
+  <data name="Editor.Simplify.Tolerance" xml:space="preserve"><value>Tolerancja w pikselach (0-100)</value></data>
+  <data name="Editor.Simplify.Preview" xml:space="preserve"><value>Zostanie {0} z {1} akcji, ruchów do usunięcia: {2}</value></data>
+  <data name="Editor.Simplify.Invalid" xml:space="preserve"><value>Wpisz liczbę całkowitą od 0 do 100</value></data>
+  <data name="Editor.Simplify.Do" xml:space="preserve"><value>Uprość</value></data>
+  <data name="Editor.Simplify.Done" xml:space="preserve"><value>Usunięte ruchy: {0}. Akcji jest teraz: {1}. Cofnij przywraca całość.</value></data>
+  <data name="Editor.Simplify.Title" xml:space="preserve"><value>Uprość ścieżkę</value></data>
 </root>

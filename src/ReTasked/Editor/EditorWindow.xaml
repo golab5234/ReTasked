@@ -4,7 +4,7 @@
         xmlns:l="clr-namespace:ReTasked.Localization"
         xmlns:local="clr-namespace:ReTasked.Editor"
         Title="{l:Tr Editor.Title}" AutomationProperties.AutomationId="EditorWindow"
-        Width="820" Height="520" MinWidth="640" MinHeight="390"
+        Width="860" Height="520" MinWidth="640" MinHeight="390"
         WindowStartupLocation="CenterScreen" Background="{DynamicResource Brush.Surface.Base}">
     <Grid Margin="{StaticResource Padding.Window}">
         <Grid.RowDefinitions>
@@ -26,6 +26,9 @@
             <Button x:Name="Remove" Style="{StaticResource TextButton}" Content="{l:Tr Library.Delete}" Click="OnRemove"/>
             <Button x:Name="Undo" Style="{StaticResource TextButton}" Content="{l:Tr Editor.Undo}" ToolTip="Ctrl+Z" Click="OnUndo"/>
             <Button x:Name="Redo" Style="{StaticResource TextButton}" Content="{l:Tr Editor.Redo}" ToolTip="Ctrl+Y" Click="OnRedo"/>
+            <Button x:Name="Simplify" Style="{StaticResource TextButton}" Content="{l:Tr Editor.Simplify}" ToolTip="{l:Tr Editor.Simplify.Tip}"
+                    ToolTipService.ShowOnDisabled="True" Click="OnSimplify" AutomationProperties.AutomationId="EditorSimplify"
+                    AutomationProperties.HelpText="{l:Tr Editor.Simplify.Tip}"/>
         </WrapPanel>
         <Grid Grid.Row="1">
             <Grid.ColumnDefinitions>

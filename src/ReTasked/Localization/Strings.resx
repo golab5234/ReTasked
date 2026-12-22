@@ -401,4 +401,14 @@ Enter starts a new line. The text is saved when you leave the field. Some games 
   <data name="State.WindowTooSmall" xml:space="preserve"><value>Stopped: the window {0} is smaller than in the recording and the click would miss it</value></data>
   <data name="State.WindowOffScreen" xml:space="preserve"><value>Stopped: this part of the window {0} is outside the screen</value></data>
   <data name="State.WindowCovered" xml:space="preserve"><value>Stopped: something covers the window {0} at the place of the click</value></data>
+  <data name="Editor.Simplify" xml:space="preserve"><value>Simplify path...</value></data>
+  <data name="Editor.Simplify.Tip" xml:space="preserve"><value>Removes mouse moves that hardly change the path. Clicks, drags, keys, wheel and pauses stay. Not available in Game mode.</value></data>
+  <data name="Editor.Simplify.All" xml:space="preserve"><value>Whole macro. To simplify only a part, select its rows first.</value></data>
+  <data name="Editor.Simplify.Selection" xml:space="preserve"><value>Selected rows: {0}</value></data>
+  <data name="Editor.Simplify.Tolerance" xml:space="preserve"><value>Tolerance in pixels (0-100)</value></data>
+  <data name="Editor.Simplify.Preview" xml:space="preserve"><value>{0} of {1} actions stay, {2} moves will be removed</value></data>
+  <data name="Editor.Simplify.Invalid" xml:space="preserve"><value>Enter a whole number from 0 to 100</value></data>
+  <data name="Editor.Simplify.Do" xml:space="preserve"><value>Simplify</value></data>
+  <data name="Editor.Simplify.Done" xml:space="preserve"><value>Removed moves: {0}. Actions now: {1}. Undo brings them back.</value></data>
+  <data name="Editor.Simplify.Title" xml:space="preserve"><value>Simplify path</value></data>
 </root>

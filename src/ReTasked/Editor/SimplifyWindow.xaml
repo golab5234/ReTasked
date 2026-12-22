@@ -1,0 +1,24 @@
+<Window x:Class="ReTasked.Editor.SimplifyWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="clr-namespace:ReTasked.Localization"
+        Title="{l:Tr Editor.Simplify.Title}"
+        AutomationProperties.AutomationId="SimplifyWindow"
+        SizeToContent="WidthAndHeight"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource Brush.Surface.Base}">
+    <StackPanel Margin="{StaticResource Padding.Window}" MinWidth="360">
+        <TextBlock x:Name="Scope" Style="{StaticResource Text.Body}" Margin="0,0,0,4" TextWrapping="Wrap" MaxWidth="{StaticResource Notice.Width}" HorizontalAlignment="Left" />
+        <TextBlock Style="{StaticResource Text.Caption}" Margin="0,0,0,12" TextWrapping="Wrap" MaxWidth="{StaticResource Notice.Width}" HorizontalAlignment="Left" Text="{l:Tr Editor.Simplify.Tip}" />
+        <TextBlock x:Name="ToleranceLabel" Style="{StaticResource Text.Body}" Text="{l:Tr Editor.Simplify.Tolerance}" />
+        <TextBox x:Name="ToleranceBox" Margin="0,4,0,12" Width="96" HorizontalAlignment="Left" Text="2" TextChanged="OnTolerance"
+                 AutomationProperties.LabeledBy="{Binding ElementName=ToleranceLabel}" AutomationProperties.AutomationId="SimplifyTolerance" />
+        <TextBlock x:Name="Preview" Style="{StaticResource Text.Body}" Margin="0,0,0,16" TextWrapping="Wrap" MaxWidth="{StaticResource Notice.Width}" HorizontalAlignment="Left"
+                   AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="SimplifyPreview" />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button x:Name="Do" Style="{StaticResource PrimaryButton}" IsDefault="True" Click="OnDo" Content="{l:Tr Editor.Simplify.Do}" AutomationProperties.AutomationId="SimplifyDo" />
+            <Button Style="{StaticResource TextButton}" IsCancel="True" Content="{l:Tr Common.Cancel}" />
+        </StackPanel>
+    </StackPanel>
+</Window>

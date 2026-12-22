@@ -23,6 +23,7 @@ public partial class EditorWindow : Window
     private readonly DispatcherTimer _capture = new() { Interval = TimeSpan.FromSeconds(6) };
     private readonly DispatcherTimer _picking = new() { Interval = TimeSpan.FromMilliseconds(50) };
     private readonly GdiPixelSource _pixels = new(); // the same reader as playback
+    private readonly ResourceDictionary? _theme; // tests only; the running program has it in its own resources
     private KeyChoiceItem? _control;
     private int[] _selection = [];
     private bool _loading = true;
@@ -67,6 +68,7 @@ public partial class EditorWindow : Window
     public EditorWindow(Macro macro, Func<Macro, bool> apply, ResourceDictionary? themeResources = null)
     {
         if (themeResources is not null) { Resources.MergedDictionaries.Add(themeResources); }
+        _theme = themeResources;
         InitializeComponent();
         _edit = new MacroEditor(macro);
         _apply = apply;
@@ -138,6 +140,7 @@ public partial class EditorWindow : Window
         _selection = Timeline.SelectedItems.Cast<Row>().Select(r => r.Number).Order().ToArray();
         Undo.IsEnabled = _edit.CanUndo;
         Redo.IsEnabled = _edit.CanRedo;
+        Simplify.IsEnabled = _edit.CanSimplify && _edit.Actions.Any(a => a is MouseMoveAction);
         Remove.IsEnabled = Apply.IsEnabled = !_edit.ReadOnly && _selection.Length > 0;
         Properties.Visibility = Apply.IsEnabled ? Visibility.Visible : Visibility.Collapsed;
         Status.Text = Loc.Get(_edit.ReadOnly ? "Editor.ReadOnly" : _selection.Length > 1 ? "Editor.Multiple" : "Editor.Hint");
@@ -510,6 +513,21 @@ public partial class EditorWindow : Window
         int index = Indices()[0];
         if (_edit.DeleteRows(_selection)) { Refresh([index]); }
         else { Status.Text = Loc.Get("Editor.KeepDelta"); }
+    }
+
+    /// <summary>Works on the selected rows when there are at least two, else on the whole macro.</summary>
+    private void OnSimplify(object sender, RoutedEventArgs e)
+    {
+        if (!SaveFields()) { return; }
+        int[]? rows = _selection.Length > 1 ? _selection : null;
+        int index = Indices().FirstOrDefault();
+        int before = _edit.Actions.Count;
+        var window = new SimplifyWindow(before, rows?.Length, t => _edit.CountAfterSimplify(rows, t), _theme) { Owner = this };
+        if (window.ShowDialog() == true && _edit.Simplify(rows, window.Tolerance))
+        {
+            Refresh([rows is null ? 0 : index]);
+            Status.Text = string.Format(Culture, Loc.Get("Editor.Simplify.Done"), before - _edit.Actions.Count, _edit.Actions.Count);
+        }
     }
 
     private void OnApply(object sender, RoutedEventArgs e)
