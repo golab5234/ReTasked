@@ -4,6 +4,9 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Fixed
+- Selected text in text fields is visible again. Before, the selection colour covered it.
+
 ## [0.4.0]
 
 Close ReTasked before upgrading. Macros with a colour wait cannot be played by older versions.
