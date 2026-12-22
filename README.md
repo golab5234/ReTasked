@@ -4,14 +4,12 @@ Record a task once, edit individual clicks or keystrokes, then replay it at your
 
 | Windows 11 x64 | Installer | Portable ZIP |
 | --- | --- | --- |
-| **Full** - includes .NET | **[Download EXE (85 MB)](https://github.com/golab5234/ReTasked/releases/download/v0.2.5/ReTasked-0.2.5-setup-x64.exe)** | [Download ZIP (105 MB)](https://github.com/golab5234/ReTasked/releases/download/v0.2.5/ReTasked-0.2.5-portable-x64.zip) |
-| **Slim** - requires [.NET Desktop Runtime 10 x64](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) | **[Download EXE (4.2 MB)](https://github.com/golab5234/ReTasked/releases/download/v0.2.5/ReTasked-0.2.5-slim-setup-x64.exe)** | [Download ZIP (14 MB)](https://github.com/golab5234/ReTasked/releases/download/v0.2.5/ReTasked-0.2.5-slim-portable-x64.zip) |
+| **Full** - includes .NET | **[Download EXE (85 MB)](https://github.com/golab5234/ReTasked/releases/download/v0.4.0/ReTasked-0.4.0-setup-x64.exe)** | [Download ZIP (105 MB)](https://github.com/golab5234/ReTasked/releases/download/v0.4.0/ReTasked-0.4.0-portable-x64.zip) |
+| **Slim** - requires [.NET Desktop Runtime 10 x64](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) | **[Download EXE (4.2 MB)](https://github.com/golab5234/ReTasked/releases/download/v0.4.0/ReTasked-0.4.0-slim-setup-x64.exe)** | [Download ZIP (14 MB)](https://github.com/golab5234/ReTasked/releases/download/v0.4.0/ReTasked-0.4.0-slim-portable-x64.zip) |
 
-[Version 0.2.5](https://github.com/golab5234/ReTasked/releases/tag/v0.2.5) is **unsigned**. [Check your download and read about Windows warnings](#windows-warnings-and-smart-app-control).
+[Version 0.4.0](https://github.com/golab5234/ReTasked/releases/tag/v0.4.0) is **unsigned**. [Check your download and read about Windows warnings](#windows-warnings-and-smart-app-control).
 
-![ReTasked 0.3.0 toolbar preview with Record, Play, Loop, Speed, Actions, Minimize and Close. Default shortcuts are F10 to record, F9 to play and F12 to stop.](docs/screenshots/retasked.png)
-
-**Preview of 0.3.0** - The screenshots show the upcoming toolbar and editor. The downloads above are for 0.2.5.
+![ReTasked toolbar with Record, Play, Loop, Speed, Actions, Minimize and Close. Default shortcuts are F10 to record, F9 to play and F12 to stop.](docs/screenshots/retasked.png)
 
 ## Download
 
@@ -22,7 +20,7 @@ Close ReTasked before upgrading. When switching from Full to Slim, uninstall Ful
 - **Installer** - Choose this for a Start menu shortcut and a standard uninstall entry. It installs for your Windows account without administrator rights.
 - **Portable ZIP** - Extract the entire archive and open `ReTasked.exe` from the extracted folder. Keep the other files alongside it.
 
-[All releases](https://github.com/golab5234/ReTasked/releases) &nbsp; | &nbsp; [What's new](CHANGELOG.md) &nbsp; | &nbsp; [Full checksums](https://github.com/golab5234/ReTasked/releases/download/v0.2.5/SHA256SUMS) &nbsp; | &nbsp; [Slim checksums](https://github.com/golab5234/ReTasked/releases/download/v0.2.5/SHA256SUMS-slim)
+[All releases](https://github.com/golab5234/ReTasked/releases) &nbsp; | &nbsp; [What's new](CHANGELOG.md) &nbsp; | &nbsp; [Full checksums](https://github.com/golab5234/ReTasked/releases/download/v0.4.0/SHA256SUMS) &nbsp; | &nbsp; [Slim checksums](https://github.com/golab5234/ReTasked/releases/download/v0.4.0/SHA256SUMS-slim)
 
 ## Try your first macro in Notepad
 
@@ -35,7 +33,7 @@ Close ReTasked before upgrading. When switching from Full to Slim, uninstall Ful
 
 ## Fix a pause without recording again
 
-Click the pencil icon (**Actions**) and select the **T** key. Change **Delay (ms)** from `750` to `100`. In 0.2.5, click **Update action**. In 0.3.0, press Enter or leave the field to save the edit. Esc restores the field.
+Click the pencil icon (**Actions**) and select the **T** key. Change **Delay (ms)** from `750` to `100`. Press Enter or leave the field to save the edit. Esc restores the field.
 
 Click **Apply macro** and replay it in Notepad. The pause before T is shorter, while the key stays down for the same amount of time. Use **Save** on the toolbar to keep the edited macro.
 
@@ -44,7 +42,7 @@ Click **Apply macro** and replay it in Notepad. The pause before T is shorter, w
   <img src="docs/screenshots/editor-light.png" alt="The action editor shows the keys for notes. T is selected with a 750 ms delay and a 65 ms hold.">
 </picture>
 
-### New in the 0.3.0 preview
+### New in 0.3.0
 
 - **Edit several rows.** Ctrl-click individual rows or Shift-click a range. Change their delay or click **Delete**. Undo the whole change with Ctrl+Z and redo it with Ctrl+Y.
 - **Change a key.** Choose a name from the list or click **Press a key**. You have six seconds to press a key, including Esc, Tab or Enter. A simple press appears as one row. **Hold (ms)** sets the time between pressing and releasing it.
@@ -75,17 +73,17 @@ The installer and portable app are unsigned. SmartScreen may show a warning, and
 To check the installer, open PowerShell in your download folder and run
 
 ```powershell
-Get-FileHash .\ReTasked-0.2.5-setup-x64.exe -Algorithm SHA256
+Get-FileHash .\ReTasked-0.4.0-setup-x64.exe -Algorithm SHA256
 ```
 
-Use your downloaded file name in the command. Compare the entire hash with its entry in [SHA256SUMS](https://github.com/golab5234/ReTasked/releases/download/v0.2.5/SHA256SUMS) for Full or [SHA256SUMS-slim](https://github.com/golab5234/ReTasked/releases/download/v0.2.5/SHA256SUMS-slim) for Slim. If the hashes differ, do not run the file.
+Use your downloaded file name in the command. Compare the entire hash with its entry in [SHA256SUMS](https://github.com/golab5234/ReTasked/releases/download/v0.4.0/SHA256SUMS) for Full or [SHA256SUMS-slim](https://github.com/golab5234/ReTasked/releases/download/v0.4.0/SHA256SUMS-slim) for Slim. If the hashes differ, do not run the file.
 
 <details>
 <summary>Verify build provenance with the GitHub CLI</summary>
 
 ```powershell
-gh attestation verify .\ReTasked-0.2.5-setup-x64.exe --repo golab5234/ReTasked --source-ref refs/tags/v0.2.5
-gh attestation verify .\ReTasked-0.2.5-slim-setup-x64.exe --repo golab5234/ReTasked --signer-workflow golab5234/ReTasked/.github/workflows/slim.yml
+gh attestation verify .\ReTasked-0.4.0-setup-x64.exe --repo golab5234/ReTasked --source-ref refs/tags/v0.4.0
+gh attestation verify .\ReTasked-0.4.0-slim-setup-x64.exe --repo golab5234/ReTasked --signer-workflow golab5234/ReTasked/.github/workflows/slim.yml
 ```
 
 Full builds come from the release tag. The Slim workflow checks that the application and installer sources match that tag before building. Attestations verify the origin of a file and do not guarantee its safety.
