@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.12.0.schema.json
 PackageIdentifier: golab5234.ReTasked
-PackageVersion: 0.6.0
+PackageVersion: 0.7.0
 PackageLocale: en-US
 Publisher: ReTasked contributors
 PublisherUrl: https://github.com/golab5234
@@ -22,6 +22,6 @@ Tags:
 - macro-recorder
 - mouse
 - tinytask
-ReleaseNotesUrl: https://github.com/golab5234/ReTasked/releases/tag/v0.6.0
+ReleaseNotesUrl: https://github.com/golab5234/ReTasked/releases/tag/v0.7.0
 ManifestType: defaultLocale
 ManifestVersion: 1.12.0
