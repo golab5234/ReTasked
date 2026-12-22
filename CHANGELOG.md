@@ -4,6 +4,10 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+## [0.4.1]
+
+Bug fix only. Close ReTasked before upgrading.
+
 ### Fixed
 - Selected text in text fields is visible again. Before, the selection colour covered it.
 
