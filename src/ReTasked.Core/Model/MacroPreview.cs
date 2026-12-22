@@ -139,5 +139,7 @@ public static class MacroPreview
         _ => "0x" + vk.ToString("X2", CultureInfo.InvariantCulture),
     };
 
-    private static string Point(MouseTarget t) => string.Create(CultureInfo.InvariantCulture, $"({t.X}, {t.Y})");
+    private static string Point(MouseTarget t) => t.InWindow is { } w
+        ? string.Create(CultureInfo.InvariantCulture, $"({w.X}, {w.Y}) in window {w.Window}{(w.Inside ? string.Empty : ", outside its content")}")
+        : string.Create(CultureInfo.InvariantCulture, $"({t.X}, {t.Y})");
 }

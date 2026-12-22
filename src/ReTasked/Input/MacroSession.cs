@@ -119,6 +119,12 @@ public sealed class MacroSession : IDisposable
     /// <summary>A window brought to the front when playback starts; 0 = the window in front at Play.</summary>
     public nint TargetWindow { get; set; }
 
+    /// <summary>Record positions inside <see cref="TargetWindow"/> instead of screen positions.</summary>
+    public bool RecordInWindow { get; set; }
+
+    /// <summary>The windows of the desktop (tests use their own).</summary>
+    internal IWindowSource Windows { get; init; } = new Win32WindowSource();
+
     public HotkeySettings Hotkeys => _settings;
 
     /// <summary>" (F10)" with the current Record shortcut, empty when it is off: for texts that name it.</summary>
@@ -513,8 +519,14 @@ public sealed class MacroSession : IDisposable
             else if (Mode == SessionMode.Idle)
             {
                 var layout = Win32MonitorSource.Current();
+                WindowRecorder? window = null;
+                if (RecordInWindow && !TryStartWindow(layout, out window))
+                {
+                    return;
+                }
+
                 var start = Stopwatch.GetTimestamp();
-                var recorder = new Recorder(Stopwatch.Frequency, start, layout, RecordMouseMode ?? CursorProbe.AutoMode());
+                var recorder = new Recorder(Stopwatch.Frequency, start, layout, window is null ? RecordMouseMode ?? CursorProbe.AutoMode() : MouseRecordMode.Desktop) { Window = window };
                 _recorder = recorder;
                 _draftFailed = false;
                 _draft?.Reset();
@@ -531,6 +543,23 @@ public sealed class MacroSession : IDisposable
                 _focus.Request(_privacy.Generation); // the gate starts pending
             }
         }
+    }
+
+    /// <summary>Recording inside a window needs a chosen window that exists and records positions, not game movement. False = told why.</summary>
+    private bool TryStartWindow(MonitorLayout layout, out WindowRecorder? window)
+    {
+        window = null;
+        var problem = TargetWindow == 0 ? "State.WindowPick"
+            : RecordMouseMode == MouseRecordMode.Game ? "State.WindowNotGame"
+            : !WindowList.BringToFront(TargetWindow) ? "State.TargetGone"
+            : (window = WindowRecorder.Start(Windows, TargetWindow, layout)) is null ? "State.WindowUnusable"
+            : null;
+        if (problem is not null)
+        {
+            Changed?.Invoke(Mode, problem, null);
+        }
+
+        return problem is null;
     }
 
     public void Play() => Play(null, null);
@@ -560,7 +589,26 @@ public sealed class MacroSession : IDisposable
                 return;
             }
 
+            if (WindowMapper.HasUnknownWindow(macro.Actions))
+            {
+                Changed?.Invoke(Mode, "State.WindowUnknown", null);
+                return;
+            }
+
             var target = TargetWindow != 0 ? TargetWindow : KeyState.ForegroundWindow();
+            WindowMapper? windows = null;
+            if (WindowMapper.WindowsOf(macro.Actions) is { Count: > 0 } needed)
+            {
+                (windows, var problem, var name) = WindowMapper.Find(needed, TargetWindow, Windows);
+                if (windows is null)
+                {
+                    Changed?.Invoke(Mode, problem, name);
+                    return;
+                }
+
+                target = windows.First;
+            }
+
             if (!SendInputSink.KeysMatchLayout(macro.Actions, target))
             {
                 Changed?.Invoke(Mode, "State.KeyMismatch", null);
@@ -579,13 +627,13 @@ public sealed class MacroSession : IDisposable
                 return; // Stop was pressed after the start was asked for (it counts before it sets the flag, so the reset cannot hide it)
             }
 
-            if (TargetWindow != 0 && !WindowList.BringToFront(TargetWindow))
+            if ((windows is not null || TargetWindow != 0) && !WindowList.BringToFront(target))
             {
                 Changed?.Invoke(Mode, "State.TargetGone", null);
                 return;
             }
 
-            _session.TargetWindow = KeyState.ForegroundWindow();
+            _session.TargetWindow = windows is null ? KeyState.ForegroundWindow() : target;
             var layout = Win32MonitorSource.Current();
             _playLayout = layout;
             _cursorOwner.Reset();
@@ -600,7 +648,7 @@ public sealed class MacroSession : IDisposable
                 SpeedPermille = SpeedPermille,
                 JitterUs = JitterUs,
             };
-            _player = new Thread(() => RunPlayback(macro, layout, options)) { IsBackground = true, Name = "ReTasked playback", Priority = ThreadPriority.Highest };
+            _player = new Thread(() => RunPlayback(macro, layout, options, windows)) { IsBackground = true, Name = "ReTasked playback", Priority = ThreadPriority.Highest };
             _player.Start();
         }
     }
@@ -663,7 +711,7 @@ public sealed class MacroSession : IDisposable
         RecordingFinished?.Invoke(macro);
     }
 
-    private void RunPlayback(Macro macro, MonitorLayout layout, PlaybackOptions options)
+    private void RunPlayback(Macro macro, MonitorLayout layout, PlaybackOptions options, WindowMapper? windows)
     {
         var warnings = PowerThrottling.Check();
         PowerThrottling.OptOut();
@@ -678,6 +726,12 @@ public sealed class MacroSession : IDisposable
         PlaybackResult result;
         using (var waiter = new HighResWaiter(_stop))
         {
+            // A minimised window needs a moment to come back: its corner is wrong until then.
+            for (var i = 0; windows is not null && i < 40 && Windows.View(windows.First) is { Minimised: true } && !_stop.IsSet; i++)
+            {
+                Thread.Sleep(25);
+            }
+
             var engine = new PlaybackEngine(QpcClock.Instance, waiter, ActiveSink, _stop, _held, _filter, _keepAwake)
             {
                 Pauses = _session,
@@ -692,11 +746,12 @@ public sealed class MacroSession : IDisposable
             }
 
             var translator = new ActionTranslator(
-                t =>
+                a =>
                 {
                     // The layout is read again when monitors change during playback (RefreshLayout).
                     var current = _playLayout ?? layout;
-                    var p = CoordinateMapper.Map(t, current);
+                    var at = WindowMapper.TargetOf(a)!;
+                    var p = at.InWindow is null ? CoordinateMapper.Map(at, current) : windows!.Map(a, current);
                     _cursorOwner.Placed(p);
                     return AbsoluteMapper.ToSendInput(p.X, p.Y, current.VirtualDesktop);
                 },

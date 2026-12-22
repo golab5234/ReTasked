@@ -11,7 +11,7 @@ public interface IActionTranslator
 
 /// <summary>Desktop mode: absolute moves to the mapped target. Game mode (the macro has raw deltas): relative moves only,
 /// buttons press where the cursor is, absolute moves are never mixed in.</summary>
-public sealed class ActionTranslator(Func<MouseTarget, (int Ax, int Ay)> toAbsolute, bool gameMode, RelativeCalibration? calibration = null) : IActionTranslator
+public sealed class ActionTranslator(Func<MacroAction, (int Ax, int Ay)> toAbsolute, bool gameMode, RelativeCalibration? calibration = null) : IActionTranslator
 {
     private readonly RelativeCalibration _calibration = calibration ?? new RelativeCalibration();
 
@@ -31,14 +31,14 @@ public sealed class ActionTranslator(Func<MouseTarget, (int Ax, int Ay)> toAbsol
                 output[0] = InputEvent.MoveRelative(dx, dy);
                 return 1;
             case MouseMoveAction m when !GameMode:
-                var (ax, ay) = toAbsolute(m.Target);
+                var (ax, ay) = toAbsolute(m);
                 output[0] = InputEvent.MoveAbsolute(ax, ay);
                 return 1;
             case MouseButtonAction b when GameMode:
                 output[0] = InputEvent.MouseButton(b.Button, b.Down);
                 return 1;
             case MouseButtonAction b:
-                var (bx, by) = toAbsolute(b.Target);
+                var (bx, by) = toAbsolute(b);
                 output[0] = InputEvent.MoveAbsolute(bx, by);
                 output[1] = InputEvent.MouseButton(b.Button, b.Down);
                 return 2;

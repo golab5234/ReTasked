@@ -51,8 +51,8 @@ public partial class EditorWindow : Window
         {
             KeyAction k => $"{Loc.Get("Editor.Key")} {new KeyChoiceItem(k.Vk, k.ScanCode, k.Extended)} {State(k.Down)}",
             MouseButtonAction b when game => $"{Loc.Get("Editor." + b.Button)} {State(b.Down)} {Loc.Get("Editor.AtCursor")}",
-            MouseButtonAction b => $"{Loc.Get("Editor." + b.Button)} {State(b.Down)} ({b.Target.X}, {b.Target.Y})",
-            MouseMoveAction m => $"{Loc.Get("Editor.Move")} ({m.Target.X}, {m.Target.Y})",
+            MouseButtonAction b => $"{Loc.Get("Editor." + b.Button)} {State(b.Down)} {Place(b.Target)}",
+            MouseMoveAction m => $"{Loc.Get("Editor.Move")} {Place(m.Target)}",
             MouseDeltaAction d => $"{Loc.Get("Editor.Delta")} ({d.Dx}, {d.Dy})",
             WheelAction w => $"{Loc.Get(w.Horizontal ? "Editor.Horizontal" : "Editor.Wheel")} {w.Delta}",
             PixelWaitAction p => string.Format(Culture, Loc.Get("Editor.Pixel.Row"), p.ColorText, p.Tolerance, p.X, p.Y, Seconds(p.TimeoutMs),
@@ -60,6 +60,7 @@ public partial class EditorWindow : Window
             TypeTextAction x => string.Format(Culture, Loc.Get("Editor.Text.Row"), x.Text.Length, TypeTextAction.Visible(x.Text, 60).First() + (x.Text.Length > 60 ? "..." : "")),
             _ => MacroPreview.Describe(action),
         };
+        private static string Place(MouseTarget t) => $"({t.X}, {t.Y})" + (t.InWindow is null ? "" : " " + Loc.Get("Editor.Window.Row"));
         public override string ToString() => Time + " ms  " + Description;
     }
 
@@ -149,11 +150,13 @@ public partial class EditorWindow : Window
             Delay.Text = single ? Ms(_edit.Delay(i)) : "";
             Hold.Text = paired ? Ms(_edit.Delay(i + 1)) : "0";
             Hold.Visibility = HoldLabel.Visibility = VisibleIf(single && paired);
-            First.IsEnabled = Second.IsEnabled = target is null or { Space: CoordSpace.Screen };
+            First.IsEnabled = Second.IsEnabled = target is null or { Space: CoordSpace.Screen } or { InWindow: not null };
             FirstLabel.Text = a is WheelAction ? Loc.Get("Editor.Amount") : a is MouseDeltaAction ? "dX" : "X";
             First.Text = (a is WheelAction w ? w.Delta : a is MouseDeltaAction d ? d.Dx : a is PixelWaitAction px ? px.X : target?.X ?? 0).ToString(Culture);
             SecondLabel.Text = a is MouseDeltaAction ? "dY" : "Y";
             Second.Text = (a is MouseDeltaAction delta ? delta.Dy : a is PixelWaitAction py ? py.Y : target?.Y ?? 0).ToString(Culture);
+            WindowInfo.Visibility = VisibleIf(single && target?.InWindow is not null);
+            WindowInfo.Text = target?.InWindow is { } inside ? string.Format(Culture, Loc.Get("Editor.Window.Info"), inside.Window) : "";
             PixelPanel.Visibility = VisibleIf(single && a is PixelWaitAction);
             if (a is PixelWaitAction pixel)
             {
@@ -202,7 +205,12 @@ public partial class EditorWindow : Window
             || !int.TryParse(f.Second, NumberStyles.Integer, Culture, out int y)) { return Invalid(); }
         var action = _edit.Actions[_edit.Rows[_selection[0]].Index];
         var target = Target(action);
-        if (target is not null && (x != target.X || y != target.Y))
+        if (target?.InWindow is { } inside)
+        {
+            if (Math.Abs((long)x) > WindowPoint.MaxOffset || Math.Abs((long)y) > WindowPoint.MaxOffset) { return Invalid(); }
+            target = MouseTarget.ForWindow(inside with { X = x, Y = y });
+        }
+        else if (target is not null && (x != target.X || y != target.Y))
         {
             // Typed pixels are screen pixels of the monitors connected now; the recorded monitor only when none of them has the point.
             var monitor = Win32MonitorSource.Current().Monitors.FirstOrDefault(m => m.Bounds.Contains(x, y))
@@ -463,6 +471,11 @@ public partial class EditorWindow : Window
         var monitor = Win32MonitorSource.Current().Primary;
         var target = MouseTarget.FromScreen(monitor.Bounds.X + monitor.Bounds.Width / 2,
             monitor.Bounds.Y + monitor.Bounds.Height / 2, monitor);
+        // A macro that works inside a window stays there: a new point starts in the middle of the window of the nearest action before it.
+        if (_edit.Actions.Take(index).Select(WindowMapper.TargetOf).LastOrDefault(t => t is not null)?.InWindow is { Window: var w })
+        {
+            target = MouseTarget.ForWindow(new WindowPoint(w, w.Width / 2, w.Height / 2));
+        }
         MacroAction action = Kind.SelectedIndex switch
         {
             0 => new KeyAction(0, 65, 0, false, true),

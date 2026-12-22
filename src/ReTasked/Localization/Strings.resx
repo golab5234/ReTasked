@@ -383,4 +383,22 @@ Choose another folder now?</value></data>
 Enter starts a new line. The text is saved when you leave the field. Some games do not see text typed this way: use key presses there.</value></data>
   <data name="Editor.Text.Held" xml:space="preserve"><value>A key or mouse button is held here: it stays pressed while the text is typed and can change what a program does with it.</value></data>
   <data name="Editor.Text.Invalid" xml:space="preserve"><value>The text needs 1 to {0} characters without control characters.</value></data>
+  <data name="Adv.InWindow" xml:space="preserve"><value>Record positions inside this window</value></data>
+  <data name="Adv.Tip.InWindow" xml:space="preserve"><value>Clicks are saved in pixels from the top-left corner of the chosen window, so the macro works after the window moves. Choose a window first. Positions do not scale with the size of the window.</value></data>
+  <data name="Preview.Window" xml:space="preserve"><value>Clicks inside the window {0}, recorded at {1} x {2}. Positions do not scale: with another window size or display scale they can miss.</value></data>
+  <data name="Editor.Window.Row" xml:space="preserve"><value>in the window</value></data>
+  <data name="Editor.Window.Info" xml:space="preserve"><value>Inside the window {0}. Pixels from its top-left corner, without the title bar. They do not scale with the window.</value></data>
+  <data name="State.WindowPick" xml:space="preserve"><value>Choose a window under Target window first</value></data>
+  <data name="State.WindowNotGame" xml:space="preserve"><value>Positions inside a window cannot be recorded in Game mode</value></data>
+  <data name="State.WindowUnusable" xml:space="preserve"><value>This window cannot be used: open it and choose it again</value></data>
+  <data name="State.WindowUnknown" xml:space="preserve"><value>The macro has window positions without a window, so it cannot be played</value></data>
+  <data name="State.WindowMissing" xml:space="preserve"><value>The window {0} is not open. Open it, or choose another window of this program under Target window</value></data>
+  <data name="State.WindowAmbiguous" xml:space="preserve"><value>Several windows match {0}. Choose one under Target window</value></data>
+  <data name="State.WindowOther" xml:space="preserve"><value>The chosen target window is not from the program of {0}</value></data>
+  <data name="State.WindowClosed" xml:space="preserve"><value>Stopped: the window {0} was closed</value></data>
+  <data name="State.WindowMinimised" xml:space="preserve"><value>Stopped: the window {0} was minimised</value></data>
+  <data name="State.WindowScaled" xml:space="preserve"><value>Stopped: the window {0} has another display scale and size than in the recording</value></data>
+  <data name="State.WindowTooSmall" xml:space="preserve"><value>Stopped: the window {0} is smaller than in the recording and the click would miss it</value></data>
+  <data name="State.WindowOffScreen" xml:space="preserve"><value>Stopped: this part of the window {0} is outside the screen</value></data>
+  <data name="State.WindowCovered" xml:space="preserve"><value>Stopped: something covers the window {0} at the place of the click</value></data>
 </root>

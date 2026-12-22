@@ -26,7 +26,13 @@ public sealed class Recorder(long frequency, long startQpc, MonitorLayout layout
     /// <summary>The monitors now; replaced when the display layout changes during the recording.</summary>
     public MonitorLayout Layout { get; set; } = layout;
 
+    /// <summary>Set to store positions inside a window instead of screen positions.</summary>
+    public WindowRecorder? Window { get; init; }
+
     public List<MacroAction> Actions { get; } = [];
+
+    // Where the buttons of a window recording were on the screen, for ExcludeClick.
+    private readonly Dictionary<MacroAction, PixelPoint> _onScreen = [];
 
     private readonly List<(long Time, PixelPoint Point)> _windowClicks = [];
 
@@ -77,7 +83,7 @@ public sealed class Recorder(long frequency, long startQpc, MonitorLayout layout
 
             var last = up >= 0 ? up : down;
             if (last < 0 || Actions[last] is not MouseButtonAction click || time - click.TimeUs > 500000
-                || Math.Abs((long)click.Target.X - point.X) > 4 || Math.Abs((long)click.Target.Y - point.Y) > 4)
+                || Math.Abs((long)OnScreen(click).X - point.X) > 4 || Math.Abs((long)OnScreen(click).Y - point.Y) > 4)
             {
                 continue;
             }
@@ -96,6 +102,9 @@ public sealed class Recorder(long frequency, long startQpc, MonitorLayout layout
         }
         return Actions.Where((_, i) => !omit.Contains(i));
     }
+
+    private PixelPoint OnScreen(MouseButtonAction click) =>
+        _onScreen.TryGetValue(click, out var p) ? p : new PixelPoint(click.Target.X, click.Target.Y);
 
     private void OmitChordModifiers(HashSet<int> omit)
     {
@@ -157,7 +166,7 @@ public sealed class Recorder(long frequency, long startQpc, MonitorLayout layout
         switch (r.Message)
         {
             case HookRecord.WmMouseMove when Mode == MouseRecordMode.Desktop:
-                Add(new MouseMoveAction(t, Target(r)));
+                Add(new MouseMoveAction(t, Target(r, null, false)));
                 break;
             case HookRecord.WmMouseWheel or HookRecord.WmMouseHWheel:
                 Add(new WheelAction(t, (short)(r.MouseData >> 16), r.Message == HookRecord.WmMouseHWheel));
@@ -166,7 +175,11 @@ public sealed class Recorder(long frequency, long startQpc, MonitorLayout layout
                 if (Button(r.Message, r.MouseData) is { } b)
                 {
                     FlushDeltas(r.Qpc);
-                    Add(new MouseButtonAction(t, b.Button, b.Down, Target(r)));
+                    Add(new MouseButtonAction(t, b.Button, b.Down, Target(r, b.Button, b.Down)));
+                    if (Window is not null)
+                    {
+                        _onScreen[Actions[^1]] = new PixelPoint(r.X, r.Y);
+                    }
                 }
 
                 break;
@@ -211,8 +224,13 @@ public sealed class Recorder(long frequency, long startQpc, MonitorLayout layout
         }
     }
 
-    private MouseTarget Target(HookRecord r)
+    private MouseTarget Target(HookRecord r, MouseButton? button, bool down)
     {
+        if (Window is { } window)
+        {
+            return window.Target(r.X, r.Y, button, down, Layout);
+        }
+
         var current = Layout;
         var monitor = current.Monitors.FirstOrDefault(m => m.Bounds.Contains(r.X, r.Y)) ?? current.Primary;
         return MouseTarget.FromScreen(r.X, r.Y, monitor);

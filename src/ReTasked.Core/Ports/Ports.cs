@@ -50,6 +50,25 @@ public sealed class NoPhysicalKeys : IPhysicalKeyState
     public bool IsPhysicallyDown(int vk) => false;
 }
 
+/// <summary>What identifies a window now.</summary>
+public sealed record WindowIdentity(nint Handle, string Title, string ClassName, string Process);
+
+/// <summary>The inside of a window now: the screen position of its top-left corner (negative on a monitor to the left or above) and its size.</summary>
+public sealed record WindowView(Model.PixelPoint Origin, int Width, int Height, bool Minimised);
+
+/// <summary>The windows of the desktop. Null = the window does not exist (any more).</summary>
+public interface IWindowSource
+{
+    IReadOnlyList<WindowIdentity> Visible();
+
+    WindowIdentity? Identify(nint handle);
+
+    WindowView? View(nint handle);
+
+    /// <summary>A click at this point lands in the window or in another window of the same program (a menu), not in something that covers it.</summary>
+    bool Reaches(nint handle, Model.PixelPoint point);
+}
+
 /// <summary>Reads one screen pixel (physical virtual-desktop coordinates). False when it cannot be read: never a made-up colour.</summary>
 public interface IPixelSource
 {

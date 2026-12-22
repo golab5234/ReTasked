@@ -53,6 +53,14 @@ public enum PlaybackOutcome
 /// <param name="MessageKey">A localisation key that explains the end better than the outcome (a pixel wait that timed out...).</param>
 public sealed record PlaybackResult(PlaybackOutcome Outcome, int Iterations, int Stalls, string Reason, Exception? Error = null, string? MessageKey = null);
 
+/// <summary>An action cannot be played as recorded (its window is gone...): playback ends with this message and the action is not sent.</summary>
+/// <param name="key">Localisation key.</param>
+/// <param name="argument">What the message names.</param>
+public sealed class PlaybackProblemException(string key, string argument) : Exception(argument)
+{
+    public string Key { get; } = key;
+}
+
 /// <summary>Why playback must wait (an elevated foreground window, the secure desktop...). Null = go on.</summary>
 public interface IPauseSource
 {
@@ -246,6 +254,10 @@ public sealed class PlaybackEngine(
             }
 
             return Result(PlaybackOutcome.Completed);
+        }
+        catch (PlaybackProblemException p)
+        {
+            return new PlaybackResult(PlaybackOutcome.Failed, iterations, scheduler.Stalls, p.Message, null, p.Key);
         }
         catch (Exception ex)
         {

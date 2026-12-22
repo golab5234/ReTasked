@@ -383,4 +383,22 @@ Wybrać teraz inny folder?</value></data>
 Enter zaczyna nową linię. Tekst zapisuje się po wyjściu z pola. Część gier nie widzi tekstu wpisywanego w ten sposób: użyj tam naciśnięć klawiszy.</value></data>
   <data name="Editor.Text.Held" xml:space="preserve"><value>W tym miejscu klawisz lub przycisk myszy jest wciśnięty: pozostanie wciśnięty podczas wpisywania i może zmienić działanie programu.</value></data>
   <data name="Editor.Text.Invalid" xml:space="preserve"><value>Tekst musi mieć od 1 do {0} znaków, bez znaków sterujących.</value></data>
+  <data name="Adv.InWindow" xml:space="preserve"><value>Nagrywaj pozycje względem tego okna</value></data>
+  <data name="Adv.Tip.InWindow" xml:space="preserve"><value>Kliknięcia zapisują się w pikselach od lewego górnego rogu wybranego okna, więc makro działa po przesunięciu okna. Najpierw wybierz okno. Pozycje nie skalują się z rozmiarem okna.</value></data>
+  <data name="Preview.Window" xml:space="preserve"><value>Klika w oknie {0}, nagranym w rozmiarze {1} x {2}. Pozycje się nie skalują: przy innym rozmiarze okna lub skali ekranu mogą nie trafić.</value></data>
+  <data name="Editor.Window.Row" xml:space="preserve"><value>w oknie</value></data>
+  <data name="Editor.Window.Info" xml:space="preserve"><value>W oknie {0}. Piksele od lewego górnego rogu, bez paska tytułu. Nie skalują się z oknem.</value></data>
+  <data name="State.WindowPick" xml:space="preserve"><value>Najpierw wybierz okno w polu Okno docelowe</value></data>
+  <data name="State.WindowNotGame" xml:space="preserve"><value>Pozycji względem okna nie da się nagrywać w trybie gry</value></data>
+  <data name="State.WindowUnusable" xml:space="preserve"><value>Tego okna nie da się użyć: otwórz je i wybierz ponownie</value></data>
+  <data name="State.WindowUnknown" xml:space="preserve"><value>Makro ma pozycje względem okna bez wskazanego okna, więc nie da się go odtworzyć</value></data>
+  <data name="State.WindowMissing" xml:space="preserve"><value>Okno {0} nie jest otwarte. Otwórz je albo wybierz inne okno tego programu w polu Okno docelowe</value></data>
+  <data name="State.WindowAmbiguous" xml:space="preserve"><value>Kilka okien pasuje do {0}. Wybierz jedno w polu Okno docelowe</value></data>
+  <data name="State.WindowOther" xml:space="preserve"><value>Wybrane okno docelowe nie należy do programu z makra: {0}</value></data>
+  <data name="State.WindowClosed" xml:space="preserve"><value>Zatrzymano: okno {0} zostało zamknięte</value></data>
+  <data name="State.WindowMinimised" xml:space="preserve"><value>Zatrzymano: okno {0} zostało zminimalizowane</value></data>
+  <data name="State.WindowScaled" xml:space="preserve"><value>Zatrzymano: okno {0} ma inną skalę ekranu i rozmiar niż przy nagrywaniu</value></data>
+  <data name="State.WindowTooSmall" xml:space="preserve"><value>Zatrzymano: okno {0} jest mniejsze niż przy nagrywaniu i kliknięcie by nie trafiło</value></data>
+  <data name="State.WindowOffScreen" xml:space="preserve"><value>Zatrzymano: ta część okna {0} jest poza ekranem</value></data>
+  <data name="State.WindowCovered" xml:space="preserve"><value>Zatrzymano: coś zasłania okno {0} w miejscu kliknięcia</value></data>
 </root>

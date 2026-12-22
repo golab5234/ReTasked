@@ -126,7 +126,7 @@ public sealed unsafe class SessionGuard : IPauseSource
         }
     }
 
-    private static string? ImageName(uint pid)
+    internal static string? ImageName(uint pid)
     {
         var process = Kernel32.OpenProcess(Kernel32.ProcessQueryLimitedInformation, false, pid);
         if (process == 0)

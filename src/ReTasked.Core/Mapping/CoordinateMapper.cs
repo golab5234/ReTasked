@@ -14,6 +14,10 @@ public static class CoordinateMapper
     {
         ArgumentNullException.ThrowIfNull(recorded);
         ArgumentNullException.ThrowIfNull(current);
+        if (recorded.InWindow is not null)
+        {
+            throw new ArgumentException("A position inside a window has no place on the screen.", nameof(recorded));
+        }
 
         if (recorded.Space != CoordSpace.Screen && currentWindowRect is { } w && recorded.WindowNx is { } wnx && recorded.WindowNy is { } wny)
         {

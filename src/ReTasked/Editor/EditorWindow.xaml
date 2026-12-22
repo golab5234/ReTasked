@@ -86,6 +86,8 @@
                     <TextBox x:Name="First" AutomationProperties.LabeledBy="{Binding ElementName=FirstLabel}" Margin="0,4,0,12"/>
                     <TextBlock x:Name="SecondLabel" Style="{StaticResource Text.Body}"/>
                     <TextBox x:Name="Second" AutomationProperties.LabeledBy="{Binding ElementName=SecondLabel}" Margin="0,4,0,12"/>
+                    <TextBlock x:Name="WindowInfo" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,0,0,12" Visibility="Collapsed"
+                               AutomationProperties.AutomationId="WindowInfo"/>
                     <ComboBox x:Name="ButtonChoice" SelectionChanged="OnChoice" AutomationProperties.Name="{l:Tr Editor.Button}" Margin="0,0,0,8">
                         <ComboBoxItem Content="{l:Tr Editor.Left}"/>
                         <ComboBoxItem Content="{l:Tr Editor.Right}"/>

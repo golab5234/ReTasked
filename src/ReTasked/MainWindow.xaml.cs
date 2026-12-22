@@ -913,6 +913,13 @@ public partial class MainWindow : Window
             _ => null,
         };
         s.TargetWindow = TargetBox.SelectedItem is ComboBoxItem { Tag: nint h } ? h : 0;
+        InWindowBox.IsEnabled = s.TargetWindow != 0; // positions inside a window need a chosen window
+        if (s.TargetWindow == 0)
+        {
+            InWindowBox.IsChecked = false;
+        }
+
+        s.RecordInWindow = InWindowBox.IsChecked == true;
     }
 
     private void OnTargetsOpened(object? sender, EventArgs e)

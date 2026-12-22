@@ -190,9 +190,10 @@ public static partial class MacroReader
         }
 
         var monitors = MacroJson.ArrayOrEmpty(root, "monitors").Select(n => ReadMonitor(MacroJson.AsObject(n, "monitor"))).ToList();
+        var windows = MacroJson.ArrayOrEmpty(root, "windows").Select(n => ReadWindow(MacroJson.AsObject(n, "window"))).ToList();
         ForEachAction(root, json, actions, a =>
         {
-            var action = ActionCodec.FromJson(MacroJson.AsObject(a, "action"), monitors);
+            var action = ActionCodec.FromJson(MacroJson.AsObject(a, "action"), monitors, windows);
             if (macro.Actions.Count > 0 && action.TimeUs < macro.Actions[^1].TimeUs)
             {
                 throw new MacroFormatException("macro.json: action times must not decrease.");
@@ -210,6 +211,24 @@ public static partial class MacroReader
         }
 
         return macro;
+    }
+
+    private static WindowRef ReadWindow(JsonObject o)
+    {
+        var w = new WindowRef(Text("title"), Text("class"), Text("process"), MacroJson.ReadInt(o, "w"), MacroJson.ReadInt(o, "h"), MacroJson.ReadInt(o, "dpi"));
+        return w.Problem() is { } problem ? throw new MacroFormatException("macro.json: a window is invalid: " + problem + ".") : w;
+
+        string Text(string key)
+        {
+            try
+            {
+                return MacroJson.ReadString(o, key);
+            }
+            catch (InvalidOperationException e)
+            {
+                throw new MacroFormatException("macro.json: a window has a damaged name.", e);
+            }
+        }
     }
 
     internal static MonitorInfo ReadMonitor(JsonObject o)

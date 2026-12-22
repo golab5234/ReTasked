@@ -12,7 +12,7 @@ public static class MacroWriter
     private static readonly DateTimeOffset FixedTime = new(2000, 1, 1, 0, 0, 0, TimeSpan.Zero);
 
     internal static readonly HashSet<string> HeaderKeys =
-        ["format", "formatVersion", "minReaderVersion", "name", "capabilities", "monitors", "streams", "images", "actions"];
+        ["format", "formatVersion", "minReaderVersion", "name", "capabilities", "monitors", "windows", "streams", "images", "actions"];
 
     public static void Write(Macro macro, Stream output)
     {
@@ -54,7 +54,21 @@ public static class MacroWriter
             return i;
         }
 
-        var actions = macro.Actions.Select(a => ActionCodec.ToJson(a, IndexOf).ToJsonString()).ToList();
+        var windows = new List<WindowRef>();
+        var windowIndex = new Dictionary<WindowRef, int>();
+        int IndexOfWindow(WindowRef w)
+        {
+            if (!windowIndex.TryGetValue(w, out var i))
+            {
+                i = windows.Count;
+                windows.Add(w);
+                windowIndex.Add(w, i);
+            }
+
+            return i;
+        }
+
+        var actions = macro.Actions.Select(a => ActionCodec.ToJson(a, IndexOf, IndexOfWindow).ToJsonString()).ToList();
 
         var sb = new StringBuilder();
         sb.Append("{\n");
@@ -64,6 +78,11 @@ public static class MacroWriter
         Line(sb, "name", JsonValue.Create(macro.Name));
         Line(sb, "capabilities", new JsonArray([.. macro.Capabilities.Select(c => (JsonNode?)JsonValue.Create(c))]));
         List(sb, "monitors", monitors.Select(MonitorJson).ToList());
+        if (windows.Count > 0)
+        {
+            List(sb, "windows", windows.Select(WindowJson).ToList());
+        }
+
         List(sb, "streams", macro.Streams.Select(s => Manifest(s.Key, s.Value)).ToList());
         List(sb, "images", macro.Images.Select(i => Manifest(ImageName(i.Key), i.Value)).ToList());
         foreach (var (k, v) in macro.Extra)
@@ -89,6 +108,16 @@ public static class MacroWriter
         ["h"] = m.Bounds.Height,
         ["dpi"] = m.Dpi,
         ["primary"] = m.Primary,
+    }.ToJsonString();
+
+    private static string WindowJson(WindowRef w) => new JsonObject
+    {
+        ["title"] = w.Title,
+        ["class"] = w.ClassName,
+        ["process"] = w.Process,
+        ["w"] = w.Width,
+        ["h"] = w.Height,
+        ["dpi"] = w.Dpi,
     }.ToJsonString();
 
     private static string Manifest(string name, byte[] data) =>

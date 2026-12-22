@@ -44,6 +44,11 @@ public partial class PreviewWindow : Window
             SummaryText.Text += Environment.NewLine + string.Format(CultureInfo.CurrentCulture, Loc.Get("Preview.TypedText"), s.TypedCharacters);
         }
 
+        foreach (var w in Core.Mapping.WindowMapper.WindowsOf(macro.Actions))
+        {
+            SummaryText.Text += Environment.NewLine + string.Format(CultureInfo.CurrentCulture, Loc.Get("Preview.Window"), w, w.Width, w.Height);
+        }
+
         Actions.ItemsSource = MacroPreview.Lines(macro.Actions).ToList();
         if (s.HasCriticalUnknown)
         {

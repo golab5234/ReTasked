@@ -83,6 +83,9 @@ public sealed class TypeTextAction(long timeUs, string text) : MacroAction(timeU
         }
     }
 
+    /// <summary>One line with every hidden character shown as its code (names that come from a file).</summary>
+    public static string Printable(string text) => string.Concat(Visible(text, int.MaxValue));
+
     private static bool Hidden(Rune rune) => rune.Value != ' ' && Rune.GetUnicodeCategory(rune) is UnicodeCategory.Control or UnicodeCategory.Format
         or UnicodeCategory.LineSeparator or UnicodeCategory.ParagraphSeparator or UnicodeCategory.SpaceSeparator or UnicodeCategory.PrivateUse
         or UnicodeCategory.OtherNotAssigned or UnicodeCategory.Surrogate;

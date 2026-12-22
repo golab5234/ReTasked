@@ -3,15 +3,15 @@ using ReTasked.Core.Model;
 
 namespace ReTasked.Core.Rec;
 
-/// <summary>Exports to TinyTask .rec. LOSSY: no wheel, no middle or X buttons, no unknown actions, no pixel waits, no typed text,
+/// <summary>Exports to TinyTask .rec. LOSSY: no wheel, no middle or X buttons, no unknown actions, no pixel waits, no typed text, no positions inside a window,
 /// millisecond timing only; coordinates become logical pixels at the given scale.</summary>
 public static class RecExporter
 {
-    /// <summary>What an export would lose, for the warning before it: the number of pixel waits and typed texts (TinyTask has neither).</summary>
+    /// <summary>What an export would lose, for the warning before it: the number of pixel waits, typed texts and window positions (TinyTask has none).</summary>
     public static int LostActions(Macro macro)
     {
         ArgumentNullException.ThrowIfNull(macro);
-        return macro.Actions.Count(a => a is PixelWaitAction or TypeTextAction);
+        return macro.Actions.Count(a => a is PixelWaitAction or TypeTextAction || Mapping.WindowMapper.TargetOf(a)?.InWindow is not null);
     }
 
     public static byte[] Export(Macro macro, int scalePercent = 100)
@@ -24,6 +24,11 @@ public static class RecExporter
         foreach (var a in macro.Actions)
         {
             var time = unchecked((uint)(a.TimeUs / 1000));
+            if (Mapping.WindowMapper.TargetOf(a)?.InWindow is not null)
+            {
+                continue; // an offset is not a screen position
+            }
+
             switch (a)
             {
                 case KeyAction k:
