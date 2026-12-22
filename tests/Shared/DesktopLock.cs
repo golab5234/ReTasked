@@ -1,3 +1,4 @@
+using System.IO;
 using Xunit;
 
 [assembly: AssemblyFixture(typeof(ReTasked.TestSupport.DesktopLock))]
@@ -5,23 +6,29 @@ using Xunit;
 namespace ReTasked.TestSupport;
 
 /// <summary>The test projects run at the same time, but there is one mouse, one keyboard and one window in front: a project that
-/// uses real input or shows windows keeps the others out while it runs. A semaphore, not a mutex: the fixture may end on another thread.</summary>
+/// uses real input or shows windows keeps the others out while it runs. An open file and not a semaphore: Windows closes it
+/// also when a test process crashes.</summary>
 public sealed class DesktopLock : IDisposable
 {
-    private readonly Semaphore _desktop = new(1, 1, @"Local\ReTasked.Tests.Desktop");
+    private readonly FileStream _desktop;
 
     public DesktopLock()
     {
-        if (!_desktop.WaitOne(TimeSpan.FromMinutes(15)))
+        var path = Path.Combine(Path.GetTempPath(), "ReTasked.Tests.Desktop.lock");
+        var end = DateTime.UtcNow.AddMinutes(15);
+        while (true)
         {
-            _desktop.Dispose();
-            throw new TimeoutException("Another test project did not release the mouse and the keyboard.");
+            try
+            {
+                _desktop = new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+                return;
+            }
+            catch (IOException) when (DateTime.UtcNow < end)
+            {
+                Thread.Sleep(100);
+            }
         }
     }
 
-    public void Dispose()
-    {
-        _desktop.Release();
-        _desktop.Dispose();
-    }
+    public void Dispose() => _desktop.Dispose();
 }
