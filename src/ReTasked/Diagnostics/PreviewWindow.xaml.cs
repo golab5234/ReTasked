@@ -9,10 +9,20 @@ namespace ReTasked.Diagnostics;
 /// Cancel is the default button; a macro with critical unknown actions cannot be played.</summary>
 public partial class PreviewWindow : Window
 {
-    public PreviewWindow(Macro macro)
+    /// <param name="changed">The file was approved before and has other content now.</param>
+    public PreviewWindow(Macro macro, bool changed = false, ResourceDictionary? themeResources = null)
     {
         ArgumentNullException.ThrowIfNull(macro);
+        if (themeResources is not null)
+        {
+            Resources.MergedDictionaries.Add(themeResources);
+        }
+
         InitializeComponent();
+        if (changed)
+        {
+            IntroText.Text = Loc.Get("Preview.Changed");
+        }
 
         var s = MacroPreview.Summarise(macro.Actions);
         SummaryText.Text = string.Format(
@@ -28,8 +38,13 @@ public partial class PreviewWindow : Window
         {
             SummaryText.Text += Environment.NewLine + string.Format(CultureInfo.CurrentCulture, Loc.Get("Preview.PixelWaits"), s.PixelWaits);
         }
-        var game = Core.Playback.ActionTranslator.IsGameMode(macro.Actions);
-        Actions.ItemsSource = macro.Actions.Select(action => MacroPreview.Describe(action, game)).ToList();
+
+        if (s.TypedCharacters > 0)
+        {
+            SummaryText.Text += Environment.NewLine + string.Format(CultureInfo.CurrentCulture, Loc.Get("Preview.TypedText"), s.TypedCharacters);
+        }
+
+        Actions.ItemsSource = MacroPreview.Lines(macro.Actions).ToList();
         if (s.HasCriticalUnknown)
         {
             CriticalText.Visibility = Visibility.Visible;

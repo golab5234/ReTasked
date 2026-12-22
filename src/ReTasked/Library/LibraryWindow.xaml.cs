@@ -17,8 +17,9 @@ public partial class LibraryWindow : Window
     private readonly MacroLibrary _library;
     private readonly Action<string> _open;
     private readonly Action _importRec;
+    private readonly MacroShortcuts _shortcuts;
 
-    public LibraryWindow(MacroLibrary library, Action<string> open, Action importRec)
+    public LibraryWindow(MacroLibrary library, Action<string> open, Action importRec, MacroShortcuts? shortcuts = null, ResourceDictionary? themeResources = null)
     {
         ArgumentNullException.ThrowIfNull(library);
         ArgumentNullException.ThrowIfNull(open);
@@ -26,6 +27,12 @@ public partial class LibraryWindow : Window
         _library = library;
         _open = open;
         _importRec = importRec;
+        _shortcuts = shortcuts ?? new MacroShortcuts(LibraryIndex.Load(Path.Combine(library.Folder, "library.json")), library);
+        if (themeResources is not null)
+        {
+            Resources.MergedDictionaries.Add(themeResources);
+        }
+
         InitializeComponent();
         Refresh();
     }
@@ -49,7 +56,13 @@ public partial class LibraryWindow : Window
         }
 
         var shown = Filter(all, SearchBox.Text);
-        List.ItemsSource = shown.Select(e => new Row(e)).ToList();
+        // A shortcut whose file is gone stays visible, so it can be seen and removed.
+        var missing = _shortcuts.Missing;
+        var lost = Filter(missing.Select(f => new LibraryEntry(Path.GetFileNameWithoutExtension(f), Path.Combine(_library.Folder, f), default, 0)), SearchBox.Text);
+        List.ItemsSource = shown.Select(e => new Row(e, _shortcuts.Of(Path.GetFileName(e.Path))?.ToString(), Missing: false))
+            .Concat(lost.Select(e => new Row(e, _shortcuts.Of(Path.GetFileName(e.Path))?.ToString(), Missing: true))).ToList();
+        ShortcutNotice.Text = missing.Count > 0 ? Loc.Get("Library.MissingNotice") : string.Empty;
+        ShortcutNotice.Visibility = missing.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
         CountText.Text = string.Format(CultureInfo.CurrentCulture, Loc.Get("Library.Count"), shown.Count, all.Count);
         OnSelectionChanged(this, null!);
     }
@@ -60,7 +73,8 @@ public partial class LibraryWindow : Window
 
     private void OnSelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        var any = Selected is not null;
+        ShortcutBtn.IsEnabled = Selected is not null;
+        var any = Selected is { Missing: false };
         OpenBtn.IsEnabled = any;
         RenameBtn.IsEnabled = any;
         DuplicateBtn.IsEnabled = any;
@@ -69,9 +83,18 @@ public partial class LibraryWindow : Window
 
     private void OnOpen(object sender, RoutedEventArgs e)
     {
-        if (Selected is { } row)
+        if (Selected is { Missing: false } row)
         {
             _open(row.Entry.Path);
+        }
+    }
+
+    private void OnShortcut(object sender, RoutedEventArgs e)
+    {
+        if (Selected is { } row)
+        {
+            new ShortcutWindow(_shortcuts, Path.GetFileName(row.Entry.Path)) { Owner = this }.ShowDialog();
+            Refresh();
         }
     }
 
@@ -85,7 +108,7 @@ public partial class LibraryWindow : Window
         var prompt = new PromptWindow(Loc.Get("Library.Rename"), Loc.Get("Library.NewName"), row.Entry.Name) { Owner = this };
         if (prompt.ShowDialog() == true)
         {
-            Run(() => _library.Rename(row.Entry.Path, prompt.Value));
+            Run(() => _shortcuts.Rename(row.Entry.Path, prompt.Value));
         }
     }
 
@@ -105,9 +128,14 @@ public partial class LibraryWindow : Window
         }
 
         var text = string.Format(CultureInfo.CurrentCulture, Loc.Get("Library.DeleteAsk"), row.Entry.Name);
+        if (row.Shortcut is not null)
+        {
+            text += Environment.NewLine + Environment.NewLine + string.Format(CultureInfo.CurrentCulture, Loc.Get("Library.DeleteShortcut"), row.Shortcut);
+        }
+
         if (MessageWindow.Show(this, text, Loc.Get("Library.Delete"), MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) == MessageBoxResult.Yes)
         {
-            Run(() => _library.Delete(row.Entry.Path));
+            Run(() => _shortcuts.Delete(row.Entry.Path));
         }
     }
 
@@ -133,14 +161,15 @@ public partial class LibraryWindow : Window
         Refresh();
     }
 
-    private sealed class Row(LibraryEntry entry)
+    private sealed record Row(LibraryEntry Entry, string? Shortcut, bool Missing)
     {
-        public LibraryEntry Entry { get; } = entry;
-
         public string Name => Entry.Name;
 
-        public string Modified => Entry.ModifiedUtc.ToLocalTime().ToString("g", CultureInfo.CurrentCulture);
+        public string Modified => Missing ? Loc.Get("Library.FileMissing") : Entry.ModifiedUtc.ToLocalTime().ToString("g", CultureInfo.CurrentCulture);
 
-        public string SizeText => (Math.Max(1, (Entry.Size + 1023) / 1024)).ToString(CultureInfo.CurrentCulture) + " KB";
+        public string SizeText => Missing ? string.Empty : (Math.Max(1, (Entry.Size + 1023) / 1024)).ToString(CultureInfo.CurrentCulture) + " KB";
+
+        /// <summary>What a screen reader says for the row.</summary>
+        public override string ToString() => string.Join(", ", new[] { Name, Shortcut, Modified, SizeText }.Where(s => !string.IsNullOrEmpty(s)));
     }
 }

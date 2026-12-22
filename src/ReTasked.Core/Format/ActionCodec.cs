@@ -13,6 +13,11 @@ internal static class ActionCodec
     private static readonly HashSet<string> DeltaKeys = ["type", "t", "dx", "dy"];
     private static readonly HashSet<string> PixelKeys = ["type", "t", "critical", "x", "y", "color", "tolerance", "timeoutMs", "onTimeout", "hdr", "monitor"];
 
+    private static readonly HashSet<string> TextKeys = ["type", "t", "critical", "text"];
+
+    /// <summary>Type name of typed text, always critical: an older version refuses to play instead of leaving the text out.</summary>
+    public const string TypeTextType = "typeText";
+
     /// <summary>Type name of the pixel wait. It is always written with "critical": true, so an older version refuses to play the macro
     /// instead of silently skipping the wait.</summary>
     public const string PixelWaitType = "waitPixel";
@@ -40,6 +45,9 @@ internal static class ActionCodec
                 break;
             case MouseDeltaAction d:
                 o = new JsonObject { ["type"] = "delta", ["t"] = d.TimeUs, ["dx"] = d.Dx, ["dy"] = d.Dy };
+                break;
+            case TypeTextAction x:
+                o = new JsonObject { ["type"] = TypeTextType, ["t"] = x.TimeUs, ["critical"] = true, ["text"] = x.Text };
                 break;
             case PixelWaitAction p:
                 o = new JsonObject
@@ -112,8 +120,26 @@ internal static class ActionCodec
             "wheel" => new WheelAction(t, MacroJson.ReadInt(o, "delta"), MacroJson.ReadBool(o, "horizontal")) { Extra = MacroJson.Unknown(o, WheelKeys) },
             "delta" => new MouseDeltaAction(t, MacroJson.ReadInt(o, "dx"), MacroJson.ReadInt(o, "dy")) { Extra = MacroJson.Unknown(o, DeltaKeys) },
             PixelWaitType => ReadPixelWait(o, t),
+            TypeTextType => ReadText(o, t),
             _ => new UnknownAction(t, type, (JsonObject)o.DeepClone(), o["critical"] is JsonValue c && c.GetValueKind() == System.Text.Json.JsonValueKind.True),
         };
+    }
+
+    private static TypeTextAction ReadText(JsonObject o, long t)
+    {
+        string text;
+        try
+        {
+            text = MacroJson.ReadString(o, "text");
+        }
+        catch (InvalidOperationException e)
+        {
+            throw new MacroFormatException("macro.json: a text to type has half of a character.", e);
+        }
+
+        return TypeTextAction.Problem(text) is { } problem
+            ? throw new MacroFormatException("macro.json: a text to type is invalid: " + problem + ".")
+            : new TypeTextAction(t, text) { Extra = MacroJson.Unknown(o, TextKeys) };
     }
 
     private static PixelWaitAction ReadPixelWait(JsonObject o, long t)

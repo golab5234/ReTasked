@@ -20,6 +20,7 @@
                 <ComboBoxItem Content="{l:Tr Editor.Delta}"/>
                 <ComboBoxItem Content="{l:Tr Editor.Wheel}"/>
                 <ComboBoxItem Content="{l:Tr Editor.PixelWait}"/>
+                <ComboBoxItem Content="{l:Tr Editor.TypeText}"/>
             </ComboBox>
             <Button x:Name="Insert" Style="{StaticResource TextButton}" Content="{l:Tr Editor.Insert}" Click="OnInsert"/>
             <Button x:Name="Remove" Style="{StaticResource TextButton}" Content="{l:Tr Library.Delete}" Click="OnRemove"/>
@@ -93,6 +94,14 @@
                         <ComboBoxItem Content="{l:Tr Editor.X2}"/>
                     </ComboBox>
                     <CheckBox x:Name="Flag" MinHeight="28" Click="OnChoice"/>
+                    <StackPanel x:Name="TextPanel" Visibility="Collapsed">
+                        <TextBlock x:Name="TypedLabel" Style="{StaticResource Text.Body}" Text="{l:Tr Editor.Text.Label}"/>
+                        <TextBox x:Name="TypedText" AcceptsReturn="True" TextWrapping="Wrap" Height="150" VerticalContentAlignment="Top"
+                                 VerticalScrollBarVisibility="Auto" Margin="0,4,0,12"
+                                 AutomationProperties.LabeledBy="{Binding ElementName=TypedLabel}" AutomationProperties.AutomationId="TypedText"/>
+                        <TextBlock x:Name="TextInfo" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"
+                                   AutomationProperties.AutomationId="TextInfo"/>
+                    </StackPanel>
                     <StackPanel x:Name="PixelPanel" Visibility="Collapsed">
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                             <Button x:Name="PickButton" Style="{StaticResource TextButton}" Content="{l:Tr Editor.Pixel.Pick}" Click="OnPick"

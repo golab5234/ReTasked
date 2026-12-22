@@ -9,7 +9,7 @@ namespace ReTasked.Platform.Input;
 
 /// <summary>The SendInput adapter (source of the discipline: AutoHotkey keyboard_mouse.cpp): at most 16 events per call,
 /// the returned count is always checked, every event carries our dwExtraInfo signature, keys go by scancode (+ EXTENDEDKEY),
-/// Pause and NumLock by virtual key (both use scancode 0x45), the wheel keeps its raw signed delta, moves carry MOVE_NOCOALESCE.</summary>
+/// Pause and NumLock by virtual key (both use scancode 0x45), typed text by UTF-16 unit, the wheel keeps its raw signed delta, moves carry MOVE_NOCOALESCE.</summary>
 public sealed unsafe class SendInputSink(InputSignature signature) : IInputSink
 {
     private const int VkPause = 0x13;
@@ -118,6 +118,12 @@ public sealed unsafe class SendInputSink(InputSignature signature) : IInputSink
                 {
                     Type = User32.InputKeyboard,
                     Ki = new KeybdInput { WVk = byVk ? (ushort)e.Vk : (ushort)0, WScan = (ushort)e.Scan, DwFlags = flags, DwExtraInfo = extra },
+                };
+            case InputKind.Unicode:
+                return new Native.Input
+                {
+                    Type = User32.InputKeyboard,
+                    Ki = new KeybdInput { WScan = (ushort)e.Scan, DwFlags = User32.KeyeventfUnicode | (e.Down ? 0 : User32.KeyeventfKeyUp), DwExtraInfo = extra },
                 };
             case InputKind.MoveAbsolute:
                 return Mouse(e.X, e.Y, 0, User32.MouseeventfMove | User32.MouseeventfAbsolute | User32.MouseeventfVirtualDesk | User32.MouseeventfMoveNoCoalesce, extra);

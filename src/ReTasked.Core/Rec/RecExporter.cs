@@ -3,15 +3,15 @@ using ReTasked.Core.Model;
 
 namespace ReTasked.Core.Rec;
 
-/// <summary>Exports to TinyTask .rec. LOSSY: no wheel, no middle or X buttons, no unknown actions, no pixel waits,
+/// <summary>Exports to TinyTask .rec. LOSSY: no wheel, no middle or X buttons, no unknown actions, no pixel waits, no typed text,
 /// millisecond timing only; coordinates become logical pixels at the given scale.</summary>
 public static class RecExporter
 {
-    /// <summary>What an export would lose, for the warning before it: the number of pixel waits (TinyTask has no waits).</summary>
-    public static int LostPixelWaits(Macro macro)
+    /// <summary>What an export would lose, for the warning before it: the number of pixel waits and typed texts (TinyTask has neither).</summary>
+    public static int LostActions(Macro macro)
     {
         ArgumentNullException.ThrowIfNull(macro);
-        return macro.Actions.Count(a => a is PixelWaitAction);
+        return macro.Actions.Count(a => a is PixelWaitAction or TypeTextAction);
     }
 
     public static byte[] Export(Macro macro, int scalePercent = 100)

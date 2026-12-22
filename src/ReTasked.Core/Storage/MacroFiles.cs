@@ -39,6 +39,15 @@ public static class AtomicFile
         return MacroReader.Read(s);
     }
 
+    /// <summary>Reads a macro and the SHA-256 of exactly the content that was read: nobody can write the file in between.</summary>
+    public static Macro ReadMacro(string path, out string sha256)
+    {
+        using var s = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+        sha256 = Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(s));
+        s.Position = 0;
+        return MacroReader.Read(s);
+    }
+
     /// <summary>A file name made from a macro name: invalid characters replaced, never empty, at most 60 characters.</summary>
     public static string SafeName(string name)
     {

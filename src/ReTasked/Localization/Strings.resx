@@ -356,4 +356,31 @@ Choose another folder now?</value></data>
   <data name="Editor.Pixel.ThenStop" xml:space="preserve"><value>stop</value></data>
   <data name="Editor.Pixel.ThenContinue" xml:space="preserve"><value>continue</value></data>
   <data name="Hotkeys.Problem.UnknownKey" xml:space="preserve"><value>This code is not a key that can be pressed, so it cannot be a shortcut.</value></data>
+  <data name="Library.Shortcut" xml:space="preserve"><value>Shortcut</value></data>
+  <data name="Library.ShortcutButton" xml:space="preserve"><value>Shortcut...</value></data>
+  <data name="Library.ShortcutTitle" xml:space="preserve"><value>Macro shortcut</value></data>
+  <data name="Library.ShortcutHint" xml:space="preserve"><value>Click the field and press the keys. They start this macro from any program. Esc cancels, Delete or Backspace removes the shortcut.</value></data>
+  <data name="Library.ShortcutNone" xml:space="preserve"><value>No shortcut</value></data>
+  <data name="Library.ShortcutRemove" xml:space="preserve"><value>Remove shortcut</value></data>
+  <data name="Library.ShortcutRemoved" xml:space="preserve"><value>This macro has no shortcut now.</value></data>
+  <data name="Library.ShortcutSaved" xml:space="preserve"><value>{0} starts this macro now. It works when nothing is recorded or played.</value></data>
+  <data name="Library.ShortcutMissing" xml:space="preserve"><value>No macro file for the shortcut {0}: it was moved, renamed or deleted</value></data>
+  <data name="Library.ShortcutsOff" xml:space="preserve"><value>These macro shortcuts are off because their keys are used elsewhere: {0}</value></data>
+  <data name="Library.IndexRepaired" xml:space="preserve"><value>Some macro shortcuts could not be read. Check them in the macro library</value></data>
+  <data name="Library.IndexNotSaved" xml:space="preserve"><value>The macro shortcuts could not be saved</value></data>
+  <data name="Library.FileMissing" xml:space="preserve"><value>File missing</value></data>
+  <data name="Library.MissingNotice" xml:space="preserve"><value>A macro with a shortcut is missing. Put the file back or remove its shortcut.</value></data>
+  <data name="Library.DeleteShortcut" xml:space="preserve"><value>Its shortcut {0} will be removed.</value></data>
+  <data name="Hotkeys.Problem.Macro" xml:space="preserve"><value>{0} already starts the macro "{1}".</value></data>
+  <data name="Preview.Changed" xml:space="preserve"><value>This macro changed since you last approved it. Check every action before playing it.</value></data>
+  <data name="Preview.TypedText" xml:space="preserve"><value>Characters of text it types: {0}</value></data>
+  <data name="Editor.TypeText" xml:space="preserve"><value>Type text</value></data>
+  <data name="Editor.Text.Label" xml:space="preserve"><value>Text to type</value></data>
+  <data name="Editor.Text.New" xml:space="preserve"><value>text</value></data>
+  <data name="Editor.Text.Row" xml:space="preserve"><value>Type text ({0}): {1}</value></data>
+  <data name="Editor.Text.Hint" xml:space="preserve"><value>Do not type passwords here: the text is saved in the macro file and anyone who opens it can read it.
+
+Enter starts a new line. The text is saved when you leave the field. Some games do not see text typed this way: use key presses there.</value></data>
+  <data name="Editor.Text.Held" xml:space="preserve"><value>A key or mouse button is held here: it stays pressed while the text is typed and can change what a program does with it.</value></data>
+  <data name="Editor.Text.Invalid" xml:space="preserve"><value>The text needs 1 to {0} characters without control characters.</value></data>
 </root>

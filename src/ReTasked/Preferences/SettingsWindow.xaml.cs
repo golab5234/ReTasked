@@ -30,7 +30,7 @@ public partial class SettingsWindow : Window
 
     /// <summary>The Shortcuts page, connected to the running program (see <see cref="HotkeysPanel.Bind"/>).</summary>
     public void BindHotkeys(Core.Safety.HotkeySettings keys, bool repaired, Func<Core.Safety.HotkeySettings, IReadOnlyList<Platform.Safety.HotkeyRegistration>?> apply,
-        Action<bool> suspend, Func<bool> idle) => Hotkeys.Bind(keys, repaired, apply, suspend, idle);
+        Action<bool> suspend, Func<bool> idle, Func<IReadOnlyList<(string File, Core.Safety.Hotkey Key)>>? macros = null) => Hotkeys.Bind(keys, repaired, apply, suspend, idle, macros);
 
     /// <summary>Opens a page: false = appearance, true = shortcuts.</summary>
     public void ShowPage(bool hotkeys)

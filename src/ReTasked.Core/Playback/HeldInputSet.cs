@@ -53,7 +53,7 @@ public sealed class HeldInputSet
     {
         lock (_lock)
         {
-            return e.Kind == InputKind.Key ? _keys.ContainsKey(KeyId(e)) : (_buttons & ButtonBit(e.Button)) != 0;
+            return IsHeldUnlocked(e);
         }
     }
 
@@ -78,7 +78,7 @@ public sealed class HeldInputSet
                     continue;
                 }
 
-                if (e.IsRelease && !IsHeldUnlocked(e))
+                if (e.IsRelease && !IsHeldAfter(buffer[..n], e))
                 {
                     continue;
                 }
@@ -196,21 +196,35 @@ public sealed class HeldInputSet
         }
     }
 
-    private static long KeyId(InputEvent e) => (e.Vk & 0xFF) + ((long)(e.Scan & 0xFFFF) << 8) + (e.Extended ? 1L << 24 : 0);
+    private static long KeyId(InputEvent e) => (e.Vk & 0xFF) + ((long)(e.Scan & 0xFFFF) << 8) + (e.Extended ? 1L << 24 : 0) + (e.Kind == InputKind.Unicode ? 1L << 25 : 0);
 
     private static int ButtonBit(MouseButton b) => 1 << (int)b;
 
     private bool IsHeldUnlocked(InputEvent e) =>
-        e.Kind == InputKind.Key ? _keys.ContainsKey(KeyId(e)) : (_buttons & ButtonBit(e.Button)) != 0;
+        e.Kind is InputKind.Key or InputKind.Unicode ? _keys.ContainsKey(KeyId(e)) : (_buttons & ButtonBit(e.Button)) != 0;
+
+    /// <summary>Held once the events before it in the same call are sent (typed text presses and releases in one call).</summary>
+    private bool IsHeldAfter(ReadOnlySpan<InputEvent> before, InputEvent e)
+    {
+        for (var i = before.Length - 1; i >= 0; i--)
+        {
+            if (before[i] == e with { Down = before[i].Down })
+            {
+                return before[i].Down;
+            }
+        }
+
+        return IsHeldUnlocked(e);
+    }
 
     private void Apply(InputEvent e)
     {
         switch (e.Kind)
         {
-            case InputKind.Key when e.Down:
+            case InputKind.Key or InputKind.Unicode when e.Down:
                 _keys[KeyId(e)] = e;
                 break;
-            case InputKind.Key:
+            case InputKind.Key or InputKind.Unicode:
                 _keys.Remove(KeyId(e));
                 break;
             case InputKind.Button when e.Down:

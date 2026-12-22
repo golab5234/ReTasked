@@ -228,6 +228,7 @@ SectionEnd
 Section /o "un.$(SecUnData)" UnData
   ; Settings and logs only. Recordings (history, drafts, emergency copies) and saved macros are never deleted.
   Delete "${DATADIR}\settings.json"
+  Delete "${DATADIR}\library.json"
   Delete "${DATADIR}\logs\*.*"
   RMDir "${DATADIR}\logs"
   RMDir "${DATADIR}"

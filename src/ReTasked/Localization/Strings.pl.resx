@@ -356,4 +356,31 @@ Wybrać teraz inny folder?</value></data>
   <data name="Editor.Pixel.ThenStop" xml:space="preserve"><value>zatrzymaj</value></data>
   <data name="Editor.Pixel.ThenContinue" xml:space="preserve"><value>kontynuuj</value></data>
   <data name="Hotkeys.Problem.UnknownKey" xml:space="preserve"><value>Ten kod nie jest klawiszem, który da się nacisnąć, więc nie może być skrótem.</value></data>
+  <data name="Library.Shortcut" xml:space="preserve"><value>Skrót</value></data>
+  <data name="Library.ShortcutButton" xml:space="preserve"><value>Skrót...</value></data>
+  <data name="Library.ShortcutTitle" xml:space="preserve"><value>Skrót do makra</value></data>
+  <data name="Library.ShortcutHint" xml:space="preserve"><value>Kliknij pole i naciśnij klawisze. Uruchomią to makro z każdego programu. Esc anuluje, Delete lub Backspace usuwa skrót.</value></data>
+  <data name="Library.ShortcutNone" xml:space="preserve"><value>Brak skrótu</value></data>
+  <data name="Library.ShortcutRemove" xml:space="preserve"><value>Usuń skrót</value></data>
+  <data name="Library.ShortcutRemoved" xml:space="preserve"><value>To makro nie ma już skrótu.</value></data>
+  <data name="Library.ShortcutSaved" xml:space="preserve"><value>{0} uruchamia teraz to makro. Działa, gdy nic się nie nagrywa ani nie odtwarza.</value></data>
+  <data name="Library.ShortcutMissing" xml:space="preserve"><value>Brak pliku makra dla skrótu {0}: został przeniesiony, zmienił nazwę lub go usunięto</value></data>
+  <data name="Library.ShortcutsOff" xml:space="preserve"><value>Te skróty do makr są wyłączone, bo ich klawisze są zajęte: {0}</value></data>
+  <data name="Library.IndexRepaired" xml:space="preserve"><value>Części skrótów do makr nie dało się odczytać. Sprawdź je w bibliotece makr</value></data>
+  <data name="Library.IndexNotSaved" xml:space="preserve"><value>Nie udało się zapisać skrótów do makr</value></data>
+  <data name="Library.FileMissing" xml:space="preserve"><value>Brak pliku</value></data>
+  <data name="Library.MissingNotice" xml:space="preserve"><value>Brakuje pliku makra, które ma skrót. Przywróć plik albo usuń skrót.</value></data>
+  <data name="Library.DeleteShortcut" xml:space="preserve"><value>Jego skrót {0} zostanie usunięty.</value></data>
+  <data name="Hotkeys.Problem.Macro" xml:space="preserve"><value>{0} uruchamia już makro "{1}".</value></data>
+  <data name="Preview.Changed" xml:space="preserve"><value>To makro zmieniło się, odkąd je zatwierdzono. Sprawdź każdą akcję przed odtworzeniem.</value></data>
+  <data name="Preview.TypedText" xml:space="preserve"><value>Znaki tekstu, który wpisze: {0}</value></data>
+  <data name="Editor.TypeText" xml:space="preserve"><value>Wpisz tekst</value></data>
+  <data name="Editor.Text.Label" xml:space="preserve"><value>Tekst do wpisania</value></data>
+  <data name="Editor.Text.New" xml:space="preserve"><value>tekst</value></data>
+  <data name="Editor.Text.Row" xml:space="preserve"><value>Wpisz tekst ({0}): {1}</value></data>
+  <data name="Editor.Text.Hint" xml:space="preserve"><value>Nie wpisuj tu haseł: tekst zapisuje się w pliku makra i przeczyta go każdy, kto go otworzy.
+
+Enter zaczyna nową linię. Tekst zapisuje się po wyjściu z pola. Część gier nie widzi tekstu wpisywanego w ten sposób: użyj tam naciśnięć klawiszy.</value></data>
+  <data name="Editor.Text.Held" xml:space="preserve"><value>W tym miejscu klawisz lub przycisk myszy jest wciśnięty: pozostanie wciśnięty podczas wpisywania i może zmienić działanie programu.</value></data>
+  <data name="Editor.Text.Invalid" xml:space="preserve"><value>Tekst musi mieć od 1 do {0} znaków, bez znaków sterujących.</value></data>
 </root>

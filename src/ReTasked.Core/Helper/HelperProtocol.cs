@@ -106,13 +106,13 @@ public static class HelperProtocol
         for (var i = 0; i < events.Length; i++)
         {
             var s = payload.Slice(i * EventSize, EventSize);
-            if (s[0] > (byte)InputKind.Wheel || (s[1] & ~7) != 0 || s[2] > (byte)MouseButton.X2 || s[3] != 0 || BinaryPrimitives.ReadInt32LittleEndian(s[16..]) != 0)
+            if (s[0] > (byte)InputKind.Unicode || (s[1] & ~7) != 0 || s[2] > (byte)MouseButton.X2 || s[3] != 0 || BinaryPrimitives.ReadInt32LittleEndian(s[16..]) != 0)
             {
                 return null;
             }
 
             var vk = BinaryPrimitives.ReadUInt16LittleEndian(s[4..]);
-            if (vk > 0xFF)
+            if (vk > 0xFF || (s[0] == (byte)InputKind.Unicode && (vk != 0 || (s[1] & ~2) != 0)))
             {
                 return null;
             }

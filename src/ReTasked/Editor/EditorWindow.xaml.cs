@@ -29,10 +29,10 @@ public partial class EditorWindow : Window
     private bool _applied;
     private static CultureInfo Culture => CultureInfo.CurrentCulture;
     private readonly record struct Fields(string Delay, string Hold, string First, string Second, bool Flag, int Button, KeyChoiceItem? Key,
-        string Color, string Tolerance, string Timeout, int OnTimeout);
+        string Color, string Tolerance, string Timeout, int OnTimeout, string Text);
     private Fields _original;
     private Fields Current => new(Delay.Text, Hold.Text, First.Text, Second.Text, Flag.IsChecked == true,
-        ButtonChoice.SelectedIndex, KeyChoice.SelectedItem as KeyChoiceItem, ColorBox.Text, ToleranceBox.Text, TimeoutBox.Text, OnTimeoutChoice.SelectedIndex);
+        ButtonChoice.SelectedIndex, KeyChoice.SelectedItem as KeyChoiceItem, ColorBox.Text, ToleranceBox.Text, TimeoutBox.Text, OnTimeoutChoice.SelectedIndex, TypedText.Text);
 
     /// <summary>Nothing is recorded or played (set by the app): pointing a pixel reads keys in this window only then.</summary>
     public Func<bool>? CanPick { get; set; }
@@ -57,6 +57,7 @@ public partial class EditorWindow : Window
             WheelAction w => $"{Loc.Get(w.Horizontal ? "Editor.Horizontal" : "Editor.Wheel")} {w.Delta}",
             PixelWaitAction p => string.Format(Culture, Loc.Get("Editor.Pixel.Row"), p.ColorText, p.Tolerance, p.X, p.Y, Seconds(p.TimeoutMs),
                 Loc.Get(p.OnTimeout == PixelTimeoutAction.Stop ? "Editor.Pixel.ThenStop" : "Editor.Pixel.ThenContinue")),
+            TypeTextAction x => string.Format(Culture, Loc.Get("Editor.Text.Row"), x.Text.Length, TypeTextAction.Visible(x.Text, 60).First() + (x.Text.Length > 60 ? "..." : "")),
             _ => MacroPreview.Describe(action),
         };
         public override string ToString() => Time + " ms  " + Description;
@@ -162,7 +163,13 @@ public partial class EditorWindow : Window
                 OnTimeoutChoice.SelectedIndex = (int)pixel.OnTimeout;
                 PixelInfo.Text = PixelNotes(pixel, i);
             }
-            bool coordinates = single && a is not KeyAction && !(a is MouseButtonAction && _edit.GameMode);
+            TextPanel.Visibility = VisibleIf(single && a is TypeTextAction);
+            if (a is TypeTextAction text)
+            {
+                TypedText.Text = text.Text;
+                TextInfo.Text = (_edit.InsideHeldInput(i) ? Loc.Get("Editor.Text.Held") + Environment.NewLine + Environment.NewLine : "") + Loc.Get("Editor.Text.Hint");
+            }
+            bool coordinates = single && a is not (KeyAction or TypeTextAction) && !(a is MouseButtonAction && _edit.GameMode);
             First.Visibility = FirstLabel.Visibility = VisibleIf(coordinates);
             Second.Visibility = SecondLabel.Visibility = VisibleIf(coordinates && a is not WheelAction);
             ButtonChoice.Visibility = VisibleIf(single && a is MouseButtonAction);
@@ -211,9 +218,18 @@ public partial class EditorWindow : Window
             MouseDeltaAction => new MouseDeltaAction(0, x, y),
             WheelAction => new WheelAction(0, x, f.Flag),
             PixelWaitAction p => BuildPixel(p, x, y, f),
+            TypeTextAction => BuildText(f.Text),
             _ => null,
         };
         return (updated is not null && _edit.EditRow(_selection[0], updated, delay, hold)) || Invalid();
+    }
+
+    private TypeTextAction? BuildText(string typed)
+    {
+        var text = TypeTextAction.Normalise(typed);
+        if (TypeTextAction.Problem(text) is null) { return new TypeTextAction(0, text); }
+        TextInfo.Text = string.Format(Culture, Loc.Get("Editor.Text.Invalid"), TypeTextAction.MaxLength);
+        return null;
     }
 
     /// <summary>The edited wait; a moved point takes the monitor it is on now and that monitor's HDR state. Null when a value is wrong.</summary>
@@ -418,7 +434,7 @@ public partial class EditorWindow : Window
             History(e.Key == Key.Z);
             e.Handled = true;
         }
-        else if (e.OriginalSource is TextBox && e.Key is Key.Enter or Key.Escape)
+        else if (e.OriginalSource is TextBox box && (e.Key == Key.Escape || (e.Key == Key.Enter && box != TypedText)))
         {
             if (e.Key == Key.Escape) { LoadFields(); } else { SaveFields(); }
             e.Handled = true;
@@ -454,12 +470,14 @@ public partial class EditorWindow : Window
             2 => new MouseButtonAction(0, MouseButton.Left, true, target),
             3 => new MouseDeltaAction(0, 0, 0),
             4 => new WheelAction(0, 120, false),
-            _ => NewPixelWait(monitor),
+            5 => NewPixelWait(monitor),
+            _ => new TypeTextAction(0, Loc.Get("Editor.Text.New")),
         };
         if (_edit.Insert(index, action, 0))
         {
             Refresh([index]);
-            Delay.Focus();
+            if (action is TypeTextAction) { TypedText.Focus(); TypedText.SelectAll(); }
+            else { Delay.Focus(); }
         }
         else { Status.Text = Loc.Get("State.MixedMoves"); }
     }

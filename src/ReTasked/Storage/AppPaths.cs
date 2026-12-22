@@ -18,6 +18,9 @@ public sealed class AppPaths
 
     public string Settings => Path.Combine(LocalRoot, "settings.json");
 
+    /// <summary>Shortcuts and consents of the macros in the library.</summary>
+    public string LibraryIndex => Path.Combine(LocalRoot, "library.json");
+
     public string Drafts => Path.Combine(LocalRoot, "drafts");
 
     public string History => Path.Combine(LocalRoot, "history");

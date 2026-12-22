@@ -4,7 +4,7 @@ namespace ReTasked.Core.Model;
 
 /// <summary>Counts computed by our own code from the PARSED actions (never from a field in the file), for the preview shown
 /// before the first playback of a macro that came from outside.</summary>
-public sealed record PreviewSummary(int KeyPresses, int Clicks, int Moves, int WindowSwitchKeys, int UnknownActions, bool HasCriticalUnknown, long DurationUs, int PixelWaits = 0);
+public sealed record PreviewSummary(int KeyPresses, int Clicks, int Moves, int WindowSwitchKeys, int UnknownActions, bool HasCriticalUnknown, long DurationUs, int PixelWaits = 0, int TypedCharacters = 0);
 
 /// <summary>A faithful, line-per-action listing of a macro and its summary.</summary>
 public static class MacroPreview
@@ -21,7 +21,7 @@ public static class MacroPreview
     public static PreviewSummary Summarise(IReadOnlyList<MacroAction> actions)
     {
         ArgumentNullException.ThrowIfNull(actions);
-        int keys = 0, clicks = 0, moves = 0, switches = 0, unknown = 0, pixels = 0;
+        int keys = 0, clicks = 0, moves = 0, switches = 0, unknown = 0, pixels = 0, typed = 0;
         var critical = false;
         var altDown = false;
         foreach (var a in actions)
@@ -58,10 +58,31 @@ public static class MacroPreview
                 case PixelWaitAction:
                     pixels++;
                     break;
+                case TypeTextAction x:
+                    typed += x.Text.Length;
+                    break;
             }
         }
 
-        return new PreviewSummary(keys, clicks, moves, switches, unknown, critical, actions.Count == 0 ? 0 : actions[^1].TimeUs, pixels);
+        return new PreviewSummary(keys, clicks, moves, switches, unknown, critical, actions.Count == 0 ? 0 : actions[^1].TimeUs, pixels, typed);
+    }
+
+    /// <summary>The preview of the whole macro, action by action; a typed text goes on in as many lines as it needs, never shortened.</summary>
+    public static IEnumerable<string> Lines(IReadOnlyList<MacroAction> actions)
+    {
+        ArgumentNullException.ThrowIfNull(actions);
+        var game = Playback.ActionTranslator.IsGameMode(actions);
+        foreach (var a in actions)
+        {
+            yield return Describe(a, game);
+            if (a is TypeTextAction x)
+            {
+                foreach (var line in TypeTextAction.Visible(x.Text, 80))
+                {
+                    yield return "        " + line;
+                }
+            }
+        }
     }
 
     public static string Describe(MacroAction action) => Describe(action, false);
@@ -80,6 +101,7 @@ public static class MacroPreview
             PixelWaitAction p => string.Create(
                 CultureInfo.InvariantCulture,
                 $"wait for colour {p.ColorText} (+-{p.Tolerance}) at ({p.X}, {p.Y}), up to {p.TimeoutMs / 1000.0:0.#} s, then {(p.OnTimeout == PixelTimeoutAction.Stop ? "stop" : "continue")}"),
+            TypeTextAction x => string.Create(CultureInfo.InvariantCulture, $"type text ({x.Text.Length} characters):"),
             UnknownAction u => "unknown action \"" + u.Type + "\"" + (u.Critical ? " (critical: playback refused)" : " (skipped)"),
             _ => action.GetType().Name,
         };

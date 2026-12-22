@@ -37,6 +37,7 @@ public partial class App : Application
     private RecordingHistory? _history;
     private DiagnosticsWindow? _diagnostics;
     private Library.LibraryWindow? _library;
+    private Library.MacroShortcuts? _shortcuts;
     private Editor.EditorWindow? _editor;
     private Preferences.SettingsWindow? _preferences;
     private readonly CultureInfo _systemCulture = CultureInfo.CurrentUICulture;
@@ -177,6 +178,21 @@ public partial class App : Application
 
         session.ApplyHotkeys(_settings.Hotkeys); // the saved shortcuts (checked when read), before anything shows a key
 
+        var index = LibraryIndex.Load(_paths.LibraryIndex);
+        _shortcuts = new Library.MacroShortcuts(index, new MacroLibrary(_paths.MacrosRoot))
+        {
+            Apply = session.ApplyMacroHotkeys,
+            ProgramKeys = () => session.Hotkeys,
+            Suspend = session.SuspendHotkeys,
+            Idle = () => session.Mode == SessionMode.Idle,
+            StopTicket = () => session.StopTicket,
+            Play = session.PlayLibrary,
+            Ask = (macro, changed) => PreviewDialog(macro, changed),
+            Message = (key, arg) => Shell?.ShowMessage(key, arg),
+        };
+        var macrosOff = _shortcuts.ApplyAll();
+        _keeper.Saved += (macro, path) => _shortcuts.Saved(path, session.LastMacroTrusted && ReferenceEquals(session.LastMacro, macro));
+
         window.Attach(session);
         WireSession(window, session);
         _heartbeat = new DispatcherTimer(TimeSpan.FromSeconds(1), DispatcherPriority.Normal, (_, _) => session.Heartbeat(), Dispatcher);
@@ -189,6 +205,14 @@ public partial class App : Application
         else if (_settings.HotkeysRepaired)
         {
             window.ShowMessage("Hotkeys.Repaired");
+        }
+        else if (index.Repaired || index.Unreadable)
+        {
+            window.ShowMessage("Library.IndexRepaired");
+        }
+        else if (macrosOff.Count > 0)
+        {
+            window.ShowMessage("Library.ShortcutsOff", string.Join(", ", macrosOff));
         }
 
         // A draft left by a crash or power loss goes into the history, so it is never lost.
@@ -225,7 +249,7 @@ public partial class App : Application
             _smoke.DiagnosticsFactory = () => new DiagnosticsWindow(session, _hooks);
             _smoke.ExtraWindows = () =>
             [
-                ("library.png", new Library.LibraryWindow(new Core.Storage.MacroLibrary(_paths.MacrosRoot), _ => { }, () => { })),
+                ("library.png", new Library.LibraryWindow(new Core.Storage.MacroLibrary(_paths.MacrosRoot), _ => { }, () => { }, _shortcuts)),
                 ("editor.png", new Editor.EditorWindow(new Macro
                 {
                     Actions = { new KeyAction(0, 65, 30, false, true), new KeyAction(80500, 65, 30, false, false), new WheelAction(240000, 120, false) },
@@ -258,6 +282,7 @@ public partial class App : Application
             Dispatcher.BeginInvoke(CommitRecordings);
         };
         session.PreviewRequired += m => Dispatcher.BeginInvoke(() => Preview(m));
+        session.MacroHotkeyPressed += (key, ticket) => Dispatcher.BeginInvoke(() => _ = _shortcuts?.Pressed(key, ticket));
         window.SaveRequested += (_, _) => _keeper?.SaveAs();
         window.ClicksOnlyChanged += (_, on) =>
         {
@@ -318,7 +343,7 @@ public partial class App : Application
 
     private void Preview(Macro macro)
     {
-        if (new PreviewWindow(macro) { Owner = Shell }.ShowDialog() == true && _session is { } s)
+        if (PreviewDialog(macro, changed: false) && _session is { } s)
         {
             if (s.TrustMacro(macro))
             {
@@ -326,6 +351,8 @@ public partial class App : Application
             }
         }
     }
+
+    private bool PreviewDialog(Macro macro, bool changed) => new PreviewWindow(macro, changed) { Owner = Shell }.ShowDialog() == true;
 
     private void OnHandedOver(string[] args)
     {
@@ -494,7 +521,7 @@ public partial class App : Application
             return;
         }
 
-        _library = new Library.LibraryWindow(new Core.Storage.MacroLibrary(_paths.MacrosRoot), OpenFile, () => AskOpen(Loc.Get("Open.FilterRec")));
+        _library = new Library.LibraryWindow(new Core.Storage.MacroLibrary(_paths.MacrosRoot), OpenFile, () => AskOpen(Loc.Get("Open.FilterRec")), _shortcuts);
         _library.Show();
     }
 
@@ -532,6 +559,7 @@ public partial class App : Application
         }
 
         var results = session.ApplyHotkeys(keys);
+        _shortcuts?.ApplyAll(); // a macro shortcut that collided with the old keys may work now
         _settings.Hotkeys = keys;
         _settings.HotkeysRepaired = false;
         Shell?.RefreshHotkeys();
@@ -550,7 +578,8 @@ public partial class App : Application
         _preferences = new Preferences.SettingsWindow(_settings, ApplySettings);
         if (_session is { } session)
         {
-            _preferences.BindHotkeys(session.Hotkeys, _settings.HotkeysRepaired, ChangeHotkeys, session.SuspendHotkeys, () => session.Mode == SessionMode.Idle);
+            _preferences.BindHotkeys(session.Hotkeys, _settings.HotkeysRepaired, ChangeHotkeys, session.SuspendHotkeys, () => session.Mode == SessionMode.Idle,
+                () => _shortcuts?.All ?? []);
         }
 
         _preferences.Closed += (_, _) => Shell?.Wake();

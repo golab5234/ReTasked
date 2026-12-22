@@ -65,13 +65,15 @@ public sealed class MacroSession : IDisposable
     private Thread? _player;
     private volatile HotkeySettings _settings = HotkeySettings.Default;
     private volatile bool _hotkeysSuspended;
+    private volatile IReadOnlyList<Hotkey> _macroKeys = [];
+    private int _stopRequests;
 
     public MacroSession(HookThread hooks, DraftStore? draft = null)
     {
         _hooks = hooks;
         _draft = draft;
         _sink = new SendInputSink(_signature);
-        _filter = new HookEventFilter(_signature) { OwnHotkeyVks = OwnVks, OwnChords = _settings.Chords };
+        _filter = new HookEventFilter(_signature) { OwnHotkeyVks = OwnVks, OwnChords = OwnChords };
         _exitGuard = ExitGuard.Install(_held, _sink, _filter, _stop);
     }
 
@@ -136,7 +138,7 @@ public sealed class MacroSession : IDisposable
         {
             _settings = settings;
             _filter.OwnHotkeyVks = OwnVks;
-            _filter.OwnChords = settings.Chords;
+            _filter.OwnChords = OwnChords;
             _poller.StopVk = settings.EmergencyStop?.Vk ?? 0;
             ApplyCorner();
         }
@@ -146,7 +148,70 @@ public sealed class MacroSession : IDisposable
             DetachHelper(); // a helper that did not take the new stop key must not keep watching the old one
         }
 
-        return _hotkeysSuspended ? _hotkeys.Results : _hotkeys.Apply(settings);
+        return _hotkeysSuspended ? _hotkeys.Results : _hotkeys.Apply(settings, _macroKeys);
+    }
+
+    /// <summary>Replaces the shortcuts of the library macros. They act only while nothing is recorded or played and, like the program's
+    /// own shortcuts, are never recorded or replayed. Returns the RegisterHotKey results.</summary>
+    public IReadOnlyList<MacroHotkeyRegistration> ApplyMacroHotkeys(IReadOnlyList<Hotkey> keys)
+    {
+        ArgumentNullException.ThrowIfNull(keys);
+        if (keys.Distinct().Count() != keys.Count || HotkeyRules.MacroConflict(_settings, keys) is not null)
+        {
+            throw new ArgumentException("The macro shortcuts break the rules.", nameof(keys));
+        }
+
+        lock (_gate)
+        {
+            _macroKeys = [.. keys];
+            _filter.OwnHotkeyVks = OwnVks;
+            _filter.OwnChords = OwnChords;
+        }
+
+        if (!_hotkeysSuspended)
+        {
+            _hotkeys.Apply(_settings, _macroKeys);
+        }
+
+        return _hotkeys.MacroResults;
+    }
+
+    public IReadOnlyList<Hotkey> MacroHotkeys => _macroKeys;
+
+    /// <summary>A macro shortcut was pressed while idle (registrar thread), with the ticket for <see cref="PlayLibrary"/>.</summary>
+    public event Action<Hotkey, int>? MacroHotkeyPressed;
+
+    /// <summary>Grows with every stop request: a stop pressed while a macro file is still being read cancels its start.</summary>
+    public int StopTicket => Volatile.Read(ref _stopRequests);
+
+    internal void OnMacroHotkey(Hotkey key)
+    {
+        if (CaptureShortcut is { } capture)
+        {
+            capture(key.Vk);
+            return;
+        }
+
+        if (Mode == SessionMode.Idle && !_hotkeysSuspended)
+        {
+            MacroHotkeyPressed?.Invoke(key, StopTicket);
+        }
+    }
+
+    /// <summary>Plays a library macro the user approved, with the playback options of the bar. The macro in memory is kept.
+    /// False when it did not start: something is recorded or played, or Stop was pressed since <paramref name="ticket"/>.</summary>
+    public bool PlayLibrary(Macro macro, int ticket)
+    {
+        lock (_gate)
+        {
+            if (Mode != SessionMode.Idle || ticket != StopTicket)
+            {
+                return false;
+            }
+
+            Play(macro, null, ticket);
+            return Mode != SessionMode.Idle;
+        }
     }
 
     /// <summary>While a shortcut is being typed in the settings: no shortcut acts (RegisterHotKey off, hook commands ignored) so the
@@ -160,7 +225,7 @@ public sealed class MacroSession : IDisposable
 
         _hotkeysSuspended = suspend;
         // The stop key stays registered: it is in no other shortcut, so typing a shortcut never needs it to reach the window.
-        _hotkeys.Apply(suspend ? new HotkeySettings(null, null, _settings.EmergencyStop, Bar: []) : _settings);
+        _hotkeys.Apply(suspend ? new HotkeySettings(null, null, _settings.EmergencyStop, Bar: []) : _settings, suspend ? [] : _macroKeys);
     }
 
     public bool HotkeysSuspended => _hotkeysSuspended;
@@ -197,7 +262,10 @@ public sealed class MacroSession : IDisposable
     /// <summary>For tests: the filter that keeps the program's own keys out of recordings.</summary>
     internal HookEventFilter Filter => _filter;
 
-    private IReadOnlySet<int> OwnVks => new HashSet<int>(_settings.Vks) { PauseKeyboardVk };
+    private IReadOnlySet<int> OwnVks =>
+        new HashSet<int>(_settings.Vks.Concat(_macroKeys.Where(k => k.Modifiers == HotkeyModifiers.None).Select(k => k.Vk))) { PauseKeyboardVk };
+
+    private IReadOnlySet<Hotkey> OwnChords => new HashSet<Hotkey>(_settings.Chords.Concat(_macroKeys.Where(k => k.Modifiers != HotkeyModifiers.None)));
 
     private IInputSink ActiveSink => _helper is { IsAlive: true } h ? h : _sink;
 
@@ -297,9 +365,10 @@ public sealed class MacroSession : IDisposable
         _raw.MouseReport = OnRaw;
         var hotkeysOk = _hotkeys.Start(TimeSpan.FromSeconds(2));
         _hotkeys.Pressed += Command;
+        _hotkeys.MacroPressed += OnMacroHotkey;
         if (hotkeysOk)
         {
-            _hotkeys.Apply(_settings);
+            _hotkeys.Apply(_settings, _macroKeys);
         }
 
         _poller.Session = _session;
@@ -469,7 +538,7 @@ public sealed class MacroSession : IDisposable
     /// <summary>Plays a generated macro (the autoclicker) through the same engine and stop layers; the last recording is kept.</summary>
     public void PlayGenerated(Macro macro, int loops) => Play(macro, loops);
 
-    private void Play(Macro? generated, int? loops)
+    private void Play(Macro? generated, int? loops, int? startTicket = null)
     {
         lock (_gate)
         {
@@ -478,6 +547,7 @@ public sealed class MacroSession : IDisposable
                 return;
             }
 
+            var ticket = startTicket ?? StopTicket;
             if ((generated ?? LastMacro) is not { Actions.Count: > 0 } macro)
             {
                 Changed?.Invoke(Mode, "State.NothingToPlay", RecordHint);
@@ -504,6 +574,11 @@ public sealed class MacroSession : IDisposable
             }
 
             _stop.Reset();
+            if (StopTicket != ticket)
+            {
+                return; // Stop was pressed after the start was asked for (it counts before it sets the flag, so the reset cannot hide it)
+            }
+
             if (TargetWindow != 0 && !WindowList.BringToFront(TargetWindow))
             {
                 Changed?.Invoke(Mode, "State.TargetGone", null);
@@ -519,7 +594,7 @@ public sealed class MacroSession : IDisposable
             var options = new PlaybackOptions
             {
                 OwnHotkeyVks = OwnVks,
-                OwnChords = _settings.Chords,
+                OwnChords = OwnChords,
                 WaitForModifierRelease = true,
                 Loops = loops ?? Loops,
                 SpeedPermille = SpeedPermille,
@@ -533,6 +608,7 @@ public sealed class MacroSession : IDisposable
     /// <summary>Stop button, tray, F12: immediate stop of playback or end of recording.</summary>
     public void Stop(string reason)
     {
+        Interlocked.Increment(ref _stopRequests);
         _stop.Request(StopMode.Immediately, reason);
         lock (_gate)
         {
