@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.12.0.schema.json
 PackageIdentifier: golab5234.ReTasked
-PackageVersion: 0.6.0
+PackageVersion: 0.7.0
 Platform:
 - Windows.Desktop
 MinimumOSVersion: 10.0.19041.0
@@ -19,7 +19,7 @@ Dependencies:
   - PackageIdentifier: Microsoft.DotNet.DesktopRuntime.10
 Installers:
 - Architecture: x64
-  InstallerUrl: https://github.com/golab5234/ReTasked/releases/download/v0.6.0/ReTasked-0.6.0-slim-setup-x64.exe
-  InstallerSha256: 55A418F7168B1F05B11489CC3071B17D0E5D56D5CCE410B3D59A113F7D540C64
+  InstallerUrl: https://github.com/golab5234/ReTasked/releases/download/v0.7.0/ReTasked-0.7.0-slim-setup-x64.exe
+  InstallerSha256: FB19256E921F844D59B822EBD38A83B3BB201359C75CA51B755631C74B78DF46
 ManifestType: installer
 ManifestVersion: 1.12.0
