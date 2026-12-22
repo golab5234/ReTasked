@@ -9,7 +9,7 @@ Current stage: **0/1 - releases are UNSIGNED.** Every release says so in its not
 | 1. 0.x unsigned | installer + portable ZIP, SHA256SUMS, build attestation; README section "Windows warnings and Smart App Control" | several public releases and independent mentions |
 | 2. Application | free code signing from SignPath Foundation is requested for the executables, DLLs, input helper and installer | a decision exists |
 | 2b. Reserves | Microsoft Store (MSIX) pilot; a paid certificate only if needed | stage 2 refused or too slow |
-| 3. winget | manifest after a signature and a clean Defender and VirusTotal scan | |
+| 3. winget | the manifest is ready in `packaging/winget`; submitted after a signature and a clean Defender and VirusTotal scan | |
 
 ## After approval
 Free code signing provided by SignPath.io, certificate by SignPath Foundation. Releases are signed only from tags `v*` on the protected `main` branch, built on GitHub-hosted runners, and every signing request needs manual approval.

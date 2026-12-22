@@ -1,0 +1,33 @@
+{
+    "version": "0.5.0",
+    "description": "Mouse and keyboard macro recorder with an editor, colour waits and an auto clicker.",
+    "homepage": "https://github.com/golab5234/ReTasked",
+    "license": "MIT",
+    "notes": "ReTasked needs the .NET Desktop Runtime 10. Close ReTasked before an update.",
+    "suggest": {
+        ".NET Desktop Runtime 10": "versions/windowsdesktop-runtime-10.0"
+    },
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/golab5234/ReTasked/releases/download/v0.5.0/ReTasked-0.5.0-slim-portable-x64.zip",
+            "hash": "9dde70b200dfe2ccd14a492ad2d0ff7a55252a557f28510f8b28ffe20d9ed45a"
+        }
+    },
+    "shortcuts": [
+        [
+            "ReTasked.exe",
+            "ReTasked"
+        ]
+    ],
+    "checkver": "github",
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/golab5234/ReTasked/releases/download/v$version/ReTasked-$version-slim-portable-x64.zip",
+                "hash": {
+                    "url": "https://github.com/golab5234/ReTasked/releases/download/v$version/SHA256SUMS-slim"
+                }
+            }
+        }
+    }
+}

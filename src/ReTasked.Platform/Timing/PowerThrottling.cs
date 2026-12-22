@@ -11,7 +11,11 @@ public static unsafe class PowerThrottling
     private const uint Both = Kernel32.ProcessPowerThrottlingExecutionSpeed | Kernel32.ProcessPowerThrottlingIgnoreTimerResolution;
 
     /// <summary>HighQoS for the playback duration.</summary>
-    public static bool OptOut() => Set(Both, 0);
+    public static bool OptOut() => OptOut(Set);
+
+    /// <summary>Windows 10 does not know IGNORE_TIMER_RESOLUTION and refuses the whole call, so it gets the part it knows
+    /// (it never ignores the timer resolution of a hidden window anyway).</summary>
+    internal static bool OptOut(Func<uint, uint, bool> set) => set(Both, 0) || set(Kernel32.ProcessPowerThrottlingExecutionSpeed, 0);
 
     /// <summary>Back to the default: Windows decides.</summary>
     public static bool Restore() => Set(0, 0);

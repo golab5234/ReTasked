@@ -2,12 +2,17 @@
 
 # ReTasked
 
+[![Release](https://img.shields.io/github/v/release/golab5234/ReTasked?label=release)](https://github.com/golab5234/ReTasked/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/golab5234/ReTasked/total?label=downloads)](https://github.com/golab5234/ReTasked/releases)
+[![Licence: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![Platform: Windows 10 / 11](https://img.shields.io/badge/platform-Windows%2010%20%2F%2011-blue)](#download)
+
 **Record it once. Replay it any time.**
 
-A small, free macro recorder for Windows 11. Farm, craft or fill in forms once,<br>
-and ReTasked repeats your clicks and keys for you.
+A small, free mouse and keyboard macro recorder for Windows 10 and 11.<br>
+Record clicks and keys once, edit any step, and let ReTasked repeat them.
 
-<a href="https://github.com/golab5234/ReTasked/releases/download/v0.5.0/ReTasked-0.5.0-slim-setup-x64.exe"><img src="docs/screenshots/button-installer.png" width="300" alt="Download the ReTasked installer for Windows 11, 4.2 MB"></a>
+<a href="https://github.com/golab5234/ReTasked/releases/download/v0.5.0/ReTasked-0.5.0-slim-setup-x64.exe"><img src="docs/screenshots/button-installer.png" width="300" alt="Download the ReTasked installer for Windows 10 and 11, 4.2 MB"></a>
 &nbsp;
 <a href="https://github.com/golab5234/ReTasked/releases/download/v0.5.0/ReTasked-0.5.0-slim-portable-x64.zip"><img src="docs/screenshots/button-portable.png" width="300" alt="Download the portable ReTasked ZIP, 14 MB"></a>
 
@@ -41,12 +46,9 @@ A fish bites when it wants, and a page loads when it is ready. Pick a point on t
 
 Give a saved macro its own shortcut and start it from any program, without opening it first.
 
-<picture>
-  <source media="(prefers-color-scheme: light)" srcset="docs/screenshots/library-light.png">
-  <img src="docs/screenshots/library-dark.png" width="760" alt="The macro library: a list of five macros. Farm loop starts with F6, Fishing with F7 and Greeting in chat with Ctrl+Shift+G.">
-</picture>
+<img src="docs/screenshots/library.png" width="860" alt="The macro library: a list of five macros. Farm loop starts with F6, Fishing with F7 and Greeting in chat with Ctrl+Shift+G.">
 
-<sub>The toolbar and editor in the animations are the real ReTasked interface. The games are drawn examples. Before you use a macro in a game, [check that its rules allow it](#faq).</sub>
+<sub>The toolbar, editor and library in the pictures are the real ReTasked interface. The games are drawn examples. Before you use a macro in a game, [check that its rules allow it](#faq).</sub>
 
 ### More that comes with it
 
@@ -60,7 +62,32 @@ Give a saved macro its own shortcut and start it from any program, without openi
 | **Simpler mouse path** | Remove needless mouse moves from a recording. Clicks, drags and pauses stay. |
 | **Macro library** | Search, rename and duplicate your macros. Deleted ones go to a trash folder. |
 | **TinyTask files** | Open your old `.rec` recordings and save them as ReTasked macros. |
+| **English and Polish** | The whole program, the installer and every message are in both languages. Switch in Settings. |
 | **Always a way out** | <kbd>F12</kbd> or moving the mouse into a screen corner stops playback, and held keys are released. |
+
+## Common use cases
+
+- **Forms and office work.** Record one pass through a form, an export or a renaming job, then repeat it. **Type text** fills in fields without the clipboard.
+- **Games and programs that react to the screen.** The macro waits until a pixel has the colour of a bite, a ready skill or a finished loading bar. No guessed delays.
+- **Timing of keys and shortcuts.** A combo or a key sequence runs too early or too late? Change that one delay in milliseconds and play it again.
+- **Old TinyTask macros.** Open the `.rec` file, set the resolution and scaling it was recorded with, fix what no longer fits and save it as `.retask`.
+
+## ReTasked vs TinyTask
+
+| | ReTasked | TinyTask 1.77 |
+| --- | --- | --- |
+| Edit single steps and delays without a new recording | Yes | No [1] |
+| Wait for a pixel colour | Yes | No |
+| Clicks relative to a window | Yes | No |
+| Opens TinyTask `.rec` files | Yes, and saves them as `.retask` | Yes, its own format |
+| High DPI and modern resolutions | Works in physical pixels on every monitor | Toolbar enlarged for 1440p and 4K; positions are stored in scaled pixels [2] |
+| Built-in auto clicker | Yes | No, only a recording in a loop |
+| Compiles a macro to EXE | No | Yes |
+| Size | 4.2 MB, needs .NET 10 | 36 KB, needs nothing |
+| Official download | This repository only, with SHA-256 sums and build attestations | tinytask.net; other sites use similar names, and the download page lists no checksums |
+| Source code | Open, MIT | Closed, freeware |
+
+<sub>Checked in December 2026 on [tinytask.net](https://tinytask.net). "No" means that neither the site nor the revision history lists the feature. [1] The site also offers a separate "With Editor" build, which is not covered here. [2] Seen in recordings made at 150% scaling. ReTasked is not affiliated with TinyTask.</sub>
 
 ## Your first macro in one minute
 
@@ -73,26 +100,46 @@ Want it ten times? Open **Options** on the toolbar and set **Repeat** to 10. Cli
 
 ## Download
 
-ReTasked needs **Windows 11 x64, version 25H2 or newer**.
+ReTasked needs **Windows 10 (version 2004, build 19041) or newer, or any Windows 11, x64**.
 
-| | Installer | Portable ZIP |
-| --- | --- | --- |
-| **ReTasked** (Slim) - uses the [.NET Desktop Runtime 10](https://aka.ms/dotnet/10.0/windowsdesktop-runtime-win-x64.exe) on your PC | [**EXE, 4.2 MB**](https://github.com/golab5234/ReTasked/releases/download/v0.5.0/ReTasked-0.5.0-slim-setup-x64.exe) | [**ZIP, 14 MB**](https://github.com/golab5234/ReTasked/releases/download/v0.5.0/ReTasked-0.5.0-slim-portable-x64.zip) |
-| **Full** - .NET included, for a PC without internet or without .NET | [EXE, 85 MB](https://github.com/golab5234/ReTasked/releases/download/v0.5.0/ReTasked-0.5.0-setup-x64.exe) | [ZIP, 106 MB](https://github.com/golab5234/ReTasked/releases/download/v0.5.0/ReTasked-0.5.0-portable-x64.zip) |
+> Version 0.5.0 was built for Windows 11 only. Windows 10 support comes with the next release.
 
-Both have the same features, in English and Polish. The .NET runtime is a free 60 MB download from Microsoft that you install once.
+**Slim**, uses the [.NET Desktop Runtime 10](https://aka.ms/dotnet/10.0/windowsdesktop-runtime-win-x64.exe) (a free 60 MB download from Microsoft, once):
 
-- **Installer** - adds a Start menu shortcut and a normal uninstall entry. It installs for your Windows account only.
-- **Portable ZIP** - extract the whole archive to a folder and open `ReTasked.exe`. Keep the other files next to it.
-- **Upgrading** - close ReTasked first. To switch from an installed Full edition to Slim, uninstall Full and keep your data.
+- [ReTasked-0.5.0-slim-setup-x64.exe](https://github.com/golab5234/ReTasked/releases/download/v0.5.0/ReTasked-0.5.0-slim-setup-x64.exe) - installer, 4.2 MB
+- [ReTasked-0.5.0-slim-portable-x64.zip](https://github.com/golab5234/ReTasked/releases/download/v0.5.0/ReTasked-0.5.0-slim-portable-x64.zip) - portable, 14 MB
 
-[What's new](CHANGELOG.md) &nbsp;|&nbsp; [All releases](https://github.com/golab5234/ReTasked/releases)
+**Full**, brings its own .NET, for a PC without internet:
+
+- [ReTasked-0.5.0-setup-x64.exe](https://github.com/golab5234/ReTasked/releases/download/v0.5.0/ReTasked-0.5.0-setup-x64.exe) - installer, 85 MB
+- [ReTasked-0.5.0-portable-x64.zip](https://github.com/golab5234/ReTasked/releases/download/v0.5.0/ReTasked-0.5.0-portable-x64.zip) - portable, 106 MB
+
+With [Scoop](https://scoop.sh):
+
+```powershell
+scoop install https://raw.githubusercontent.com/golab5234/ReTasked/main/packaging/scoop/retasked.json
+```
+
+With winget, once the package is accepted into the public catalogue (it is not there yet):
+
+```powershell
+winget install golab5234.ReTasked
+```
+
+The features are the same everywhere. The installer works for your Windows account only and adds a normal uninstall entry. For the portable version, extract the whole ZIP and open `ReTasked.exe`. Close ReTasked before you upgrade. To switch from an installed Full edition to Slim, uninstall Full and keep your data.
+
+[What's new](CHANGELOG.md) &nbsp;|&nbsp; [Latest release](https://github.com/golab5234/ReTasked/releases/latest) &nbsp;|&nbsp; [All releases](https://github.com/golab5234/ReTasked/releases)
 
 ## Windows warnings and Smart App Control
 
-ReTasked has no code signature yet. SmartScreen may show a warning, and Smart App Control may block the app. Keep Windows protections on. If Windows blocks ReTasked, [read the guidance for antivirus alerts](docs/ANTIVIRUS.md).
+ReTasked has no code signature yet, so SmartScreen may show a warning and Smart App Control may block the app. The project plans to apply for free signing through SignPath Foundation. The application has not been sent yet. See the [code signing policy](CODE_SIGNING.md) for the current status.
 
-You can check that your file is the one published here. Open PowerShell in your download folder and run
+Keep Windows protections on. If Windows blocks ReTasked, read the [guidance for antivirus alerts](docs/ANTIVIRUS.md).
+
+<details>
+<summary>Verify file checksums and GitHub attestation</summary>
+
+Open PowerShell in your download folder and run
 
 ```powershell
 Get-FileHash .\ReTasked-0.5.0-slim-setup-x64.exe -Algorithm SHA256
@@ -100,8 +147,7 @@ Get-FileHash .\ReTasked-0.5.0-slim-setup-x64.exe -Algorithm SHA256
 
 Use your own file name in the command. Compare the whole hash with its entry in [SHA256SUMS-slim](https://github.com/golab5234/ReTasked/releases/download/v0.5.0/SHA256SUMS-slim), or in [SHA256SUMS](https://github.com/golab5234/ReTasked/releases/download/v0.5.0/SHA256SUMS) for the Full version. If they differ, do not run the file.
 
-<details>
-<summary>Verify where the file was built with the GitHub CLI</summary>
+The [GitHub CLI](https://cli.github.com) shows where the file was built:
 
 ```powershell
 gh attestation verify .\ReTasked-0.5.0-slim-setup-x64.exe --repo golab5234/ReTasked --signer-workflow golab5234/ReTasked/.github/workflows/slim.yml
@@ -212,7 +258,7 @@ Click the minus sign to minimize it and restore it from the tray or taskbar. To 
 
 **Is it really free?** Yes. ReTasked is open source under the [MIT licence](LICENSE), with no paid version.
 
-**Does it work on Windows 10?** No. It needs Windows 11 x64, version 25H2 or newer.
+**Does it work on Windows 10?** From the next release on, yes: Windows 10 x64, version 2004 (build 19041) or newer. Version 0.5.0 was built for Windows 11 only. Microsoft ended support for most Windows 10 editions in October 2025, so problems that exist only there may stay unfixed.
 
 **Can I use macros in games?** Check the game's rules first. Some games block synthetic input or penalise automation. If macros are allowed but the mouse does not move, try Game mode and the Input Tester in Diagnostics. ReTasked uses Windows `SendInput` and has no kernel driver or hidden input mode.
 
@@ -224,13 +270,10 @@ Click the minus sign to minimize it and restore it from the tray or taskbar. To 
 
 **How do I report a bug or suggest something?** In Diagnostics, select **Copy report**, review the redacted text and [open an issue](https://github.com/golab5234/ReTasked/issues/new/choose). For security issues, follow the [private reporting instructions](SECURITY.md).
 
-## Code signing policy
+<details>
+<summary>Building from source</summary>
 
-The project plans to apply for code signing through SignPath Foundation. See the [code signing policy](CODE_SIGNING.md) for the current status and approval process.
-
-## Building from source
-
-Needs the .NET SDK from `global.json` and Windows 11. NSIS 3.12 or newer (3.13.0 in CI) only for the installer.
+Needs the .NET SDK from `global.json` and Windows 10 or 11. NSIS 3.12 or newer (3.13.0 in CI) only for the installer.
 
 ```powershell
 dotnet build ReTasked.slnx -c Release
@@ -239,6 +282,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/build-installer.ps1
 ```
 
 `verify.ps1` builds without warnings and runs the tests. `build-installer.ps1` publishes the program and writes the installer and the ZIP to `artifacts/release`. More in [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+</details>
 
 ## Licence
 

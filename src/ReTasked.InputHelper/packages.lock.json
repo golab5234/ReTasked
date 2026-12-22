@@ -1,7 +1,7 @@
 {
   "version": 2,
   "dependencies": {
-    "net10.0-windows10.0.22621": {
+    "net10.0-windows10.0.19041": {
       "Microsoft.NET.ILLink.Tasks": {
         "type": "Direct",
         "requested": "[10.0.16, )",
@@ -14,10 +14,10 @@
       "retasked.platform": {
         "type": "Project",
         "dependencies": {
-          "ReTasked.Core": "[0.1.0, )"
+          "ReTasked.Core": "[0.5.0, )"
         }
       }
     },
-    "net10.0-windows10.0.22621/win-x64": {}
+    "net10.0-windows10.0.19041/win-x64": {}
   }
 }

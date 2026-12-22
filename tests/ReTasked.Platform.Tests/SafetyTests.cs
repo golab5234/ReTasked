@@ -195,6 +195,27 @@ public sealed class SafetyTests
     }
 
     [Fact]
+    public void M2_060_A_Windows_without_the_timer_flag_still_leaves_efficiency_mode()
+    {
+        const uint ExecutionSpeed = 1, IgnoreTimer = 4;
+        var calls = new List<(uint Control, uint State)>();
+        Assert.True(PowerThrottling.OptOut((control, state) =>
+        {
+            calls.Add((control, state));
+            return (control & IgnoreTimer) == 0; // Windows 10 refuses a mask with a flag it does not know
+        }));
+        Assert.Equal([(ExecutionSpeed | IgnoreTimer, 0u), (ExecutionSpeed, 0u)], calls);
+
+        calls.Clear();
+        Assert.True(PowerThrottling.OptOut((control, state) =>
+        {
+            calls.Add((control, state));
+            return true;
+        }));
+        Assert.Equal([(ExecutionSpeed | IgnoreTimer, 0u)], calls);
+    }
+
+    [Fact]
     public void M1_036_EcoQos_on_our_process_is_detected_and_explained()
     {
         try

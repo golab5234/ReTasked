@@ -44,7 +44,8 @@ public static unsafe class BarNative
     /// <summary>WDA_EXCLUDEFROMCAPTURE: the bar never appears in our own (or any) screenshots. False when Windows refused it.</summary>
     public static bool ExcludeFromCapture(nint hwnd) => User32.SetWindowDisplayAffinity(hwnd, User32.WdaExcludeFromCapture);
 
-    /// <summary>Asks Windows to draw the title bar of a window dark (or light): no bright caption over a dark OLED theme. Best effort, ignored where unsupported.</summary>
+    /// <summary>Asks Windows to draw the title bar of a window dark (or light): no bright caption over a dark OLED theme. Best effort: a Windows 10
+    /// that does not know the attribute returns an error code and keeps the light title bar.</summary>
     public static void SetDarkTitleBar(nint hwnd, bool dark)
     {
         var value = dark ? 1 : 0;

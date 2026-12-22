@@ -1,0 +1,27 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.12.0.schema.json
+PackageIdentifier: golab5234.ReTasked
+PackageVersion: 0.5.0
+PackageLocale: en-US
+Publisher: ReTasked contributors
+PublisherUrl: https://github.com/golab5234
+PublisherSupportUrl: https://github.com/golab5234/ReTasked/issues
+PrivacyUrl: https://github.com/golab5234/ReTasked/blob/main/PRIVACY.md
+PackageName: ReTasked
+PackageUrl: https://github.com/golab5234/ReTasked
+License: MIT
+LicenseUrl: https://github.com/golab5234/ReTasked/blob/main/LICENSE
+Copyright: Copyright (c) 2026 ReTasked contributors
+ShortDescription: Mouse and keyboard macro recorder with an editor, colour waits and an auto clicker.
+Description: Records mouse and keyboard input and plays it back. Every click, key and delay can be edited without a new recording. Macros can wait for a pixel colour, type text, follow a window and start with their own shortcut. Opens TinyTask .rec files. No account, no telemetry.
+Moniker: retasked
+Tags:
+- auto-clicker
+- automation
+- keyboard
+- macro
+- macro-recorder
+- mouse
+- tinytask
+ReleaseNotesUrl: https://github.com/golab5234/ReTasked/releases/tag/v0.5.0
+ManifestType: defaultLocale
+ManifestVersion: 1.12.0

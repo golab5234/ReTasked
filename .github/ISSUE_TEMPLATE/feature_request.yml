@@ -1,4 +1,4 @@
-name: Idea
+name: Feature request
 description: Suggest a feature or an improvement
 labels: [enhancement]
 body:
@@ -6,12 +6,17 @@ body:
     id: problem
     attributes:
       label: What do you want to do that you cannot do now?
+      description: The task, the program or game it is for, and how you do it today.
     validations:
       required: true
   - type: textarea
     id: idea
     attributes:
       label: What would you like to see?
+  - type: input
+    id: version
+    attributes:
+      label: ReTasked version
   - type: markdown
     attributes:
       value: Features that circumvent anti-cheat or hide input injection, and kernel drivers, are out of scope and will be declined.
