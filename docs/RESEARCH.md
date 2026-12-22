@@ -310,7 +310,7 @@ Sources: GitHub Docs pages on [attaching files](https://docs.github.com/en/get-s
 
 ## Windows 10, package managers and the comparison with TinyTask (2026-12-22)
 - .NET 10 [supported systems](https://github.com/dotnet/core/blob/main/release-notes/10.0/supported-os.md): Windows 11 23H2 to 26H1, and of Windows 10 only Enterprise and IoT editions (21H2, 1809, 1607). Windows 10 Home and Pro 22H2 left Microsoft support on 2025-10-14, so the README does not promise a fix for every Windows 10 problem.
-- `PROCESS_POWER_THROTTLING_IGNORE_TIMER_RESOLUTION` came with Windows 11. The documentation does not say what Windows 10 does with an unknown bit in the mask; the program tries again without it when the call fails.
+- `PROCESS_POWER_THROTTLING_IGNORE_TIMER_RESOLUTION` came with Windows 11. The documentation does not say what Windows 10 does with an unknown bit in the mask; the program tries again without it when the call fails. Measured on Windows Server 2022 (build 20348): efficiency mode can be set, but `GetProcessInformation` does not report it back.
 - `WDA_EXCLUDEFROMCAPTURE` exists since Windows 10 version 2004, which is the oldest supported build. High-resolution waitable timers exist since version 1803. `DwmSetWindowAttribute` answers an unknown attribute with an error code, not an exception.
 - Hosted runners have no Windows 10 client. Windows Server 2022 (build 20348) is the closest one: it lacks the calls that came with Windows 11. A real Windows 10 PC is still a manual test.
 - winget: schema 1.12.0, `nullsoft` installer, user scope, `Microsoft.DotNet.DesktopRuntime.10` as a dependency; checked with `winget validate`. Scoop: `suggest` names the runtime, because a hard dependency would need the `versions` bucket.

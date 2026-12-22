@@ -221,6 +221,17 @@ public sealed class SafetyTests
         try
         {
             Assert.True(PowerThrottling.ForceEcoQos());
+            if (PowerThrottling.Read() is not { } forced)
+            {
+                // Windows before 11 sets the state but does not report it: nothing is claimed, and opting out still works.
+                Assert.True(Environment.OSVersion.Version.Build < 22000, "Windows 11 reports the state.");
+                Assert.False(PowerThrottling.CanRead);
+                Assert.False(PowerThrottling.IsEcoQos());
+                Assert.True(PowerThrottling.OptOut());
+                return;
+            }
+
+            Assert.Equal((1u, 1u), forced);
             Assert.True(PowerThrottling.IsEcoQos());
             Assert.Contains(PowerThrottling.Check(), l => l.Contains("Efficiency mode", StringComparison.Ordinal));
             Assert.True(PowerThrottling.OptOut());

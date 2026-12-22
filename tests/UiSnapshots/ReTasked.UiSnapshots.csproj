@@ -17,4 +17,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\ReTasked\ReTasked.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <Compile Include="..\Shared\DesktopLock.cs" Link="DesktopLock.cs" />
+  </ItemGroup>
 </Project>

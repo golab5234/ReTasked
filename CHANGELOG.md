@@ -9,7 +9,7 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 - Manifests for winget and Scoop in `packaging/`, updated after each release.
 
 ### Fixed
-- On a Windows that does not know the timer setting of Windows 11, the program still turns efficiency mode off for itself.
+- On a Windows that does not know the timer setting of Windows 11, the program still turns efficiency mode off for itself, and Diagnostics says when the state cannot be read.
 
 ## [0.5.0]
 
