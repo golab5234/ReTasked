@@ -39,7 +39,7 @@ Pages and programs do not always load at the same speed. Pick a point on the scr
 
 ### And everything around it
 
-| | |
+| Feature | What it does |
 | --- | --- |
 | **Loop and speed** | Repeat a macro a set number of times or until you stop it, from 0.25x to 8x speed. |
 | **Auto clicker** | Choose the button, place, interval and number of clicks. Nothing to record. |
