@@ -270,16 +270,26 @@ public sealed class MacroEditor
     /// <summary>Ramer-Douglas-Peucker with the distance to the segment (not to its endless line). Both ends of the run always stay.</summary>
     private static void Reduce(List<(int Index, MouseTarget Target)> run, int tolerance, HashSet<int> remove)
     {
+        var points = run.Select(r => ((double)r.Target.X, (double)r.Target.Y)).ToArray(); // side by side in memory: this loop is the hot one
         var parts = new Stack<(int From, int To)>();
         parts.Push((0, run.Count - 1));
         while (parts.TryPop(out var part))
         {
             var far = -1;
             double largest = (double)tolerance * tolerance;
-            for (var i = part.From + 1; i < part.To; i++)
+            if (part.To > part.From + 1)
             {
-                var d = SquaredDistance(run[i].Target, run[part.From].Target, run[part.To].Target);
-                if (d > largest) { (far, largest) = (i, d); }
+                var (ax, ay) = points[part.From];
+                var (dx, dy) = (points[part.To].Item1 - ax, points[part.To].Item2 - ay);
+                var length = (dx * dx) + (dy * dy);
+                for (var i = part.From + 1; i < part.To; i++)
+                {
+                    var (px, py) = (points[i].Item1 - ax, points[i].Item2 - ay);
+                    var t = length == 0 ? 0 : Math.Clamp(((px * dx) + (py * dy)) / length, 0, 1);
+                    var (ex, ey) = (px - (t * dx), py - (t * dy));
+                    var d = (ex * ex) + (ey * ey);
+                    if (d > largest) { (far, largest) = (i, d); }
+                }
             }
             if (far >= 0)
             {
@@ -289,14 +299,6 @@ public sealed class MacroEditor
             }
             for (var i = part.From + 1; i < part.To; i++) { remove.Add(run[i].Index); }
         }
-    }
-
-    private static double SquaredDistance(MouseTarget p, MouseTarget a, MouseTarget b)
-    {
-        double dx = (double)b.X - a.X, dy = (double)b.Y - a.Y, px = (double)p.X - a.X, py = (double)p.Y - a.Y;
-        var length = (dx * dx) + (dy * dy);
-        var t = length == 0 ? 0 : Math.Clamp(((px * dx) + (py * dy)) / length, 0, 1);
-        return ((px - (t * dx)) * (px - (t * dx))) + ((py - (t * dy)) * (py - (t * dy)));
     }
 
     public bool Delete(int index) => Remove([index]);
