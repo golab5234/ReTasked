@@ -11,4 +11,8 @@
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
     <RestoreLockedMode Condition="'$(CI)' == 'true'">true</RestoreLockedMode>
   </PropertyGroup>
+  <!-- WPF paints a text selection over the text by default, so our solid selection colour hid it. False = selection behind the text, and SelectionTextBrush is used. -->
+  <ItemGroup Condition="'$(UseWPF)' == 'true'">
+    <RuntimeHostConfigurationOption Include="Switch.System.Windows.Controls.Text.UseAdornerForTextboxSelectionRendering" Value="false" />
+  </ItemGroup>
 </Project>
