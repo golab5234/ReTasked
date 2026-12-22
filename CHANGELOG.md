@@ -4,6 +4,10 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+## [0.7.0]
+
+Close ReTasked before upgrading. Macros and settings stay as they are.
+
 ### Changed
 - The macro editor has a new window with three parts: add a step, the steps of the macro, and the details of the selected step. Every kind of step has its own button with an icon and a name.
 - Steps are described in plain words, with the pauses between them. Mouse moves that follow each other are shown as one step, for example "Mouse move to (836, 452), 0.8 s", which can be opened to see and change every point. The macro file and the playback stay the same.
