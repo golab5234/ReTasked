@@ -62,6 +62,13 @@ public static unsafe class BarNative
     public static void MoveTo(nint hwnd, int x, int y) =>
         User32.SetWindowPos(hwnd, 0, x, y, 0, 0, User32.SwpNoSize | User32.SwpNoZOrder | User32.SwpNoActivate);
 
+    /// <summary>Puts a window over the whole rectangle, above all others. Twice: the first call can bring it to a monitor with another scale, and then
+    /// it is resized for that scale.</summary>
+    public static void Cover(nint hwnd, PixelRect r)
+    {
+        for (var i = 0; i < 2; i++) { User32.SetWindowPos(hwnd, -1 /* HWND_TOPMOST */, r.X, r.Y, r.Width, r.Height, User32.SwpNoActivate); }
+    }
+
     public static PixelPoint Cursor() => User32.GetCursorPos(out var p) ? new PixelPoint(p.X, p.Y) : new PixelPoint(int.MinValue, int.MinValue);
 
     public static bool IsTaskbar(PixelPoint point)

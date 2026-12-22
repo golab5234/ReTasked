@@ -4,6 +4,13 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+## [0.7.1]
+
+Close ReTasked before upgrading. Macros and settings stay as they are.
+
+### Added
+- "Point with the mouse" in the macro editor: click the place on the screen where a click or a mouse move should go, and the position is filled in. The program below does not get that click. Esc or the right mouse button cancels. Typing the pixels still works.
+
 ## [0.7.0]
 
 Close ReTasked before upgrading. Macros and settings stay as they are.

@@ -68,6 +68,7 @@ public sealed class Field : HeaderedContentControl
 
     private static IEnumerable<Control> Inputs(object? content) => content switch
     {
+        Button => [], // it has a name of its own
         Control input => [input],
         Panel panel => panel.Children.OfType<UIElement>().SelectMany(Inputs),
         _ => [],

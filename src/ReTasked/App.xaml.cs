@@ -482,8 +482,9 @@ public partial class App : Application
             return;
         }
 
-        if (_editor is { IsVisible: true })
+        if (_editor is not null)
         {
+            _editor.CancelPointing();
             _editor.WindowState = WindowState.Normal;
             _editor.Activate();
             return;
@@ -505,6 +506,7 @@ public partial class App : Application
         });
         var editor = _editor;
         editor.CanPick = () => _session?.Mode == SessionMode.Idle;
+        editor.ChosenWindow = () => _session?.TargetWindow ?? 0;
         editor.BarBounds = () => Shell is { Handle: not 0 } bar ? Platform.Shell.BarNative.WindowRect(bar.Handle) : null;
         _editor.CaptureChanged += active => _session.CaptureShortcut = active
             ? vk => Dispatcher.BeginInvoke(() => editor.CaptureShortcut(vk)) : null;
@@ -711,8 +713,9 @@ public partial class App : Application
             e.Cancel = true;
             return;
         }
-        if (_editor is { IsVisible: true } editor)
+        if (_editor is { } editor)
         {
+            editor.CancelPointing(); // it is hidden while the user points at a place
             editor.Close();
             e.Cancel = editor.IsVisible;
         }
