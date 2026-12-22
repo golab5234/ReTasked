@@ -75,7 +75,7 @@ public sealed class WindowMapper
         var chosenId = chosen == 0 ? null : source.Identify(chosen);
         if (chosen != 0 && (chosenId is null || !windows.Any(w => w.SameProgram(chosenId.ClassName, chosenId.Process))))
         {
-            return (null, OtherKey, windows[0].ToString());
+            return (null, OtherKey, windows[0].ShortName);
         }
 
         var all = source.Visible();
@@ -91,7 +91,7 @@ public sealed class WindowMapper
             var same = all.Where(c => c.Title == w.Title && w.SameProgram(c.ClassName, c.Process)).ToList();
             if (same.Count != 1)
             {
-                return (null, same.Count == 0 ? MissingKey : AmbiguousKey, w.ToString());
+                return (null, same.Count == 0 ? MissingKey : AmbiguousKey, w.ShortName);
             }
 
             result.Add((w, same[0].Handle));
@@ -184,5 +184,5 @@ public sealed class WindowMapper
         return (layout.Monitors.FirstOrDefault(m => m.Bounds.Contains(x, y)) ?? layout.Primary).Dpi;
     }
 
-    private static PlaybackProblemException Problem(string key, WindowPoint at) => new(key, at.Window.ToString());
+    private static PlaybackProblemException Problem(string key, WindowPoint at) => new(key, at.Window.ShortName);
 }

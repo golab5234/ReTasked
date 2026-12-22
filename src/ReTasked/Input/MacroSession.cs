@@ -583,7 +583,8 @@ public sealed class MacroSession : IDisposable
                 return;
             }
 
-            if (ActionTranslator.IsGameMode(macro.Actions) && macro.Actions.Any(a => a is MouseMoveAction))
+            // In Game mode a button presses where the cursor is: a button "inside a window" would skip every check of that window.
+            if (ActionTranslator.IsGameMode(macro.Actions) && macro.Actions.Any(a => a is MouseMoveAction || WindowMapper.TargetOf(a)?.InWindow is not null))
             {
                 Changed?.Invoke(Mode, "State.MixedMoves", null);
                 return;
@@ -772,9 +773,13 @@ public sealed class MacroSession : IDisposable
                 PlaybackOutcome.LimitReached => "State.Limit",
                 _ => "State.Failed",
             };
-            SetMode(SessionMode.Idle, key, warnings.Count > 0 ? string.Join(" ", warnings) : result.Reason);
+            SetMode(SessionMode.Idle, key, EndArgument(result, warnings));
         }
     }
+
+    /// <summary>What the end message names. Power warnings only join the general messages: a message with its own key names a window.</summary>
+    internal static string EndArgument(PlaybackResult result, IReadOnlyList<string> warnings) =>
+        warnings.Count > 0 && result.MessageKey is null ? string.Join(" ", warnings) : result.Reason;
 
     private static string PauseKey(KeyboardPause pause, MouseRecordMode mode) => pause switch
     {
@@ -835,6 +840,11 @@ public sealed class MacroSession : IDisposable
         {
             lock (_gate)
             {
+                if (r.Kind == HookKind.Mouse && _recorder is { Window: { } window } recorder)
+                {
+                    window.Observe(r.Qpc, recorder.Layout);
+                }
+
                 _privacy?.AddHook(r, Stopwatch.GetTimestamp());
             }
         }

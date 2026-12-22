@@ -26,6 +26,9 @@ public sealed record WindowRef(string Title, string ClassName, string Process, i
         : Dpi is < 48 or > 960 ? "its scale is out of range"
         : null;
 
+    /// <summary>For a message on the bar: a long title is cut.</summary>
+    public string ShortName => Title.Length <= 60 ? ToString() : (this with { Title = Title[..57] + "..." }).ToString();
+
     public override string ToString() => $"\"{TypeTextAction.Printable(Title)}\" ({TypeTextAction.Printable(Process)})";
 }
 

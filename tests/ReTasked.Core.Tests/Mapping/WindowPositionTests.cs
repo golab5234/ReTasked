@@ -284,6 +284,30 @@ public sealed class WindowPositionTests
     }
 
     [Fact]
+    public void M2_055_A_very_long_macro_with_window_positions_and_texts_round_trips()
+    {
+        var m = new Macro();
+        for (var i = 0; i < 300_000; i++)
+        {
+            m.Actions.Add(Move(i, i % 800, i % 600, i % 2 == 0 ? Game : Game with { Width = 900 }));
+        }
+
+        m.Actions.AddRange(Enumerable.Range(0, 20).Select(i => new TypeTextAction(300_000_000 + i, new string('\u017C', TypeTextAction.MaxLength))));
+        var file = Write(m);
+        var back = Read(file);
+        Assert.Equal(m.Actions.Count, back.Actions.Count);
+        Assert.Equal(2, back.Actions.Take(300_000).Select(a => WindowMapper.TargetOf(a)!.InWindow!.Window).Distinct().Count());
+        Assert.Equal(TypeTextAction.MaxLength, ((TypeTextAction)back.Actions[^1]).Text.Length);
+    }
+
+    [Fact]
+    public void M2_055_A_title_with_a_broken_character_can_be_saved_and_opened()
+    {
+        var m = new Macro { Actions = { Move(0, 1, 2, Game with { Title = "a\uD800b" }) } };
+        Assert.Equal((1, 2), (WindowMapper.TargetOf(Read(Write(m)).Actions[0])!.X, WindowMapper.TargetOf(m.Actions[0])!.Y));
+    }
+
+    [Fact]
     public void M2_057_Old_window_coordinates_without_a_window_are_recognised()
     {
         var old = CoordinateMapper.InClient(500, 400, Main, new PixelRect(100, 100, 800, 600));
@@ -291,10 +315,26 @@ public sealed class WindowPositionTests
         Assert.False(WindowMapper.HasUnknownWindow([Move(0, 1, 1), new MouseMoveAction(0, MouseTarget.FromScreen(1, 1, Main)), new KeyAction(0, 1, 1, false, true)]));
     }
 
+    [Fact]
+    public void M2_057_A_very_long_title_does_not_fill_the_message()
+    {
+        var w = Game with { Title = new string('x', 1024) };
+        var (_, _, window) = WindowMapper.Find([w], 0, new Desktop());
+        Assert.InRange(window!.Length, 60, 90);
+        Assert.Contains("game.exe", window, StringComparison.Ordinal);
+    }
+
     // ---- recording
 
     private static Recorder Record(Desktop d, nint h, MonitorLayout layout) =>
         new(10_000_000, 0, layout, MouseRecordMode.Desktop) { Window = WindowRecorder.Start(d, h, layout) };
+
+    /// <summary>As in the program: the window is looked at when the event arrives.</summary>
+    private static void Hook(Recorder r, HookRecord e)
+    {
+        r.Window!.Observe(e.Qpc, r.Layout);
+        r.AddHook(e);
+    }
 
     private static HookRecord Mouse(long ms, int message, int x, int y) => HookRecord.Mouse(ms * 10_000, message, x, y, 0);
 
@@ -304,10 +344,10 @@ public sealed class WindowPositionTests
         var d = new Desktop();
         var h = d.Open("My game", x: -1900, y: 250);
         var r = Record(d, h, Three);
-        r.AddHook(Mouse(0, HookRecord.WmMouseMove, -1890, 270));
+        Hook(r, Mouse(0, HookRecord.WmMouseMove, -1890, 270));
         d.Change(h, v => v with { Origin = new PixelPoint(50, -1000), Width = 640 });
-        r.AddHook(Mouse(1, HookRecord.WmLButtonDown, 60, -980));
-        r.AddHook(Mouse(2, HookRecord.WmLButtonUp, 60, -980));
+        Hook(r, Mouse(1, HookRecord.WmLButtonDown, 60, -980));
+        Hook(r, Mouse(2, HookRecord.WmLButtonUp, 60, -980));
         var points = r.Snapshot().Select(a => WindowMapper.TargetOf(a)!.InWindow!).ToList();
         Assert.All(points, p => Assert.Equal((10, 20), (p.X, p.Y)));
         Assert.Equal((800, 144), (points[0].Window.Width, points[0].Window.Dpi));
@@ -321,11 +361,11 @@ public sealed class WindowPositionTests
         var d = new Desktop();
         var h = d.Open("My game");
         var r = Record(d, h, Three);
-        r.AddHook(Mouse(0, HookRecord.WmLButtonDown, 150, 90));
+        Hook(r, Mouse(0, HookRecord.WmLButtonDown, 150, 90));
         d.Change(h, v => v with { Origin = new PixelPoint(110, 100) });
-        r.AddHook(Mouse(10, HookRecord.WmMouseMove, 160, 90));
-        r.AddHook(Mouse(20, HookRecord.WmLButtonUp, 160, 90));
-        r.AddHook(Mouse(30, HookRecord.WmMouseMove, 160, 90));
+        Hook(r, Mouse(10, HookRecord.WmMouseMove, 160, 90));
+        Hook(r, Mouse(20, HookRecord.WmLButtonUp, 160, 90));
+        Hook(r, Mouse(30, HookRecord.WmMouseMove, 160, 90));
         Assert.Equal([(50, -10), (60, -10), (60, -10), (50, -10)], r.Snapshot().Select(a => WindowMapper.TargetOf(a)!.InWindow!).Select(p => (p.X, p.Y)));
     }
 
@@ -337,10 +377,10 @@ public sealed class WindowPositionTests
         var r = Record(d, h, Three);
         d.Change(h, v => v with { Minimised = true, Origin = new PixelPoint(-32000, -32000), Width = 0, Height = 0 });
         Assert.Null(WindowRecorder.Start(d, h, Three));
-        r.AddHook(Mouse(0, HookRecord.WmMouseMove, 110, 120));
+        Hook(r, Mouse(0, HookRecord.WmMouseMove, 110, 120));
         d.Windows.Clear();
         Assert.Null(WindowRecorder.Start(d, h, Three));
-        r.AddHook(Mouse(1, HookRecord.WmMouseMove, 110, 120));
+        Hook(r, Mouse(1, HookRecord.WmMouseMove, 110, 120));
         Assert.All(r.Snapshot(), a => Assert.Equal((10, 20), (WindowMapper.TargetOf(a)!.X, WindowMapper.TargetOf(a)!.Y)));
     }
 
@@ -349,10 +389,29 @@ public sealed class WindowPositionTests
     {
         var d = new Desktop();
         var r = Record(d, d.Open("My game"), Three);
-        r.AddHook(Mouse(0, HookRecord.WmLButtonDown, 2000, 900));
-        r.AddHook(Mouse(50, HookRecord.WmLButtonUp, 2000, 900));
+        Hook(r, Mouse(0, HookRecord.WmLButtonDown, 2000, 900));
+        Hook(r, Mouse(50, HookRecord.WmLButtonUp, 2000, 900));
         r.ExcludeClick(60 * 10_000, new PixelPoint(2001, 900));
         Assert.Empty(r.Snapshot());
+    }
+
+    [Fact]
+    public void M2_056_Events_stored_late_use_the_place_the_window_had_when_they_happened()
+    {
+        // The password check holds events back; meanwhile the user drags the window by its title bar.
+        var d = new Desktop();
+        var h = d.Open("My game");
+        var r = Record(d, h, Three);
+        var held = new List<HookRecord>();
+        foreach (var (e, x) in new[] { (Mouse(0, HookRecord.WmLButtonDown, 150, 90), 100), (Mouse(10, HookRecord.WmMouseMove, 350, 90), 300), (Mouse(20, HookRecord.WmLButtonUp, 350, 90), 300), (Mouse(30, HookRecord.WmMouseMove, 350, 90), 500) })
+        {
+            r.Window!.Observe(e.Qpc, Three);
+            held.Add(e);
+            d.Change(h, v => v with { Origin = new PixelPoint(x, 100) });
+        }
+
+        held.ForEach(e => r.AddHook(e));
+        Assert.Equal([(50, -10), (250, -10), (250, -10), (50, -10)], r.Snapshot().Select(a => WindowMapper.TargetOf(a)!.InWindow!).Select(p => (p.X, p.Y)));
     }
 
     // ---- preview and editor

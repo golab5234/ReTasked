@@ -95,6 +95,18 @@ public sealed partial class WindowSourceTests
             DestroyWindow(cover);
         }
 
+        // An overlay that lets clicks through (layered and transparent, as game overlays are) covers nothing.
+        var overlay = CreateWindowExW(0x8 | 0x80 | 0x08000000 | 0x80000 | 0x20, "STATIC", "overlay", 0x80000000 | 0x10000000 | SsNotify, o.X + 100, o.Y + 100, 80, 80, 0, 0, 0, 0);
+        try
+        {
+            Assert.True(SetLayeredWindowAttributes(overlay, 0, 200, 2));
+            Assert.True(source.Reaches(hwnd, new PixelPoint(o.X + 120, o.Y + 120)));
+        }
+        finally
+        {
+            DestroyWindow(overlay);
+        }
+
         var owned = CreateWindowExW(0x8 | 0x80 | 0x08000000, "STATIC", "dialog", 0x80000000 | 0x10000000 | SsNotify, o.X + 100, o.Y + 100, 80, 80, hwnd, 0, 0, 0);
         try
         {
@@ -113,8 +125,8 @@ public sealed partial class WindowSourceTests
         var layout = Win32MonitorSource.Current();
         var recorder = WindowRecorder.Start(source, hwnd, layout)!;
         var origin = source.View(hwnd)!.Origin;
-        var down = recorder.Target(origin.X + 33, origin.Y + 44, MouseButton.Left, true, layout);
-        var up = recorder.Target(origin.X + 33, origin.Y + 44, MouseButton.Left, false, layout);
+        var down = recorder.Target(0, origin.X + 33, origin.Y + 44, MouseButton.Left, true);
+        var up = recorder.Target(1, origin.X + 33, origin.Y + 44, MouseButton.Left, false);
         MacroAction[] actions = [new MouseButtonAction(0, MouseButton.Left, true, down), new MouseButtonAction(20_000, MouseButton.Left, false, up)];
 
         Assert.True(MoveWindow(hwnd, 200, 240, 420, 320, true));
@@ -156,6 +168,10 @@ public sealed partial class WindowSourceTests
     [LibraryImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static partial bool MoveWindow(nint hwnd, int x, int y, int w, int h, [MarshalAs(UnmanagedType.Bool)] bool repaint);
+
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool SetLayeredWindowAttributes(nint hwnd, uint key, byte alpha, uint flags);
 
     [LibraryImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]

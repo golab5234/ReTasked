@@ -228,7 +228,7 @@ public sealed class Recorder(long frequency, long startQpc, MonitorLayout layout
     {
         if (Window is { } window)
         {
-            return window.Target(r.X, r.Y, button, down, Layout);
+            return window.Target(r.Qpc, r.X, r.Y, button, down);
         }
 
         var current = Layout;
