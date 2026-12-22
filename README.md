@@ -4,8 +4,8 @@
 
 **Record it once. Replay it any time.**
 
-A small, free macro recorder for Windows 11. It repeats your clicks and typing,<br>
-and you can fix any step without recording again.
+A small, free macro recorder for Windows 11. Farm, craft or fill in forms once,<br>
+and ReTasked repeats your clicks and keys for you.
 
 <a href="https://github.com/golab5234/ReTasked/releases/download/v0.4.0/ReTasked-0.4.0-slim-setup-x64.exe"><img src="docs/screenshots/button-installer.png" width="300" alt="Download the ReTasked installer for Windows 11, 4.2 MB"></a>
 &nbsp;
@@ -13,7 +13,7 @@ and you can fix any step without recording again.
 
 Uses the free [Microsoft .NET Desktop Runtime 10](https://aka.ms/dotnet/10.0/windowsdesktop-runtime-win-x64.exe). If your PC does not have it, ReTasked offers the download when you start it.
 
-<img src="docs/screenshots/demo-record-play.gif" width="860" alt="Animation: a person records approving one invoice: click Record, type a category, click Approve, click Stop. After Play is pressed, ReTasked approves the other five invoices by itself.">
+<img src="docs/screenshots/demo-record-play.gif" width="860" alt="Animation: in a farm game a person clicks Record, harvests six pumpkin plots, waits for them to grow back and clicks Stop. With Loop on, ReTasked plays three more rounds by itself until F12 is pressed.">
 
 <kbd>F10</kbd> record &nbsp;&nbsp; <kbd>F9</kbd> play &nbsp;&nbsp; <kbd>F12</kbd> stop
 
@@ -27,17 +27,17 @@ Uses the free [Microsoft .NET Desktop Runtime 10](https://aka.ms/dotnet/10.0/win
 
 ### Fix one step, keep the rest
 
-Every click, key and pause is a row you can change. Shorten a pause, move a click, swap a key or delete a step. Undo works too.
+One key came too late? You do not have to record it all again. Every click, key and pause is a row you can change, move or delete. Undo works too.
 
-<img src="docs/screenshots/demo-edit-pause.gif" width="860" alt="Animation: a macro types NOTES with a 750 ms pause before T. In the macro editor the delay is changed to 100, the later keys move up and the macro takes 0.66 seconds instead of 1.31.">
+<img src="docs/screenshots/demo-edit-pause.gif" width="860" alt="Animation: a macro presses Q, W, E, R and F in a training game. A 750 ms pause before E breaks the combo. In the macro editor the delay is changed to 100 and all five hits land.">
 
 ### Wait for the screen, not for a timer
 
-Pages and programs do not load at the same speed every day. Pick a point on the screen and its colour, and the macro waits until that colour appears.
+A fish bites when it wants, and a page loads when it is ready. Pick a point on the screen and its colour, and the macro waits until that colour appears.
 
-<img src="docs/screenshots/demo-wait-colour.gif" width="860" alt="Animation: a macro refreshes a report, waits until a point on the page turns green and saves. On Monday it waits 1 second and on Tuesday 3.6 seconds. The macro is the same.">
+<img src="docs/screenshots/demo-wait-colour.gif" width="860" alt="Animation: in a fishing game a macro casts the line, waits until a green sign appears at one point on the screen and reels in. The first fish bites after 1 second and the second after 3 seconds.">
 
-<sub>The toolbar and editor in the animations are the real ReTasked interface. The invoices and the report are examples.</sub>
+<sub>The toolbar and editor in the animations are the real ReTasked interface. The games are drawn examples. Before you use a macro in a game, [check that its rules allow it](#faq).</sub>
 
 ### More that comes with it
 
