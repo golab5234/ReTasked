@@ -10,9 +10,6 @@ on:
       tag:
         description: Release tag, for example v0.5.0
         required: true
-      minimum_os:
-        description: Oldest Windows of that release (0.5.0 and older need 10.0.22621.0)
-        default: 10.0.19041.0
 
 permissions: {}
 
@@ -28,7 +25,6 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       TAG: ${{ inputs.tag || github.event.release.tag_name }}
-      MINIMUM_OS: ${{ inputs.minimum_os || '10.0.19041.0' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -42,7 +38,7 @@ jobs:
           gh release download $env:TAG --pattern SHA256SUMS-slim --dir sums
           if ($LASTEXITCODE -ne 0) { exit 1 }
           $date = ([datetime]$release.publishedAt).ToUniversalTime().ToString('yyyy-MM-dd')
-          & ./tools/update-packaging.ps1 -Version $env:TAG.Substring(1) -Sums sums -ReleaseDate $date -MinimumOS $env:MINIMUM_OS
+          & ./tools/update-packaging.ps1 -Version $env:TAG.Substring(1) -Sums sums -ReleaseDate $date
           exit $LASTEXITCODE
       - name: Validate with winget
         shell: powershell
@@ -62,7 +58,9 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git switch -c $branch
+          if ($LASTEXITCODE -ne 0) { exit 1 }
           git commit -m ('chore: package manifests for ' + $env:TAG.Substring(1))
+          if ($LASTEXITCODE -ne 0) { exit 1 }
           git push origin $branch
           if ($LASTEXITCODE -ne 0) { exit 1 }
           $url = $env:GITHUB_SERVER_URL + '/' + $env:GITHUB_REPOSITORY + '/compare/main...' + $branch + '?expand=1'

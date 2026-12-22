@@ -4,6 +4,10 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+## [0.6.0]
+
+Close ReTasked before upgrading. Macros and settings stay as they are.
+
 ### Added
 - Windows 10 support: the program is built for Windows 10 version 2004 (build 19041) and newer, and for every Windows 11. Before, it was built for Windows 11 only.
 - Manifests for winget and Scoop in `packaging/`, updated after each release.

@@ -1,13 +1,14 @@
 # tools/update-packaging.ps1 - writes the winget and Scoop manifests in packaging/ for one published release.
-#   update-packaging.ps1 -Version 0.5.0 -Sums <folder with SHA256SUMS-slim> [-ReleaseDate 2026-12-22] [-MinimumOS 10.0.19041.0]
+#   update-packaging.ps1 -Version 0.5.0 -Sums <folder with SHA256SUMS-slim> [-ReleaseDate 2026-12-22]
 # Both use the Slim edition: winget installs the .NET Desktop Runtime 10 as a dependency, Scoop suggests it.
 # Nothing is submitted anywhere. Windows PowerShell 5.1 and Constrained Language Mode safe.
-param([Parameter(Mandatory = $true)][string]$Version, [Parameter(Mandatory = $true)][string]$Sums, [string]$ReleaseDate = '', [string]$MinimumOS = '10.0.19041.0')
+param([Parameter(Mandatory = $true)][string]$Version, [Parameter(Mandatory = $true)][string]$Sums, [string]$ReleaseDate = '')
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 function Fail([string]$msg) { Write-Host ('update-packaging: FAIL - ' + $msg) -ForegroundColor Red; exit 1 }
 if ($Version -notmatch '^\d+\.\d+\.\d+$') { Fail ('not a version x.y.z: ' + $Version) }
-if ($MinimumOS -notmatch '^10\.0\.\d+\.\d+$') { Fail ('not a Windows version: ' + $MinimumOS) }
+$MinimumOS = '10.0.19041.0'
+if ($Version -match '^0\.[0-5]\.') { $MinimumOS = '10.0.22621.0' } # built for Windows 11 only
 if (-not $ReleaseDate) { $ReleaseDate = Get-Date -Format 'yyyy-MM-dd' }
 if ($ReleaseDate -notmatch '^\d{4}-\d\d-\d\d$') { Fail ('not a date yyyy-mm-dd: ' + $ReleaseDate) }
 

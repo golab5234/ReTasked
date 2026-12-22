@@ -1,6 +1,11 @@
 <div align="center">
 
-# ReTasked
+<h1>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/logo-dark.png">
+  <img src="docs/screenshots/logo-light.png" width="440" alt="ReTasked">
+</picture>
+</h1>
 
 [![Release](https://img.shields.io/github/v/release/golab5234/ReTasked?label=release)](https://github.com/golab5234/ReTasked/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/golab5234/ReTasked/total?label=downloads)](https://github.com/golab5234/ReTasked/releases)
