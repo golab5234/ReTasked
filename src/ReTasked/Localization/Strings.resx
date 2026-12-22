@@ -180,37 +180,26 @@ Choose another folder now?</value></data>
   <data name="Open.Filter" xml:space="preserve"><value>Macros (*.retask;*.rec)|*.retask;*.rec|All files (*.*)|*.*</value></data>
   <data name="Open.FilterRec" xml:space="preserve"><value>TinyTask recordings (*.rec)|*.rec</value></data>
   <data name="Editor.Title" xml:space="preserve"><value>ReTasked - Macro editor</value></data>
-  <data name="Editor.Type" xml:space="preserve"><value>Action type</value></data>
   <data name="Editor.Key" xml:space="preserve"><value>Key</value></data>
-  <data name="Editor.Move" xml:space="preserve"><value>Move</value></data>
+  <data name="Editor.Move" xml:space="preserve"><value>Mouse move</value></data>
   <data name="Editor.Button" xml:space="preserve"><value>Mouse button</value></data>
-  <data name="Editor.Delta" xml:space="preserve"><value>Relative move</value></data>
-  <data name="Editor.Wheel" xml:space="preserve"><value>Wheel</value></data>
-  <data name="Editor.Horizontal" xml:space="preserve"><value>Horizontal wheel</value></data>
-  <data name="Editor.Insert" xml:space="preserve"><value>Insert after</value></data>
-  <data name="Editor.Timeline" xml:space="preserve"><value>Action timeline</value></data>
-  <data name="Editor.Time" xml:space="preserve"><value>Time (ms)</value></data>
-  <data name="Editor.Action" xml:space="preserve"><value>Action</value></data>
-  <data name="Editor.Delay" xml:space="preserve"><value>Delay (ms)</value></data>
+  <data name="Editor.Delta" xml:space="preserve"><value>Game move</value></data>
+  <data name="Editor.Wheel" xml:space="preserve"><value>Mouse wheel</value></data>
+  <data name="Editor.Timeline" xml:space="preserve"><value>Macro steps</value></data>
+  <data name="Editor.Delay" xml:space="preserve"><value>Wait before this step</value></data>
   <data name="Editor.Left" xml:space="preserve"><value>Left button</value></data>
   <data name="Editor.Right" xml:space="preserve"><value>Right button</value></data>
   <data name="Editor.Middle" xml:space="preserve"><value>Middle button</value></data>
-  <data name="Editor.X1" xml:space="preserve"><value>X1</value></data>
-  <data name="Editor.X2" xml:space="preserve"><value>X2</value></data>
+  <data name="Editor.X1" xml:space="preserve"><value>Side 1 (back)</value></data>
+  <data name="Editor.X2" xml:space="preserve"><value>Side 2 (forward)</value></data>
   <data name="Editor.Undo" xml:space="preserve"><value>Undo</value></data>
   <data name="Editor.Redo" xml:space="preserve"><value>Redo</value></data>
-  <data name="Editor.Hold" xml:space="preserve"><value>Hold (ms)</value></data>
+  <data name="Editor.Hold" xml:space="preserve"><value>How long to hold</value></data>
   <data name="Editor.Capture" xml:space="preserve"><value>Press a key</value></data>
   <data name="Editor.Listening" xml:space="preserve"><value>Press any key, including Esc or Tab. Capture ends after 6 seconds.</value></data>
-  <data name="Editor.Discard" xml:space="preserve"><value>Discard unapplied changes?</value></data>
-  <data name="Editor.Multiple" xml:space="preserve"><value>Delay for selected actions (ms)</value></data>
-  <data name="Editor.Hint" xml:space="preserve"><value>Enter saves a field. Esc restores it. Apply to update the macro.</value></data>
-  <data name="Editor.Apply" xml:space="preserve"><value>Apply macro</value></data>
-  <data name="Editor.Down" xml:space="preserve"><value>Pressed</value></data>
-  <data name="Editor.Up" xml:space="preserve"><value>Released</value></data>
-  <data name="Editor.Amount" xml:space="preserve"><value>Wheel delta</value></data>
-  <data name="Editor.ReadOnly" xml:space="preserve"><value>Unknown actions. Read only.</value></data>
-  <data name="Editor.Invalid" xml:space="preserve"><value>Check the values, screen position and delay (up to 3 decimal places).</value></data>
+  <data name="Editor.Discard" xml:space="preserve"><value>You have changes that the macro does not use yet. Close the editor and discard them?</value></data>
+  <data name="Editor.Apply" xml:space="preserve"><value>Apply changes</value></data>
+  <data name="Editor.ReadOnly" xml:space="preserve"><value>It has steps that this version of the program does not know. A newer version may know them.</value></data>
   <data name="Editor.Stale" xml:space="preserve"><value>Stop playback or recording. If the macro changed, reopen the editor.</value></data>
   <data name="RecImport.Title" xml:space="preserve"><value>Import a TinyTask recording</value></data>
   <data name="RecImport.Intro" xml:space="preserve"><value>TinyTask saves positions in logical pixels of the screen it recorded on. Give that screen&apos;s resolution and Windows scaling so the clicks land in the same places.</value></data>
@@ -296,7 +285,7 @@ Choose another folder now?</value></data>
   <data name="State.KeyMismatch" xml:space="preserve"><value>Playback blocked. A key differs from its scan code. Check the keyboard layout and the macro.</value></data>
   <data name="State.MixedMoves" xml:space="preserve"><value>Keep desktop and game movements in separate macros.</value></data>
   <data name="Editor.AtCursor" xml:space="preserve"><value>at cursor</value></data>
-  <data name="Editor.KeepDelta" xml:space="preserve"><value>Remove mouse button actions before deleting the last relative move.</value></data>
+  <data name="Editor.KeepDelta" xml:space="preserve"><value>The last game move cannot be deleted while the macro has mouse clicks. Delete the clicks first.</value></data>
   <data name="Prefs.Hotkeys" xml:space="preserve"><value>Shortcuts</value></data>
   <data name="Hotkeys.Hint" xml:space="preserve"><value>Click a shortcut and press the new keys. Esc cancels, Delete or Backspace turns the shortcut off. Pause always pauses keyboard recording.</value></data>
   <data name="Hotkeys.Press" xml:space="preserve"><value>Press the new shortcut...</value></data>
@@ -328,14 +317,14 @@ Choose another folder now?</value></data>
   <data name="State.PixelMonitorChanged" xml:space="preserve"><value>Stopped: the monitor of a colour wait has another resolution or scale</value></data>
   <data name="Preview.PixelWaits" xml:space="preserve"><value>Waits for a screen colour: {0}</value></data>
   <data name="Editor.PixelWait" xml:space="preserve"><value>Wait for colour</value></data>
-  <data name="Editor.Pixel.Color" xml:space="preserve"><value>Colour (#RRGGBB)</value></data>
-  <data name="Editor.Pixel.Tolerance" xml:space="preserve"><value>Tolerance per channel (0-255)</value></data>
-  <data name="Editor.Pixel.Timeout" xml:space="preserve"><value>Time limit (s)</value></data>
-  <data name="Editor.Pixel.OnTimeout" xml:space="preserve"><value>After the time limit</value></data>
+  <data name="Editor.Pixel.Color" xml:space="preserve"><value>Colour</value></data>
+  <data name="Editor.Pixel.Tolerance" xml:space="preserve"><value>Allowed colour difference</value></data>
+  <data name="Editor.Pixel.Timeout" xml:space="preserve"><value>Wait at most</value></data>
+  <data name="Editor.Pixel.OnTimeout" xml:space="preserve"><value>When the colour does not appear</value></data>
   <data name="Editor.Pixel.Stop" xml:space="preserve"><value>Stop the macro</value></data>
-  <data name="Editor.Pixel.Continue" xml:space="preserve"><value>Continue</value></data>
-  <data name="Editor.Pixel.Pick" xml:space="preserve"><value>Point</value></data>
-  <data name="Editor.Pixel.Test" xml:space="preserve"><value>Test</value></data>
+  <data name="Editor.Pixel.Continue" xml:space="preserve"><value>Go on</value></data>
+  <data name="Editor.Pixel.Pick" xml:space="preserve"><value>Pick on screen</value></data>
+  <data name="Editor.Pixel.Test" xml:space="preserve"><value>Check now</value></data>
   <data name="Editor.Pixel.Picking" xml:space="preserve"><value>Move the mouse to the point and press Enter, without clicking (Esc cancels). Now: {0}</value></data>
   <data name="Editor.Pixel.Picked" xml:space="preserve"><value>Picked {0}.</value></data>
   <data name="Editor.Pixel.HoverHint" xml:space="preserve"><value>Moving the mouse over a button can change its colour: pick a spot that looks the same without the mouse.</value></data>
@@ -347,14 +336,12 @@ Choose another folder now?</value></data>
   <data name="Editor.Pixel.HdrOn" xml:space="preserve"><value>on</value></data>
   <data name="Editor.Pixel.HdrOff" xml:space="preserve"><value>off</value></data>
   <data name="Editor.Pixel.UnderBar" xml:space="preserve"><value>The point lies under the ReTasked bar: the wait reads what is behind the bar, not the bar.</value></data>
-  <data name="Editor.Pixel.OffMonitor" xml:space="preserve"><value>The point is not on any monitor.</value></data>
   <data name="Editor.Pixel.MonitorChanged" xml:space="preserve"><value>The monitor of this point is missing or has another resolution or scale: playback would stop here.</value></data>
   <data name="Editor.Pixel.Held" xml:space="preserve"><value>A key or mouse button is held here: it stays pressed while the macro waits.</value></data>
-  <data name="Editor.Pixel.Invalid" xml:space="preserve"><value>Check the colour (#RRGGBB), the tolerance (0-255), the time limit (0.1-3600 s) and that the point is on a monitor.</value></data>
   <data name="Editor.Pixel.NotIdle" xml:space="preserve"><value>Pointing works only while nothing is recorded or played.</value></data>
-  <data name="Editor.Pixel.Row" xml:space="preserve"><value>Wait for {0} (+/-{1}) at ({2}, {3}), up to {4} s, then {5}</value></data>
-  <data name="Editor.Pixel.ThenStop" xml:space="preserve"><value>stop</value></data>
-  <data name="Editor.Pixel.ThenContinue" xml:space="preserve"><value>continue</value></data>
+  <data name="Editor.Pixel.Row" xml:space="preserve"><value>Wait for the colour {0} at ({1}, {2}), at most {3} s, then {4}</value></data>
+  <data name="Editor.Pixel.ThenStop" xml:space="preserve"><value>stop the macro</value></data>
+  <data name="Editor.Pixel.ThenContinue" xml:space="preserve"><value>go on</value></data>
   <data name="Hotkeys.Problem.UnknownKey" xml:space="preserve"><value>This code is not a key that can be pressed, so it cannot be a shortcut.</value></data>
   <data name="Library.Shortcut" xml:space="preserve"><value>Shortcut</value></data>
   <data name="Library.ShortcutButton" xml:space="preserve"><value>Shortcut...</value></data>
@@ -377,10 +364,10 @@ Choose another folder now?</value></data>
   <data name="Editor.TypeText" xml:space="preserve"><value>Type text</value></data>
   <data name="Editor.Text.Label" xml:space="preserve"><value>Text to type</value></data>
   <data name="Editor.Text.New" xml:space="preserve"><value>text</value></data>
-  <data name="Editor.Text.Row" xml:space="preserve"><value>Type text ({0}): {1}</value></data>
+  <data name="Editor.Text.Row" xml:space="preserve"><value>Type the text "{0}"</value></data>
   <data name="Editor.Text.Hint" xml:space="preserve"><value>Do not type passwords here: the text is saved in the macro file and anyone who opens it can read it.
 
-Enter starts a new line. The text is saved when you leave the field. Some games do not see text typed this way: use key presses there.</value></data>
+Enter starts a new line. Some games do not see text typed this way: use "Key" steps there.</value></data>
   <data name="Editor.Text.Held" xml:space="preserve"><value>A key or mouse button is held here: it stays pressed while the text is typed and can change what a program does with it.</value></data>
   <data name="Editor.Text.Invalid" xml:space="preserve"><value>The text needs 1 to {0} characters without control characters.</value></data>
   <data name="Adv.InWindow" xml:space="preserve"><value>Record positions inside this window</value></data>
@@ -402,15 +389,131 @@ Enter starts a new line. The text is saved when you leave the field. Some games 
   <data name="State.WindowOffScreen" xml:space="preserve"><value>Stopped: this part of the window {0} is outside the screen</value></data>
   <data name="State.WindowCovered" xml:space="preserve"><value>Stopped: something covers the window {0} at the place of the click</value></data>
   <data name="Editor.Simplify" xml:space="preserve"><value>Simplify path...</value></data>
-  <data name="Editor.Simplify.Tip" xml:space="preserve"><value>Removes mouse moves that hardly change the path. Clicks, drags, keys, wheel and pauses stay. Not available in Game mode.</value></data>
-  <data name="Editor.Simplify.All" xml:space="preserve"><value>Whole macro. To simplify only a part, select its rows first.</value></data>
-  <data name="Editor.Simplify.Selection" xml:space="preserve"><value>Selected rows: {0}</value></data>
-  <data name="Editor.Simplify.Tolerance" xml:space="preserve"><value>Tolerance in pixels (0-100)</value></data>
-  <data name="Editor.Simplify.Preview" xml:space="preserve"><value>{0} of {1} actions stay, {2} moves will be removed</value></data>
+  <data name="Editor.Simplify.Tip" xml:space="preserve"><value>Removes points of the mouse moves that hardly change the path of the pointer. Clicks, drags, keys, wheel and pauses stay. Does not work with game moves.</value></data>
+  <data name="Editor.Simplify.All" xml:space="preserve"><value>The whole macro. To simplify only a part, select several steps first.</value></data>
+  <data name="Editor.Simplify.Selection" xml:space="preserve"><value>Selected steps: {0}</value></data>
+  <data name="Editor.Simplify.Tolerance" xml:space="preserve"><value>How many pixels the path may change (0-100)</value></data>
+  <data name="Editor.Simplify.Preview" xml:space="preserve"><value>{0} of {1} events stay, {2} points of moves will be removed</value></data>
   <data name="Editor.Simplify.Invalid" xml:space="preserve"><value>Enter a whole number from 0 to 100</value></data>
   <data name="Editor.Simplify.Do" xml:space="preserve"><value>Simplify</value></data>
-  <data name="Editor.Simplify.Done" xml:space="preserve"><value>Removed moves: {0}. Actions now: {1}. Undo brings them back.</value></data>
+  <data name="Editor.Simplify.Done" xml:space="preserve"><value>Removed points of moves: {0}. Events now: {1}. Undo brings them back.</value></data>
   <data name="Editor.Simplify.Title" xml:space="preserve"><value>Simplify path</value></data>
   <data name="State.WindowOutside" xml:space="preserve"><value>Stopped: the next click is outside the window {0} and would hit something else</value></data>
   <data name="State.WindowNotInFront" xml:space="preserve"><value>Stopped: the window {0} is no longer the active one, so the keys would go elsewhere</value></data>
+  <data name="Editor.Add" xml:space="preserve"><value>Add a step</value></data>
+  <data name="Editor.Add.Help" xml:space="preserve"><value>Goes below the selected step</value></data>
+  <data name="Editor.Add.Keyboard" xml:space="preserve"><value>Keyboard</value></data>
+  <data name="Editor.Add.Mouse" xml:space="preserve"><value>Mouse</value></data>
+  <data name="Editor.Add.Wait" xml:space="preserve"><value>Waiting</value></data>
+  <data name="Editor.Add.Key.Tip" xml:space="preserve"><value>Presses one key and releases it</value></data>
+  <data name="Editor.Add.Text.Tip" xml:space="preserve"><value>Types a whole text, with any letters</value></data>
+  <data name="Editor.Add.Button.Tip" xml:space="preserve"><value>Clicks the mouse at a place you choose</value></data>
+  <data name="Editor.Add.Move.Tip" xml:space="preserve"><value>Moves the pointer to a place you choose</value></data>
+  <data name="Editor.Add.Wheel.Tip" xml:space="preserve"><value>Scrolls up, down or sideways</value></data>
+  <data name="Editor.Add.Delta.Tip" xml:space="preserve"><value>Moves the mouse by a distance, for example to turn the camera in a game</value></data>
+  <data name="Editor.Add.Color.Tip" xml:space="preserve"><value>Waits until a point of the screen has the colour you choose</value></data>
+  <data name="Editor.Timeline.Help" xml:space="preserve"><value>The program runs them in order, from top to bottom</value></data>
+  <data name="Editor.Remove" xml:space="preserve"><value>Delete step</value></data>
+  <data name="Editor.Remove.Tip" xml:space="preserve"><value>Deletes the selected steps. Undo brings them back.</value></data>
+  <data name="Editor.Undo.Tip" xml:space="preserve"><value>Takes back the last change (Ctrl+Z)</value></data>
+  <data name="Editor.Redo.Tip" xml:space="preserve"><value>Brings back the change you undid (Ctrl+Y)</value></data>
+  <data name="Editor.Simplify.Short" xml:space="preserve"><value>Removes needless mouse moves</value></data>
+  <data name="Editor.Expand" xml:space="preserve"><value>Show points</value></data>
+  <data name="Editor.Collapse" xml:space="preserve"><value>Hide points</value></data>
+  <data name="Editor.Pause" xml:space="preserve"><value>pause {0} s</value></data>
+  <data name="Editor.Details" xml:space="preserve"><value>Details of step {0}</value></data>
+  <data name="Editor.Details.None" xml:space="preserve"><value>Step details</value></data>
+  <data name="Editor.Details.Several" xml:space="preserve"><value>Selected steps: {0}</value></data>
+  <data name="Editor.Details.SeveralHelp" xml:space="preserve"><value>You can give all of them the same pause or delete them.</value></data>
+  <data name="Editor.Details.Empty" xml:space="preserve"><value>This macro has no steps. Add the first one with a button on the left.</value></data>
+  <data name="Editor.Details.Start" xml:space="preserve"><value>Starts {0} s after the macro starts.</value></data>
+  <data name="Editor.Point" xml:space="preserve"><value>Point {0} of {1}</value></data>
+  <data name="Editor.Group" xml:space="preserve"><value>One move made of {0} points, {1} s long. To change or delete a single point, show the points and select it in the list.</value></data>
+  <data name="Editor.Delay.Help" xml:space="preserve"><value>The pause after the step before. 1000 ms is 1 second.</value></data>
+  <data name="Editor.Hold.Help" xml:space="preserve"><value>A normal press takes about 80 ms.</value></data>
+  <data name="Editor.Press" xml:space="preserve"><value>What to do</value></data>
+  <data name="Editor.Press.Tap" xml:space="preserve"><value>Press and release</value></data>
+  <data name="Editor.Press.Down" xml:space="preserve"><value>Press and hold</value></data>
+  <data name="Editor.Press.Up" xml:space="preserve"><value>Release</value></data>
+  <data name="Editor.Press.DownHelp" xml:space="preserve"><value>Stays down until the step "Release". Steps added in between run in the meantime.</value></data>
+  <data name="Editor.Press.UpHelp" xml:space="preserve"><value>Releases what was pressed before.</value></data>
+  <data name="Editor.Key.Which" xml:space="preserve"><value>Which key</value></data>
+  <data name="Editor.Key.Help" xml:space="preserve"><value>Choose from the list, or click the button below and press the key.</value></data>
+  <data name="Editor.Button.Which" xml:space="preserve"><value>Which button</value></data>
+  <data name="Editor.X" xml:space="preserve"><value>X (px)</value></data>
+  <data name="Editor.Y" xml:space="preserve"><value>Y (px)</value></data>
+  <data name="Editor.Place.Help" xml:space="preserve"><value>X counts from the left, Y from the top.</value></data>
+  <data name="Editor.Dx" xml:space="preserve"><value>Right</value></data>
+  <data name="Editor.Dy" xml:space="preserve"><value>Down</value></data>
+  <data name="Editor.Delta.Help" xml:space="preserve"><value>Negative numbers: left and up. How far the camera turns depends on the mouse sensitivity of the game.</value></data>
+  <data name="Editor.Game.Help" xml:space="preserve"><value>In game mode the mouse clicks where the pointer is.</value></data>
+  <data name="Editor.Wheel.Direction" xml:space="preserve"><value>Direction</value></data>
+  <data name="Editor.Wheel.Up" xml:space="preserve"><value>Up</value></data>
+  <data name="Editor.Wheel.Down" xml:space="preserve"><value>Down</value></data>
+  <data name="Editor.Wheel.Left" xml:space="preserve"><value>Left</value></data>
+  <data name="Editor.Wheel.Right" xml:space="preserve"><value>Right</value></data>
+  <data name="Editor.Wheel.Amount" xml:space="preserve"><value>How much to scroll</value></data>
+  <data name="Editor.Wheel.Help" xml:space="preserve"><value>120 is one notch of the wheel.</value></data>
+  <data name="Editor.Pixel.Color.Help" xml:space="preserve"><value>The sign # and 6 characters, for example #30A46C. "Pick on screen" is the easiest way.</value></data>
+  <data name="Editor.Pixel.Tolerance.Help" xml:space="preserve"><value>From 0 (exactly this colour) to 255.</value></data>
+  <data name="Editor.Pixel.Timeout.Help" xml:space="preserve"><value>From {0} to 3600 seconds.</value></data>
+  <data name="Editor.Pixel.Pick.Tip" xml:space="preserve"><value>Takes the place and the colour under the mouse pointer</value></data>
+  <data name="Editor.Pixel.Test.Tip" xml:space="preserve"><value>Checks whether the colour matches at this moment</value></data>
+  <data name="Editor.Row.Tap" xml:space="preserve"><value>Press the key {0}</value></data>
+  <data name="Editor.Row.Hold" xml:space="preserve"><value>Hold the key {0} for {1} s</value></data>
+  <data name="Editor.Row.Down" xml:space="preserve"><value>Press and hold the key {0}</value></data>
+  <data name="Editor.Row.Up" xml:space="preserve"><value>Release the key {0}</value></data>
+  <data name="Editor.Row.Click" xml:space="preserve"><value>Click {0} {1}</value></data>
+  <data name="Editor.Row.ClickHold" xml:space="preserve"><value>Hold {0} for {2} s {1}</value></data>
+  <data name="Editor.Row.ButtonDown" xml:space="preserve"><value>Press and hold {0} {1}</value></data>
+  <data name="Editor.Row.ButtonUp" xml:space="preserve"><value>Release {0} {1}</value></data>
+  <data name="Editor.Row.At" xml:space="preserve"><value>at ({0}, {1})</value></data>
+  <data name="Editor.Row.Move" xml:space="preserve"><value>Mouse move to ({0}, {1})</value></data>
+  <data name="Editor.Row.Delta" xml:space="preserve"><value>Game move by ({0}, {1})</value></data>
+  <data name="Editor.Row.Lasts" xml:space="preserve"><value>, {0} s</value></data>
+  <data name="Editor.Row.Wheel" xml:space="preserve"><value>Scroll {0} ({1})</value></data>
+  <data name="Editor.Row.Wheel.Up" xml:space="preserve"><value>up</value></data>
+  <data name="Editor.Row.Wheel.Down" xml:space="preserve"><value>down</value></data>
+  <data name="Editor.Row.Wheel.Left" xml:space="preserve"><value>left</value></data>
+  <data name="Editor.Row.Wheel.Right" xml:space="preserve"><value>right</value></data>
+  <data name="Editor.Text.RowLong" xml:space="preserve"><value>Type the text "{0} ..." (characters: {1})</value></data>
+  <data name="Editor.Spoken" xml:space="preserve"><value>Step {0}</value></data>
+  <data name="Editor.Spoken.Pause" xml:space="preserve"><value>after a pause of {0} s</value></data>
+  <data name="Editor.Spoken.Open" xml:space="preserve"><value>points shown: {0}</value></data>
+  <data name="Editor.Spoken.Closed" xml:space="preserve"><value>points hidden: {0}, the right arrow shows them</value></data>
+  <data name="Editor.State.Same" xml:space="preserve"><value>There are no changes to apply.</value></data>
+  <data name="Editor.State.Changed" xml:space="preserve"><value>You have changes that the macro does not use yet.</value></data>
+  <data name="Editor.State.Wrong" xml:space="preserve"><value>Correct the marked field.</value></data>
+  <data name="Editor.State.SameHelp" xml:space="preserve"><value>Click a step to change it, or add a new one.</value></data>
+  <data name="Editor.State.ChangedHelp" xml:space="preserve"><value>Click "Apply changes" to use them. Then save the macro to a file with "Save" on the bar.</value></data>
+  <data name="Editor.State.WrongHelp" xml:space="preserve"><value>The text below the field says what to enter. Esc brings back the old value.</value></data>
+  <data name="Editor.State.NoSteps" xml:space="preserve"><value>The macro needs at least one step.</value></data>
+  <data name="Editor.Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Editor.Reject" xml:space="preserve"><value>Discard changes</value></data>
+  <data name="Editor.Mixed" xml:space="preserve"><value>A mouse move and a game move cannot be in the same macro.</value></data>
+  <data name="Editor.Partner" xml:space="preserve"><value>The matching press or release was deleted too, so that nothing stays down.</value></data>
+  <data name="Editor.Error.Time" xml:space="preserve"><value>Enter a number from 0 with at most 3 decimal places, for example {0}.</value></data>
+  <data name="Editor.Error.Whole" xml:space="preserve"><value>Enter a whole number.</value></data>
+  <data name="Editor.Error.Long" xml:space="preserve"><value>The whole macro can take at most 366 days.</value></data>
+  <data name="Editor.Error.Place" xml:space="preserve"><value>This point is not on any monitor.</value></data>
+  <data name="Editor.Error.Offset" xml:space="preserve"><value>Enter a number from -{0} to {0}.</value></data>
+  <data name="Editor.Error.Color" xml:space="preserve"><value>Enter the sign # and 6 characters 0-9 or A-F, for example #30A46C.</value></data>
+  <data name="Editor.Error.Tolerance" xml:space="preserve"><value>Enter a whole number from 0 to 255.</value></data>
+  <data name="Editor.Error.Timeout" xml:space="preserve"><value>Enter a number from {0} to 3600.</value></data>
+  <data name="Editor.With.Left" xml:space="preserve"><value>the left button</value></data>
+  <data name="Editor.What.Left" xml:space="preserve"><value>the left button</value></data>
+  <data name="Editor.With.Right" xml:space="preserve"><value>the right button</value></data>
+  <data name="Editor.What.Right" xml:space="preserve"><value>the right button</value></data>
+  <data name="Editor.With.Middle" xml:space="preserve"><value>the middle button</value></data>
+  <data name="Editor.What.Middle" xml:space="preserve"><value>the middle button</value></data>
+  <data name="Editor.With.X1" xml:space="preserve"><value>side button 1</value></data>
+  <data name="Editor.What.X1" xml:space="preserve"><value>side button 1</value></data>
+  <data name="Editor.With.X2" xml:space="preserve"><value>side button 2</value></data>
+  <data name="Editor.What.X2" xml:space="preserve"><value>side button 2</value></data>
+  <data name="Editor.Place" xml:space="preserve"><value>Place on the screen</value></data>
+  <data name="Editor.Place.Window" xml:space="preserve"><value>Place in the window</value></data>
+  <data name="Editor.Offset" xml:space="preserve"><value>How far to move</value></data>
+  <data name="Editor.Error.Amount" xml:space="preserve"><value>Enter a whole number from 0 to {0}. The direction is chosen separately.</value></data>
+  <data name="Editor.Row.Unknown" xml:space="preserve"><value>Unknown step "{0}"</value></data>
+  <data name="Editor.State.ReadOnly" xml:space="preserve"><value>This macro can only be viewed.</value></data>
 </root>

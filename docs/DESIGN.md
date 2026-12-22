@@ -84,6 +84,15 @@ Own vector icons (Icons.xaml, one 16 x 16 grid, one 1.3-unit round stroke drawn 
 ## Controls
 Every control type of the app has an implicit style in Styles.xaml built from Tokens.xaml (Button, TextBox, ComboBox and its list, CheckBox, RadioButton, ToolTip, ScrollBar, ScrollViewer, ListBox, ContextMenu, MenuItem, Separator): dark fields (Surface.Base) with a thin Stroke.Control border (at least 3:1), 6 px radius, 32 px height, an accent ring on keyboard focus, dimmed text on a flat field when disabled, hover and pressed fills derived in ThemeService. Cards (the Advanced panel) are 8 px radius on Surface.Raised with 16 px padding; sections have a header, labels left and controls right on an 8 px grid. One Primary button (accent fill, text white or black by contrast) per card or dialog, every other button is secondary. The app's own message window (MessageWindow) replaces the system MessageBox. High contrast maps every token to SystemColors; hover and selection are shown by a frame and a bar, not by a fill. Not themed by design: the system file dialogs, and the title bar (dark through DWM in the dark theme). The rest of the colours are tested (M1_041_Derived_colours_are_readable).
 
+## Macro editor
+
+Three cards side by side: add a step, the steps, the details of the selected step; below them the state (nothing changed, changes not applied, a field to correct). The three columns stay visible in the smallest window (760 x 380) and with the large interface size; there the explanations and the words on Undo, Redo and Delete go away and stay as tooltips.
+
+- One icon for each kind of step, the same in the list and on the button that adds it.
+- Pauses from 10 ms are thin lines between the steps; shorter ones only in the details.
+- Neighbouring mouse moves are one step when less than 100 ms lies between them and the place is of the same kind. This is only a view: the actions stay as recorded.
+- A field has a name, a unit, one sentence of help and, when wrong, a red frame with an icon and a sentence that says what to enter. The sentence also goes to the help text of the input for screen readers.
+
 ## Accessibility
 
 Full keyboard support in the editor, library and settings, `AutomationProperties.Name` on every control without a visible label, live regions for messages and previews that change, and WCAG 2.2 AA contrast.

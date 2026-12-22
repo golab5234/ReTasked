@@ -25,8 +25,7 @@ public class WindowPositionWindowTests
             return true;
         }, ThemeResources.Create(AppTheme.Dark));
         editor.Show();
-        ((ComboBox)editor.FindName("Kind")).SelectedIndex = 1;
-        ((Button)editor.FindName("Insert")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); // after the wheel, before the first position
+        ((Button)editor.FindName("AddMove")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); // after the wheel, before the first position
         ((Button)editor.FindName("Apply")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         Assert.Equal(3, applied!.Actions.Count);
         var inserted = WindowMapper.TargetOf(applied.Actions[1])!.InWindow!;
@@ -55,8 +54,7 @@ public class WindowPositionWindowTests
             var x = (TextBox)editor.FindName("First");
             Assert.True(x.IsEnabled);
             x.Text = "300";
-            ((ComboBox)editor.FindName("Kind")).SelectedIndex = 1;
-            ((Button)editor.FindName("Insert")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); // a new move stays in the same window
+            ((Button)editor.FindName("AddMove")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); // a new move stays in the same window
             Assert.Contains("Notatnik", ((TextBlock)editor.FindName("WindowInfo")).Text, StringComparison.Ordinal);
             TypeTextWindowTests.Snap(editor, $"window-editor-{theme}-{language}");
             ((Button)editor.FindName("Apply")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));

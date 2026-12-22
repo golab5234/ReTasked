@@ -19,6 +19,19 @@
     <Geometry x:Key="Icon.Menu">M 3.5,6.6 A 1.4,1.4 0 1 1 3.49,6.6 Z M 8,6.6 A 1.4,1.4 0 1 1 7.99,6.6 Z M 12.5,6.6 A 1.4,1.4 0 1 1 12.49,6.6 Z</Geometry>
     <Geometry x:Key="Icon.Chevron">M 4,6 L 8,10 L 12,6</Geometry>
     <Geometry x:Key="Icon.Grip">M 6,4 L 6,4.5 M 10,4 L 10,4.5 M 6,8 L 6,8.5 M 10,8 L 10,8.5 M 6,12 L 6,12.5 M 10,12 L 10,12.5</Geometry>
+    <!-- Macro editor: one icon for each kind of step, then the commands -->
+    <Geometry x:Key="Icon.Key">M 3.8,3.5 L 12.2,3.5 A 2,2 0 0 1 14.2,5.5 L 14.2,10.5 A 2,2 0 0 1 12.2,12.5 L 3.8,12.5 A 2,2 0 0 1 1.8,10.5 L 1.8,5.5 A 2,2 0 0 1 3.8,3.5 Z M 5,9.8 L 11,9.8 M 4.6,6.6 L 4.7,6.6 M 7.9,6.6 L 8,6.6 M 11.2,6.6 L 11.3,6.6</Geometry>
+    <Geometry x:Key="Icon.Text">M 3,4.6 L 3,3 L 13,3 L 13,4.6 M 8,3 L 8,13 M 6,13 L 10,13</Geometry>
+    <Geometry x:Key="Icon.Click">M 8,1.8 A 4,4 0 0 1 12,5.8 L 12,10.2 A 4,4 0 0 1 4,10.2 L 4,5.8 A 4,4 0 0 1 8,1.8 Z M 8,1.8 L 8,6.6 M 4,6.6 L 12,6.6 M 5.9,3.6 L 5.9,5</Geometry>
+    <Geometry x:Key="Icon.Move">M 3,2.5 L 7,12.5 L 8.6,8.3 L 13,6.8 Z M 10,9.8 L 13.4,13.2</Geometry>
+    <Geometry x:Key="Icon.Wheel">M 8,1.8 A 4,4 0 0 1 12,5.8 L 12,10.2 A 4,4 0 0 1 4,10.2 L 4,5.8 A 4,4 0 0 1 8,1.8 Z M 8,4.4 L 8,7.4</Geometry>
+    <Geometry x:Key="Icon.Delta">M 8,1.8 L 8,14.2 M 1.8,8 L 14.2,8 M 6,3.7 L 8,1.8 L 10,3.7 M 6,12.3 L 8,14.2 L 10,12.3 M 3.7,6 L 1.8,8 L 3.7,10 M 12.3,6 L 14.2,8 L 12.3,10</Geometry>
+    <Geometry x:Key="Icon.Color">M 9.4,3.9 L 12.1,6.6 M 10.6,2.7 A 1.7,1.7 0 0 1 13.3,5.4 L 6.2,12.2 L 2.6,13.4 L 3.8,9.8 Z</Geometry>
+    <Geometry x:Key="Icon.Undo">M 5.5,3 L 2.8,5.7 L 5.5,8.4 M 3,5.7 L 9.4,5.7 A 3.6,3.6 0 0 1 9.4,12.9 L 6,12.9</Geometry>
+    <Geometry x:Key="Icon.Redo">M 10.5,3 L 13.2,5.7 L 10.5,8.4 M 13,5.7 L 6.6,5.7 A 3.6,3.6 0 0 0 6.6,12.9 L 10,12.9</Geometry>
+    <Geometry x:Key="Icon.Delete">M 3,4.4 L 13,4.4 M 6.2,4.2 L 6.2,2.6 L 9.8,2.6 L 9.8,4.2 M 4.4,4.6 L 5,13.4 L 11,13.4 L 11.6,4.6 M 6.9,7 L 6.9,11 M 9.1,7 L 9.1,11</Geometry>
+    <Geometry x:Key="Icon.Path">M 2,12.5 C 4,4 7,12 9,7.5 C 11,3.5 12.5,5 14,3.5</Geometry>
+    <Geometry x:Key="Icon.Warning">M 8,2.3 A 5.7,5.7 0 1 1 7.99,2.3 Z M 8,5 L 8,8.6 M 8,10.9 L 8,11</Geometry>
     <!-- App icon: a play triangle inside a circular loop arrow -->
     <Geometry x:Key="Icon.App.Loop">M 13.2,5 A 6,6 0 1 0 14,8 M 13.2,5 L 13.6,2.2 M 13.2,5 L 10.5,4.4</Geometry>
     <Geometry x:Key="Icon.App.Play">M 6.5,5.2 L 10.8,8 L 6.5,10.8 Z</Geometry>

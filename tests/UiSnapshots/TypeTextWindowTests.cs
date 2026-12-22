@@ -45,8 +45,7 @@ public class TypeTextWindowTests
                 return true;
             }, ThemeResources.Create(theme));
             editor.Show();
-            ((ComboBox)editor.FindName("Kind")).SelectedIndex = 6;
-            ((Button)editor.FindName("Insert")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            ((Button)editor.FindName("AddTyped")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             var box = (TextBox)editor.FindName("TypedText");
             Assert.True(box.IsVisible);
             Assert.Contains(language == "pl" ? "hase\u0142" : "passwords", ((TextBlock)editor.FindName("TextInfo")).Text, StringComparison.Ordinal);
@@ -78,7 +77,7 @@ public class TypeTextWindowTests
             box.Text = bad;
             ((Button)editor.FindName("Apply")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             Assert.True(editor.IsVisible);
-            Assert.Contains("100000", ((TextBlock)editor.FindName("TextInfo")).Text, StringComparison.Ordinal);
+            Assert.Contains("100000", ((Field)editor.FindName("TextField")).Error, StringComparison.Ordinal);
         }
 
         box.Text = "abc";

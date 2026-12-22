@@ -97,14 +97,18 @@ public class EditorWindowTests
             window.Show();
             window.Dispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
             var list = (ListBox)window.FindName("Timeline");
+            Assert.Single(list.Items); // one movement
+            Click("ShowPoints");
+            Assert.Equal(100_001, list.Items.Count);
+            window.Dispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
             Assert.NotNull(list.ItemContainerGenerator.ContainerFromIndex(0));
-            Assert.Null(list.ItemContainerGenerator.ContainerFromIndex(99_999));
-            list.SelectedIndex = 99_999;
+            Assert.Null(list.ItemContainerGenerator.ContainerFromIndex(100_000));
+            list.SelectedIndex = 100_000;
             list.ScrollIntoView(list.SelectedItem);
             window.Dispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
             window.UpdateLayout();
             Assert.Null(list.ItemContainerGenerator.ContainerFromIndex(0));
-            Assert.NotNull(list.ItemContainerGenerator.ContainerFromIndex(99_999));
+            Assert.NotNull(list.ItemContainerGenerator.ContainerFromIndex(100_000));
             foreach (double scale in new[] { 1.0, 1.5, 2.5 })
             {
                 var image = Snapshot.Render((FrameworkElement)VisualTreeHelper.GetChild(window, 0), scale, scale);
@@ -116,10 +120,10 @@ public class EditorWindowTests
             Click("Apply");
             Assert.Null(applied);
             delay.Text = "5";
-            Click("Insert");
-            Assert.Equal(100_001, list.Items.Count);
+            Click("AddDelta");
+            Assert.Equal(100_002, list.Items.Count);
             Click("Remove");
-            Assert.Equal(100_000, list.Items.Count);
+            Assert.Equal(100_001, list.Items.Count);
             ((TextBox)window.FindName("First")).Text = "123";
             Click("Apply");
             Assert.NotNull(applied);
