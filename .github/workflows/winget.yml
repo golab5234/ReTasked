@@ -44,7 +44,10 @@ jobs:
         shell: powershell
         run: |
           if (-not (Get-Command winget -ErrorAction SilentlyContinue)) { Write-Host '::warning::winget is not on this runner: run winget validate --manifest packaging/winget before you submit'; exit 0 }
+          winget --version
           winget validate --manifest packaging/winget --disable-interactivity
+          # 0x8A150028 = valid, with warnings: the winget of the runner warns about the schema header, winget 1.30 does not. Errors still stop the job.
+          if ($LASTEXITCODE -eq -1978335192) { Write-Host '::warning::winget accepts the manifests with warnings, see the log'; exit 0 }
           exit $LASTEXITCODE
       - name: Push the branch
         shell: powershell

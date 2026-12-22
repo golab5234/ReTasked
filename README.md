@@ -17,9 +17,9 @@
 A small, free mouse and keyboard macro recorder for Windows 10 and 11.<br>
 Record clicks and keys once, edit any step, and let ReTasked repeat them.
 
-<a href="https://github.com/golab5234/ReTasked/releases/download/v0.5.0/ReTasked-0.5.0-slim-setup-x64.exe"><img src="docs/screenshots/button-installer.png" width="300" alt="Download the ReTasked installer for Windows 10 and 11, 4.2 MB"></a>
+<a href="https://github.com/golab5234/ReTasked/releases/download/v0.6.0/ReTasked-0.6.0-slim-setup-x64.exe"><img src="docs/screenshots/button-installer.png" width="300" alt="Download the ReTasked installer for Windows 10 and 11, 4.0 MB"></a>
 &nbsp;
-<a href="https://github.com/golab5234/ReTasked/releases/download/v0.5.0/ReTasked-0.5.0-slim-portable-x64.zip"><img src="docs/screenshots/button-portable.png" width="300" alt="Download the portable ReTasked ZIP, 14 MB"></a>
+<a href="https://github.com/golab5234/ReTasked/releases/download/v0.6.0/ReTasked-0.6.0-slim-portable-x64.zip"><img src="docs/screenshots/button-portable.png" width="300" alt="Download the portable ReTasked ZIP, 13 MB"></a>
 
 Uses the free [Microsoft .NET Desktop Runtime 10](https://aka.ms/dotnet/10.0/windowsdesktop-runtime-win-x64.exe). If your PC does not have it, ReTasked offers the download when you start it.
 
@@ -29,7 +29,7 @@ Uses the free [Microsoft .NET Desktop Runtime 10](https://aka.ms/dotnet/10.0/win
 
 **Free and open source** &nbsp;&middot;&nbsp; No account &nbsp;&middot;&nbsp; No ads &nbsp;&middot;&nbsp; No telemetry &nbsp;&middot;&nbsp; No administrator rights
 
-[Version 0.5.0](https://github.com/golab5234/ReTasked/releases/tag/v0.5.0) is not signed yet, so Windows may show a warning. [What to expect and how to check your download](#windows-warnings-and-smart-app-control)
+[Version 0.6.0](https://github.com/golab5234/ReTasked/releases/tag/v0.6.0) is not signed yet, so Windows may show a warning. [What to expect and how to check your download](#windows-warnings-and-smart-app-control)
 
 </div>
 
@@ -88,7 +88,7 @@ Give a saved macro its own shortcut and start it from any program, without openi
 | High DPI and modern resolutions | Works in physical pixels on every monitor | Toolbar enlarged for 1440p and 4K; positions are stored in scaled pixels [2] |
 | Built-in auto clicker | Yes | No, only a recording in a loop |
 | Compiles a macro to EXE | No | Yes |
-| Size | 4.2 MB, needs .NET 10 | 36 KB, needs nothing |
+| Size | 4.0 MB, needs .NET 10 | 36 KB, needs nothing |
 | Official download | This repository only, with SHA-256 sums and build attestations | tinytask.net; other sites use similar names, and the download page lists no checksums |
 | Source code | Open, MIT | Closed, freeware |
 
@@ -96,7 +96,7 @@ Give a saved macro its own shortcut and start it from any program, without openi
 
 ## Your first macro in one minute
 
-1. [Download the installer](https://github.com/golab5234/ReTasked/releases/download/v0.5.0/ReTasked-0.5.0-slim-setup-x64.exe), start ReTasked and open a blank Notepad document.
+1. [Download the installer](https://github.com/golab5234/ReTasked/releases/download/v0.6.0/ReTasked-0.6.0-slim-setup-x64.exe), start ReTasked and open a blank Notepad document.
 2. Press <kbd>F10</kbd>. If a recording notice appears, read it and go back to Notepad.
 3. Type `hello`, press Enter, then press <kbd>F10</kbd> again to finish.
 4. Press <kbd>F9</kbd> and watch it type the line for you.
@@ -107,17 +107,17 @@ Want it ten times? Open **Options** on the toolbar and set **Repeat** to 10. Cli
 
 ReTasked needs **Windows 10 (version 2004, build 19041) or newer, or any Windows 11, x64**.
 
-> Version 0.5.0 was built for Windows 11 only. Windows 10 support comes with the next release.
+> Tested on Windows 11 and, automatically, on Windows Server 2022. Not tested on a real Windows 10 PC yet.
 
 **Slim**, uses the [.NET Desktop Runtime 10](https://aka.ms/dotnet/10.0/windowsdesktop-runtime-win-x64.exe) (a free 60 MB download from Microsoft, once):
 
-- [ReTasked-0.5.0-slim-setup-x64.exe](https://github.com/golab5234/ReTasked/releases/download/v0.5.0/ReTasked-0.5.0-slim-setup-x64.exe) - installer, 4.2 MB
-- [ReTasked-0.5.0-slim-portable-x64.zip](https://github.com/golab5234/ReTasked/releases/download/v0.5.0/ReTasked-0.5.0-slim-portable-x64.zip) - portable, 14 MB
+- [ReTasked-0.6.0-slim-setup-x64.exe](https://github.com/golab5234/ReTasked/releases/download/v0.6.0/ReTasked-0.6.0-slim-setup-x64.exe) - installer, 4.0 MB
+- [ReTasked-0.6.0-slim-portable-x64.zip](https://github.com/golab5234/ReTasked/releases/download/v0.6.0/ReTasked-0.6.0-slim-portable-x64.zip) - portable, 13 MB
 
 **Full**, brings its own .NET, for a PC without internet:
 
-- [ReTasked-0.5.0-setup-x64.exe](https://github.com/golab5234/ReTasked/releases/download/v0.5.0/ReTasked-0.5.0-setup-x64.exe) - installer, 85 MB
-- [ReTasked-0.5.0-portable-x64.zip](https://github.com/golab5234/ReTasked/releases/download/v0.5.0/ReTasked-0.5.0-portable-x64.zip) - portable, 106 MB
+- [ReTasked-0.6.0-setup-x64.exe](https://github.com/golab5234/ReTasked/releases/download/v0.6.0/ReTasked-0.6.0-setup-x64.exe) - installer, 84 MB
+- [ReTasked-0.6.0-portable-x64.zip](https://github.com/golab5234/ReTasked/releases/download/v0.6.0/ReTasked-0.6.0-portable-x64.zip) - portable, 105 MB
 
 With [Scoop](https://scoop.sh):
 
@@ -147,16 +147,16 @@ Keep Windows protections on. If Windows blocks ReTasked, read the [guidance for 
 Open PowerShell in your download folder and run
 
 ```powershell
-Get-FileHash .\ReTasked-0.5.0-slim-setup-x64.exe -Algorithm SHA256
+Get-FileHash .\ReTasked-0.6.0-slim-setup-x64.exe -Algorithm SHA256
 ```
 
-Use your own file name in the command. Compare the whole hash with its entry in [SHA256SUMS-slim](https://github.com/golab5234/ReTasked/releases/download/v0.5.0/SHA256SUMS-slim), or in [SHA256SUMS](https://github.com/golab5234/ReTasked/releases/download/v0.5.0/SHA256SUMS) for the Full version. If they differ, do not run the file.
+Use your own file name in the command. Compare the whole hash with its entry in [SHA256SUMS-slim](https://github.com/golab5234/ReTasked/releases/download/v0.6.0/SHA256SUMS-slim), or in [SHA256SUMS](https://github.com/golab5234/ReTasked/releases/download/v0.6.0/SHA256SUMS) for the Full version. If they differ, do not run the file.
 
 The [GitHub CLI](https://cli.github.com) shows where the file was built:
 
 ```powershell
-gh attestation verify .\ReTasked-0.5.0-slim-setup-x64.exe --repo golab5234/ReTasked --signer-workflow golab5234/ReTasked/.github/workflows/slim.yml
-gh attestation verify .\ReTasked-0.5.0-setup-x64.exe --repo golab5234/ReTasked --source-ref refs/tags/v0.5.0
+gh attestation verify .\ReTasked-0.6.0-slim-setup-x64.exe --repo golab5234/ReTasked --signer-workflow golab5234/ReTasked/.github/workflows/slim.yml
+gh attestation verify .\ReTasked-0.6.0-setup-x64.exe --repo golab5234/ReTasked --source-ref refs/tags/v0.6.0
 ```
 
 Full builds come from the release tag. The Slim workflow checks that the application and installer sources match that tag before building. Attestations verify the origin of a file and do not guarantee its safety.
@@ -263,7 +263,7 @@ Click the minus sign to minimize it and restore it from the tray or taskbar. To 
 
 **Is it really free?** Yes. ReTasked is open source under the [MIT licence](LICENSE), with no paid version.
 
-**Does it work on Windows 10?** From the next release on, yes: Windows 10 x64, version 2004 (build 19041) or newer. Version 0.5.0 was built for Windows 11 only. Microsoft ended support for most Windows 10 editions in October 2025, so problems that exist only there may stay unfixed.
+**Does it work on Windows 10?** Yes: Windows 10 x64, version 2004 (build 19041) or newer. Versions before 0.6.0 were built for Windows 11 only. The program is tested on Windows 11 and, automatically, on Windows Server 2022, but not on a real Windows 10 PC yet. Microsoft ended support for most Windows 10 editions in October 2025, so problems that exist only there may stay unfixed.
 
 **Can I use macros in games?** Check the game's rules first. Some games block synthetic input or penalise automation. If macros are allowed but the mouse does not move, try Game mode and the Input Tester in Diagnostics. ReTasked uses Windows `SendInput` and has no kernel driver or hidden input mode.
 
