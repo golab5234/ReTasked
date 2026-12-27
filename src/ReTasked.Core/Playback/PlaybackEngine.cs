@@ -100,6 +100,17 @@ public sealed class PlaybackEngine(
     public const string PixelReadFailedKey = "State.PixelReadFailed";
     public const string ReleaseKeysKey = "Pause.ReleaseKeys";
 
+    /// <summary>Shortest distance between two pointer moves in a row, in microseconds: a faster mouse (or speed) sends the newest place only.
+    /// Every call passes the mouse hooks of all programs, about 0.1 ms or more, so thousands of moves a second would delay the clicks.</summary>
+    public const int MoveGapUs = 500;
+
+    /// <summary>Windows gives a program in the background about 125 mouse reports a second, so a recorded camera move has steps of about 8 ms.
+    /// Playback spreads such a step over the time it was made in, one part per this many microseconds of real time.</summary>
+    public const int CameraStepUs = 2000;
+
+    /// <summary>A longer distance (recorded time) between two camera steps means that the mouse rested: nothing is spread over a rest.</summary>
+    public const int CameraRestUs = 20_000;
+
     /// <summary>Reads screen pixels for pixel waits; null = a macro with a pixel wait fails.</summary>
     public IPixelSource? Pixels { get; set; }
 
@@ -137,9 +148,13 @@ public sealed class PlaybackEngine(
             long iterationBase = 0;
             var hasPixelWait = actions.Any(a => a is PixelWaitAction);
             var repeatGap = Math.Max(1, clock.Frequency * PixelPollMs / 1000);
+            var moveGap = clock.Frequency * MoveGapUs / 1_000_000;
+            var lastMove = long.MinValue / 2;
+            long carryX = 0, carryY = 0; // camera steps that were not sent yet: always followed by a step that takes them along
             while (options.Loops == 0 || iterations < options.Loops)
             {
                 var iterationStart = clock.Now;
+                var lastCameraUs = long.MinValue / 2;
                 for (var i = 0; i < actions.Count; i++)
                 {
                     if (CheckStop())
@@ -147,58 +162,75 @@ public sealed class PlaybackEngine(
                         return Result(PlaybackOutcome.Stopped);
                     }
 
-                    var jitter = rng is null ? 0 : (long)((Int128)PlaybackOptions.NextJitterUs(rng, options.JitterUs) * clock.Frequency / 1_000_000);
-                    var offset = iterationBase + actions[i].TimeUs;
-                    var due = scheduler.Due(offset, jitter);
-                    long now;
-                    while (true)
+                    // The next move is due right after the last one that was sent: this one is replaced by it (a camera step is added to it).
+                    if (NextMoveIsDueBy(i, lastMove + moveGap))
                     {
-                        var reason = Pauses?.PauseReason();
-                        if (reason is null)
+                        if (actions[i] is MouseDeltaAction early)
                         {
-                            var wake = Math.Min(due, deadline);
-                            if (Pauses is not null)
-                            {
-                                wake = Math.Min(wake, clock.Now + pollTicks);
-                            }
-
-                            if (!waiter.WaitUntil(wake) || CheckStop())
-                            {
-                                return Result(PlaybackOutcome.Stopped);
-                            }
-
-                            reason = Pauses?.PauseReason();
+                            carryX += early.Dx;
+                            carryY += early.Dy;
+                            lastCameraUs = early.TimeUs;
                         }
 
-                        now = clock.Now;
-                        if (now >= deadline)
-                        {
-                            return Result(PlaybackOutcome.LimitReached, "The time limit was reached.");
-                        }
-
-                        if (reason is not null)
-                        {
-                            if (!WaitWhilePaused(scheduler, reason, deadline, pollTicks))
-                            {
-                                return Result(PlaybackOutcome.Stopped);
-                            }
-
-                            if (clock.Now >= deadline)
-                            {
-                                return Result(PlaybackOutcome.LimitReached, "The time limit was reached.");
-                            }
-
-                            due = scheduler.Due(offset, jitter);
-                            continue;
-                        }
-
-                        if (now >= due)
-                        {
-                            break;
-                        }
+                        continue;
                     }
 
-                    scheduler.Observe(now, due);
+                    var jitter = rng is null ? 0 : (long)((Int128)PlaybackOptions.NextJitterUs(rng, options.JitterUs) * clock.Frequency / 1_000_000);
+                    if (actions[i] is MouseDeltaAction step)
+                    {
+                        var to = step.TimeUs;
+                        var from = to - lastCameraUs > CameraRestUs ? to : Math.Max(lastCameraUs, actions[i - 1].TimeUs);
+                        long x = carryX + step.Dx, y = carryY + step.Dy, sentX = 0, sentY = 0;
+                        (carryX, carryY) = (0, 0);
+                        var parts = CameraParts(to - from, x, y, options.SpeedPermille);
+                        for (var part = 1; part <= parts; part++)
+                        {
+                            if (WaitUntilDue(PartAt(part), jitter, out var at) is { } ended)
+                            {
+                                return ended;
+                            }
+
+                            // Late: what is due by now goes out in one call, the sum of the movement stays exact.
+                            while (part < parts && scheduler.Due(PartAt(part + 1), jitter) <= at)
+                            {
+                                part++;
+                            }
+
+                            while (part == parts && NextMoveIsDueBy(i, at) && actions[i + 1] is MouseDeltaAction next && Fits(x + next.Dx, y + next.Dy))
+                            {
+                                x += next.Dx;
+                                y += next.Dy;
+                                to = next.TimeUs;
+                                i++;
+                            }
+
+                            var (px, py) = ((x * part / parts) - sentX, (y * part / parts) - sentY);
+                            sentX += px;
+                            sentY += py;
+                            if (SendInput(new MouseDeltaAction(to, (int)px, (int)py), translator, options, buffer) is { } refused)
+                            {
+                                return refused with { Iterations = iterations, Stalls = scheduler.Stalls };
+                            }
+
+                            lastMove = at;
+                            Sent?.Invoke(at);
+                        }
+
+                        lastCameraUs = to;
+                        continue;
+
+                        long PartAt(int part) => iterationBase + from + ((step.TimeUs - from) * part / parts);
+                    }
+
+                    if (WaitUntilDue(iterationBase + actions[i].TimeUs, jitter, out var now) is { } ending)
+                    {
+                        return ending;
+                    }
+
+                    while (actions[i] is MouseMoveAction && NextMoveIsDueBy(i, now))
+                    {
+                        i++; // late: only the newest place counts
+                    }
 
                     if (actions[i] is PixelWaitAction wait)
                     {
@@ -221,16 +253,14 @@ public sealed class PlaybackEngine(
                         continue;
                     }
 
-                    BeforeInput?.Invoke(actions[i]);
-                    var n = Filter(buffer[..translator.Translate(actions[i], buffer)], options.OwnHotkeyVks, options.OwnChords);
-                    if (!held.Send(sink, buffer[..n], stop))
+                    if (SendInput(actions[i], translator, options, buffer) is { } blocked)
                     {
-                        if (stop.IsSet)
-                        {
-                            return Result(PlaybackOutcome.Stopped); // the elevated helper refused the batch because its stop key was pressed
-                        }
+                        return blocked with { Iterations = iterations, Stalls = scheduler.Stalls };
+                    }
 
-                        return Result(PlaybackOutcome.Blocked, "Windows blocked the input (a window with higher privileges?).");
+                    if (actions[i] is MouseMoveAction)
+                    {
+                        lastMove = now;
                     }
 
                     Sent?.Invoke(now);
@@ -258,6 +288,66 @@ public sealed class PlaybackEngine(
             }
 
             return Result(PlaybackOutcome.Completed);
+
+            bool NextMoveIsDueBy(int index, long time) =>
+                index + 1 < actions.Count
+                && ((actions[index] is MouseMoveAction && actions[index + 1] is MouseMoveAction)
+                    || (actions[index] is MouseDeltaAction d && actions[index + 1] is MouseDeltaAction && Fits(carryX + d.Dx, carryY + d.Dy)))
+                && scheduler.Due(iterationBase + actions[index + 1].TimeUs) <= time;
+
+            // Waits for the moment of an action; a pause (lock screen, UAC) moves the schedule. Null = send now; otherwise how the playback ends.
+            PlaybackResult? WaitUntilDue(long offset, long jitterTicks, out long now)
+            {
+                var due = scheduler.Due(offset, jitterTicks);
+                while (true)
+                {
+                    now = clock.Now;
+                    var reason = Pauses?.PauseReason();
+                    if (reason is null)
+                    {
+                        var wake = Math.Min(due, deadline);
+                        if (Pauses is not null)
+                        {
+                            wake = Math.Min(wake, now + pollTicks);
+                        }
+
+                        if (!waiter.WaitUntil(wake) || CheckStop())
+                        {
+                            return Result(PlaybackOutcome.Stopped);
+                        }
+
+                        reason = Pauses?.PauseReason();
+                    }
+
+                    now = clock.Now;
+                    if (now >= deadline)
+                    {
+                        return Result(PlaybackOutcome.LimitReached, "The time limit was reached.");
+                    }
+
+                    if (reason is not null)
+                    {
+                        if (!WaitWhilePaused(scheduler, reason, deadline, pollTicks))
+                        {
+                            return Result(PlaybackOutcome.Stopped);
+                        }
+
+                        if (clock.Now >= deadline)
+                        {
+                            return Result(PlaybackOutcome.LimitReached, "The time limit was reached.");
+                        }
+
+                        due = scheduler.Due(offset, jitterTicks);
+                        continue;
+                    }
+
+                    if (now >= due)
+                    {
+                        scheduler.Observe(now, due);
+                        return null;
+                    }
+                }
+            }
         }
         catch (PlaybackProblemException p)
         {
@@ -282,6 +372,27 @@ public sealed class PlaybackEngine(
 
         PlaybackResult Result(PlaybackOutcome outcome, string? reason = null) =>
             new(outcome, iterations, scheduler.Stalls, reason ?? stop.Reason);
+    }
+
+    private static bool Fits(long x, long y) => Math.Abs(x) <= int.MaxValue / 2 && Math.Abs(y) <= int.MaxValue / 2;
+
+    /// <summary>Into how many parts a camera step made in <paramref name="recordedUs"/> is divided; never more than it has counts.</summary>
+    private static int CameraParts(long recordedUs, long x, long y, int speedPermille) =>
+        (int)Math.Max(1, Math.Min(((recordedUs * 1000 / speedPermille) + (CameraStepUs / 2)) / CameraStepUs, Math.Max(Math.Abs(x), Math.Abs(y))));
+
+    /// <summary>Sends one action. Null = sent; otherwise how the playback ends.</summary>
+    private PlaybackResult? SendInput(MacroAction action, IActionTranslator translator, PlaybackOptions options, Span<InputEvent> buffer)
+    {
+        BeforeInput?.Invoke(action);
+        var n = Filter(buffer[..translator.Translate(action, buffer)], options.OwnHotkeyVks, options.OwnChords);
+        if (held.Send(sink, buffer[..n], stop))
+        {
+            return null;
+        }
+
+        return stop.IsSet
+            ? new PlaybackResult(PlaybackOutcome.Stopped, 0, 0, stop.Reason) // the elevated helper refused the batch because its stop key was pressed
+            : new PlaybackResult(PlaybackOutcome.Blocked, 0, 0, "Windows blocked the input (a window with higher privileges?).");
     }
 
     private int Filter(Span<InputEvent> events, IReadOnlySet<int> ownHotkeys, IReadOnlySet<Hotkey> ownChords)
