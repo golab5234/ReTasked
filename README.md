@@ -17,9 +17,9 @@
 A small, free mouse and keyboard macro recorder for Windows 10 and 11.<br>
 Record clicks and keys once, edit any step, and let ReTasked repeat them.
 
-<a href="https://github.com/golab5234/ReTasked/releases/download/v0.7.1/ReTasked-0.7.1-slim-setup-x64.exe"><img src="docs/screenshots/button-installer.png" width="300" alt="Download the ReTasked installer for Windows 10 and 11, 4.1 MB"></a>
+<a href="https://github.com/golab5234/ReTasked/releases/download/v0.7.2/ReTasked-0.7.2-slim-setup-x64.exe"><img src="docs/screenshots/button-installer.png" width="300" alt="Download the ReTasked installer for Windows 10 and 11, 4.1 MB"></a>
 &nbsp;
-<a href="https://github.com/golab5234/ReTasked/releases/download/v0.7.1/ReTasked-0.7.1-slim-portable-x64.zip"><img src="docs/screenshots/button-portable.png" width="300" alt="Download the portable ReTasked ZIP, 13 MB"></a>
+<a href="https://github.com/golab5234/ReTasked/releases/download/v0.7.2/ReTasked-0.7.2-slim-portable-x64.zip"><img src="docs/screenshots/button-portable.png" width="300" alt="Download the portable ReTasked ZIP, 13 MB"></a>
 
 Uses the free [Microsoft .NET Desktop Runtime 10](https://aka.ms/dotnet/10.0/windowsdesktop-runtime-win-x64.exe). If your PC does not have it, ReTasked offers the download when you start it.
 
@@ -29,7 +29,7 @@ Uses the free [Microsoft .NET Desktop Runtime 10](https://aka.ms/dotnet/10.0/win
 
 **Free and open source** &nbsp;&middot;&nbsp; No account &nbsp;&middot;&nbsp; No ads &nbsp;&middot;&nbsp; No telemetry &nbsp;&middot;&nbsp; No administrator rights
 
-[Version 0.7.1](https://github.com/golab5234/ReTasked/releases/tag/v0.7.1) is not signed yet, so Windows may show a warning. [What to expect and how to check your download](#windows-warnings-and-smart-app-control)
+[Version 0.7.2](https://github.com/golab5234/ReTasked/releases/tag/v0.7.2) is not signed yet, so Windows may show a warning. [What to expect and how to check your download](#windows-warnings-and-smart-app-control)
 
 </div>
 
@@ -96,7 +96,7 @@ Give a saved macro its own shortcut and start it from any program, without openi
 
 ## Your first macro in one minute
 
-1. [Download the installer](https://github.com/golab5234/ReTasked/releases/download/v0.7.1/ReTasked-0.7.1-slim-setup-x64.exe), start ReTasked and open a blank Notepad document.
+1. [Download the installer](https://github.com/golab5234/ReTasked/releases/download/v0.7.2/ReTasked-0.7.2-slim-setup-x64.exe), start ReTasked and open a blank Notepad document.
 2. Press <kbd>F10</kbd>. If a recording notice appears, read it and go back to Notepad.
 3. Type `hello`, press Enter, then press <kbd>F10</kbd> again to finish.
 4. Press <kbd>F9</kbd> and watch it type the line for you.
@@ -111,13 +111,13 @@ ReTasked needs **Windows 10 (version 2004, build 19041) or newer, or any Windows
 
 **Slim**, uses the [.NET Desktop Runtime 10](https://aka.ms/dotnet/10.0/windowsdesktop-runtime-win-x64.exe) (a free 60 MB download from Microsoft, once):
 
-- [ReTasked-0.7.1-slim-setup-x64.exe](https://github.com/golab5234/ReTasked/releases/download/v0.7.1/ReTasked-0.7.1-slim-setup-x64.exe) - installer, 4.1 MB
-- [ReTasked-0.7.1-slim-portable-x64.zip](https://github.com/golab5234/ReTasked/releases/download/v0.7.1/ReTasked-0.7.1-slim-portable-x64.zip) - portable, 13 MB
+- [ReTasked-0.7.2-slim-setup-x64.exe](https://github.com/golab5234/ReTasked/releases/download/v0.7.2/ReTasked-0.7.2-slim-setup-x64.exe) - installer, 4.1 MB
+- [ReTasked-0.7.2-slim-portable-x64.zip](https://github.com/golab5234/ReTasked/releases/download/v0.7.2/ReTasked-0.7.2-slim-portable-x64.zip) - portable, 13 MB
 
 **Full**, brings its own .NET, for a PC without internet:
 
-- [ReTasked-0.7.1-setup-x64.exe](https://github.com/golab5234/ReTasked/releases/download/v0.7.1/ReTasked-0.7.1-setup-x64.exe) - installer, 84 MB
-- [ReTasked-0.7.1-portable-x64.zip](https://github.com/golab5234/ReTasked/releases/download/v0.7.1/ReTasked-0.7.1-portable-x64.zip) - portable, 105 MB
+- [ReTasked-0.7.2-setup-x64.exe](https://github.com/golab5234/ReTasked/releases/download/v0.7.2/ReTasked-0.7.2-setup-x64.exe) - installer, 84 MB
+- [ReTasked-0.7.2-portable-x64.zip](https://github.com/golab5234/ReTasked/releases/download/v0.7.2/ReTasked-0.7.2-portable-x64.zip) - portable, 105 MB
 
 With [Scoop](https://scoop.sh):
 
@@ -147,16 +147,16 @@ Keep Windows protections on. If Windows blocks ReTasked, read the [guidance for 
 Open PowerShell in your download folder and run
 
 ```powershell
-Get-FileHash .\ReTasked-0.7.1-slim-setup-x64.exe -Algorithm SHA256
+Get-FileHash .\ReTasked-0.7.2-slim-setup-x64.exe -Algorithm SHA256
 ```
 
-Use your own file name in the command. Compare the whole hash with its entry in [SHA256SUMS-slim](https://github.com/golab5234/ReTasked/releases/download/v0.7.1/SHA256SUMS-slim), or in [SHA256SUMS](https://github.com/golab5234/ReTasked/releases/download/v0.7.1/SHA256SUMS) for the Full version. If they differ, do not run the file.
+Use your own file name in the command. Compare the whole hash with its entry in [SHA256SUMS-slim](https://github.com/golab5234/ReTasked/releases/download/v0.7.2/SHA256SUMS-slim), or in [SHA256SUMS](https://github.com/golab5234/ReTasked/releases/download/v0.7.2/SHA256SUMS) for the Full version. If they differ, do not run the file.
 
 The [GitHub CLI](https://cli.github.com) shows where the file was built:
 
 ```powershell
-gh attestation verify .\ReTasked-0.7.1-slim-setup-x64.exe --repo golab5234/ReTasked --signer-workflow golab5234/ReTasked/.github/workflows/slim.yml
-gh attestation verify .\ReTasked-0.7.1-setup-x64.exe --repo golab5234/ReTasked --source-ref refs/tags/v0.7.1
+gh attestation verify .\ReTasked-0.7.2-slim-setup-x64.exe --repo golab5234/ReTasked --signer-workflow golab5234/ReTasked/.github/workflows/slim.yml
+gh attestation verify .\ReTasked-0.7.2-setup-x64.exe --repo golab5234/ReTasked --source-ref refs/tags/v0.7.2
 ```
 
 Full builds come from the release tag. The Slim workflow checks that the application and installer sources match that tag before building. Attestations verify the origin of a file and do not guarantee its safety.
