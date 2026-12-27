@@ -20,6 +20,7 @@ How ReTasked is built and why. Measurements behind these choices are in RESEARCH
 ## Threads in the main process
 - Low-level hook thread: only records events into a queue; no UI, no UI Automation, no I/O.
 - Playback thread: timing and SendInput; every pressed key and button is released through one exit path, `ReleaseAll()`.
+- Moves in a row are sent at most every 0.5 ms and never late: a move whose successor is already due is left out, a camera step is added to the next one. A camera step recorded within 20 ms of the previous one is spread over that time in parts of 2 ms, but never across a click or a key.
 - UI Automation worker thread (MTA): the only place that talks to UI Automation.
 - UI thread (WPF dispatcher): never blocks on any of the above. The styles are the program's own (DESIGN.md); no UI library is shipped.
 

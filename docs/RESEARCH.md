@@ -315,3 +315,18 @@ Sources: GitHub Docs pages on [attaching files](https://docs.github.com/en/get-s
 - Hosted runners have no Windows 10 client. Windows Server 2022 (build 20348) is the closest one: it lacks the calls that came with Windows 11. A real Windows 10 PC is still a manual test.
 - winget: schema 1.12.0, `nullsoft` installer, user scope, `Microsoft.DotNet.DesktopRuntime.10` as a dependency; checked with `winget validate`. Scoop: `suggest` names the runtime, because a hard dependency would need the `versions` bucket.
 - TinyTask, from [tinytask.net](https://tinytask.net), its FAQ and revision history: 36 KB, freeware, last version 1.77, compiles macros to EXE, toolbar enlarged in 1.70 for 1440p and 4K. No pixel condition, window positions or auto clicker are listed. The download page also has a separate "With Editor" build without a version number and lists no checksums. Recordings made at 150% scaling hold scaled coordinates (measured on `.rec` files).
+
+## Playback of fast mouse moves and coarse camera steps (2026-12-27)
+Measured with the real engine, SendInput and the low-level hooks of the program, every injected event captured and blocked by a test hook; 4 s per run, a click every 200 ms, 16 logical processors, "load" = one busy thread per processor at normal priority.
+
+| Macro | Playback time before / after | Latest click before / after | Distance between moves before / after (p50) |
+|---|---|---|---|
+| 1000 moves/s | 4.0 / 4.0 s | no change (under 0.05 ms with load) | 1.0 / 1.0 ms |
+| 8000 moves/s | 4.8 / 4.0 s | 773 / 1.0 ms | 0.14 / 0.5 ms |
+| 8000 moves/s, load | 5.6 / 4.0 s | 1484 / 0.4 ms | 0.14 / 0.5 ms |
+| camera, 125 steps/s | 4.0 / 4.0 s | 0.03 / 0.02 ms | 8.0 / 2.0 ms |
+
+- One SendInput call takes 0.1-0.2 ms (p50) and up to several ms at times, because it returns after all low-level hooks were called. 8000 calls a second do not fit into a second, so the schedule slipped and was re-anchored again and again.
+- Busy processors were not the cause: the playback thread kept its time with one busy thread per processor.
+- The coarse camera steps come from the limit for background Raw Input (about 125 reports a second, see above). The sum is exact, only the time inside a step is unknown; an even spread is the closest estimate.
+- Without a run on the reference computer: programs with slow hooks of their own, a game in front, a PC with few processors.

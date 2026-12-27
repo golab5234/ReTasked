@@ -4,6 +4,17 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+## [0.7.2]
+
+Close ReTasked before upgrading. Macros and settings stay as they are, and older recordings play better too.
+
+### Fixed
+- Playback no longer falls behind when a macro was recorded with a very fast mouse (4000 or 8000 Hz) or is played several times faster. Before, every single move was sent, the sending could not keep up, and clicks came up to a second late. Moves that are already out of date are now left out, and the clicks and keys keep their time.
+- After a short hitch of the computer the pointer goes straight to the right place instead of running through the missed moves in a burst. Camera moves are added up, so the view turns by exactly the recorded amount.
+
+### Changed
+- Game mode turns the camera more smoothly. Windows reports the mouse to a program in the background only about 125 times a second, so the recorded view moved in jumps of about 8 ms. Playback now spreads each jump over the time it was made in, in steps of 2 ms. The total movement and the time of clicks and keys do not change.
+
 ## [0.7.1]
 
 Close ReTasked before upgrading. Macros and settings stay as they are.
