@@ -1,5 +1,5 @@
 {
-    "version": "0.7.1",
+    "version": "0.7.2",
     "description": "Mouse and keyboard macro recorder with an editor, colour waits and an auto clicker.",
     "homepage": "https://github.com/golab5234/ReTasked",
     "license": "MIT",
@@ -9,8 +9,8 @@
     },
     "architecture": {
         "64bit": {
-            "url": "https://github.com/golab5234/ReTasked/releases/download/v0.7.1/ReTasked-0.7.1-slim-portable-x64.zip",
-            "hash": "38c5d18f9e4d4f14be73a248f983eed400f67a1620d2f87a5d99dcf161a566d3"
+            "url": "https://github.com/golab5234/ReTasked/releases/download/v0.7.2/ReTasked-0.7.2-slim-portable-x64.zip",
+            "hash": "7ce819d841c4b70d4da6e8d9d6ec907d1636e4091e0e37d4db9748677850e58e"
         }
     },
     "shortcuts": [
